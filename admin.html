@@ -94,6 +94,28 @@ details.tbl{margin-top:10px;font-size:12.5px;color:var(--muted)}details.tbl tabl
  input,select,textarea{font-size:16px}
 }
 .mdl{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:80;padding:16px}.mdl-b{width:min(440px,100%);padding:22px}.mdl-b h3{margin-bottom:4px}
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes kSpin{to{--ang:360deg}}@keyframes kRot{to{transform:rotate(360deg)}}
+@keyframes kArc{from{stroke-dasharray:0 var(--C)}}@keyframes kLive{0%{box-shadow:0 0 0 0 #34c75988}100%{box-shadow:0 0 0 9px #34c75900}}
+@keyframes kFl{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.kpi{position:relative}
+@media(prefers-reduced-motion:no-preference){
+.kpi::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--ang),transparent 0 62%,var(--acc) 84%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:kSpin 8s linear infinite;pointer-events:none;opacity:.8}
+.kpi:nth-child(2n)::before{animation-direction:reverse;animation-duration:10s}
+.dn-s{animation:kArc 1.1s cubic-bezier(.2,.8,.2,1) var(--d,0s) backwards}
+.dn-orb{transform-origin:70px 70px;animation:kRot 50s linear infinite}.dn-com{transform-origin:70px 70px;animation:kRot 5.5s linear infinite}
+.live{animation:kLive 1.6s ease-out infinite}}
+.dn-s{transition:stroke-width .25s,filter .25s,opacity .25s;cursor:pointer}.dn-s:hover{stroke-width:21;filter:drop-shadow(0 0 6px var(--c))}
+.dn-com{filter:drop-shadow(0 0 4px var(--acc))}
+.adn{width:170px;height:170px;flex:none}.adn-v{fill:var(--text);font-size:24px;font-weight:800}.adn-l{fill:var(--muted);font-size:10px}
+.dwrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.live{display:inline-block;width:9px;height:9px;border-radius:50%;background:#34c759;margin-right:8px;vertical-align:1px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.chips .chip{cursor:pointer;border:0}
+button.li.al{width:100%;cursor:pointer;color:inherit;transition:transform .2s,border-color .2s}button.li.al:hover{transform:translateX(4px);border-color:var(--acc)}
+.li.al.bad{border-color:var(--bad)}.li.al.warn{border-color:var(--warn)}
+.accrow{display:flex;gap:7px;padding:6px 10px;flex-wrap:wrap}.accrow button{width:20px;height:20px;border-radius:50%;border:2px solid #ffffff55;padding:0;transition:transform .2s}.accrow button:hover{transform:scale(1.25)}
+#gsb kbd{font:11px ui-monospace,monospace;padding:1px 6px;border:1px solid var(--line);border-radius:6px;color:var(--muted)}
+@media(max-width:860px){#gsb kbd{display:none}}
 </style>
 </head>
 <body>
@@ -142,7 +164,7 @@ details.tbl{margin-top:10px;font-size:12.5px;color:var(--muted)}details.tbl tabl
  </aside>
  <main class="main">
   <div class="top"><div><h2 id="ttl">Overview</h2><p id="sub"></p></div><div class="sp"></div>
-   <button class="btn" id="thm2" aria-label="Theme">◐</button>
+   <button class="btn" id="gsb" aria-label="Find user">⌕ Find user <kbd>Ctrl K</kbd></button> <button class="btn" id="thm2" aria-label="Theme">◐</button>
    <div class="who"><span id="wa">A</span><small id="we"></small></div></div>
   <div id="view"></div>
  </main>
@@ -163,7 +185,7 @@ const $=id=>document.getElementById(id),qa=(s,r)=>[...(r||document).querySelecto
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAY=864e5;
 let auth,db,me=null,isAdmin=false,tab='overview',offs=[];
-const ST={profiles:{},subs:{},payments:{},admins:{},config:{},adminAccess:{}};
+const ST={profiles:{},subs:{},payments:{},admins:{},config:{},adminAccess:{},presence:{}};
 let UI={pf:'pending',uf:'all',uq:'',pq:'',aq:'',an:0,ap:0,ac:false,as:0};
 try{const t=localStorage.getItem('kfm_admin_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 
@@ -421,7 +443,7 @@ function init(){
     }catch(e){$('dMsg').textContent='Could not check admin status: '+e.message+' — publish the rules from database.rules.json first.';$('dEmail').textContent=u.email;$('dUid').textContent=u.uid;show('denied');return}
     if(!isAdmin){$('dEmail').textContent=u.email||'';$('dUid').textContent=u.uid;show('denied');return}
     $('we').textContent=u.email;$('wa').textContent=(u.email||'A')[0].toUpperCase();show('app');
-    ['profiles','subs','payments','admins','config','adminAccess'].forEach(k=>sub(k,k));
+    ['profiles','subs','payments','admins','config','adminAccess','presence'].forEach(k=>sub(k,k));
     render();
   });
   $('authForm').addEventListener('submit',async e=>{e.preventDefault();$('gerr').textContent='';$('go').disabled=true;try{await auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value)}catch(x){$('gerr').textContent=x.code==='auth/invalid-credential'||x.code==='auth/wrong-password'?'Wrong email or password.':(x.message||'Sign-in failed')}finally{$('go').disabled=false}});
@@ -441,7 +463,7 @@ async function saveUD(fn,act,d,m){
  if(accOf(UD.uid)!=='edit'){toast('This user turned editing off.');return false}
  try{const ref=db.ref('kfm/'+UD.uid),r=(await ref.get()).val()||{};let en=[],ex={};try{en=JSON.parse(r.entries||'[]')}catch(e){}try{ex=JSON.parse(r.extra||'{}')}catch(e){}const del=new Set(r.deleted||[]);
   fn(en,del);(ex.log=ex.log||[]).push({t:Date.now(),op:'Admin · '+(me.email||me.uid),a:act,d:d,m:m});
-  await ref.update({entries:JSON.stringify(en),deleted:[...del],extra:JSON.stringify(ex),updatedAt:Date.now()});alog(UD.uid,act==='Deleted'?'delete':'edit',d);toast('Saved ✓');await loadUD();return true}
+  const K='kfm/'+UD.uid+'/';await db.ref().update({[K+'entries']:JSON.stringify(en),[K+'deleted']:[...del],[K+'extra']:JSON.stringify(ex),[K+'updatedAt']:Date.now(),['adminEdit/'+UD.uid]:{t:firebase.database.ServerValue.TIMESTAMP,by:(me.email||me.uid).slice(0,120),a:act==='Deleted'?'delete':'edit',d:String(d||'').slice(0,150)}});alog(UD.uid,act==='Deleted'?'delete':'edit',d);toast('Saved ✓');await loadUD();return true}
  catch(x){toast('Failed: '+x.message);return false}}
 function editE(id){
  const e=(UD.data.entries||[]).find(x=>x.id===id);if(!e)return;const simple=Object.keys(e.v||{}).length===2,old=amtE(e);
@@ -477,6 +499,39 @@ document.addEventListener('click',e=>{let b;
  else if(b=e.target.closest('[data-dx]'))delE(b.dataset.dx);
  else if(e.target.closest('[data-ucsv]'))csv('kfm-transactions.csv',[['Date','Description','Type','Accounts','Amount','By']].concat((UD.data.entries||[]).map(x=>[x.date,x.desc,x.note||'',Object.keys(x.v||{}).map(k=>NAMES[k]||k).join(' / '),amtE(x),x.by||''])));
  else if(e.target.closest('[data-t="data"]')){UD.uid=null;render()}});
+
+/* ---------- v12: live overview, finder, accents ---------- */
+function adn(parts){const R=54,C=2*Math.PI*R,tot=parts.reduce((s,p)=>s+p.v,0);let off=0,s='';
+ parts.forEach((p,i)=>{if(!p.v)return;const len=Math.max(.5,p.v/tot*C-2);s+=`<circle class="dn-s" r="54" cx="70" cy="70" fill="none" stroke="${p.c}" stroke-width="16" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)" style="--C:${C.toFixed(1)};--d:${(i*.12).toFixed(2)}s;--c:${p.c}"><title>${esc(p.n)}: ${p.v}</title></circle>`;off+=p.v/tot*C});
+ const ro=R+12,cm=2*Math.PI*ro;
+ return `<svg viewBox="0 0 140 140" class="adn"><circle r="54" cx="70" cy="70" fill="none" stroke="var(--line)" stroke-width="16"/>${s}<circle class="dn-orb" r="${ro}" cx="70" cy="70" fill="none" stroke="var(--acc)" stroke-width="1" stroke-dasharray="1.2 6.5" opacity=".55"/><circle class="dn-com" r="${ro}" cx="70" cy="70" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="22 ${(cm-22).toFixed(1)}"/><text x="70" y="68" text-anchor="middle" class="adn-v">${tot}</text><text x="70" y="86" text-anchor="middle" class="adn-l">users</text></svg>`}
+function extraOverview(){
+ const g=$('view').querySelector('.grid.kpis');if(!g)return;
+ const U=users(),P=pays(),now=Date.now(),pr=ST.presence||{},on=U.filter(u=>pr[u.uid]&&now-(pr[u.uid].t||0)<120000);
+ const cnt={active:0,expired:0,none:0,admin:0};U.forEach(u=>cnt[u.st]++);
+ const al=[],pend=P.filter(p=>p.status==='pending').length,soon=U.filter(u=>u.st==='active'&&u.exp-now<=7*DAY).length,dup=P.filter(p=>p.dup&&p.status==='pending').length,lost=U.filter(u=>u.st==='expired'&&now-u.exp<7*DAY).length;
+ if(dup)al.push(['bad','⚠',dup+' pending payment'+(dup>1?'s':'')+' with a duplicate TrxID','payments']);
+ if(pend)al.push(['warn','💳',pend+' payment'+(pend>1?'s':'')+' waiting for verification','payments']);
+ if(soon)al.push(['warn','⏳',soon+' subscription'+(soon>1?'s':'')+' ending within 7 days','users']);
+ if(lost)al.push(['info','↩',lost+' expired this week: send a renewal reminder','users']);
+ const parts=[{n:'Active',v:cnt.active,c:'#34c759'},{n:'Expired',v:cnt.expired,c:'#ff9f0a'},{n:'No plan',v:cnt.none,c:'#8e8e93'},{n:'Admin',v:cnt.admin,c:'#5e5ce6'}];
+ g.insertAdjacentHTML('beforeend',`<div class="card kpi"><small>Online now</small><b><i class="live"></i>${on.length}</b><span>active in the last 2 minutes</span></div>`);
+ g.insertAdjacentHTML('afterend',`<div class="grid two">
+  <div class="card panel"><h3>Needs attention</h3><p class="sub">Things that may need you today</p><div class="list">${al.map(a=>`<button class="li al ${a[0]}" data-go="${a[3]}"><span>${a[1]}</span><b style="flex:1;text-align:left">${esc(a[2])}</b><span>›</span></button>`).join('')||'<div class="empty">All clear. Nothing needs attention. 🎉</div>'}</div></div>
+  <div class="card panel"><h3>Users by status</h3><p class="sub">Hover a slice. The light keeps orbiting while you watch.</p><div class="dwrap">${adn(parts)}<div class="list" style="flex:1;min-width:140px">${parts.map(p=>`<div class="li"><span><i class="dot" style="background:${p.c}"></i>${p.n}</span><b>${p.v}</b></div>`).join('')}</div></div>
+   <h3 style="margin-top:14px">Online now</h3><div class="chips">${on.map(u=>`<button class="chip ok" data-vd="${u.uid}"><i class="live"></i>${esc(u.name||u.email)}</button>`).join('')||'<span class="sub">Nobody right now.</span>'}</div></div></div>`)}
+{const _vo=vOverview;vOverview=function(){_vo();try{extraOverview()}catch(e){console.error(e)}}}
+function findUser(){
+ const m=mdl('<input id="fq" type="search" placeholder="Type a name, email, phone or business…" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);min-height:46px"><div class="list" id="fr" style="margin-top:10px;max-height:50vh;overflow:auto"></div>'),q=m.querySelector('#fq'),r=m.querySelector('#fr');
+ const go=()=>{const v=q.value.toLowerCase();r.innerHTML=users().filter(u=>!v||(u.name+' '+u.email+' '+u.business+' '+u.phone).toLowerCase().includes(v)).slice(0,8).map(u=>`<button class="li" style="text-align:left;cursor:pointer" data-fu="${u.uid}"><div><b>${esc(u.name||u.email)}</b><small>${esc(u.email)}</small></div>${accChip(accOf(u.uid))}</button>`).join('')||'<div class="empty">No match</div>'};
+ q.oninput=go;go();q.focus();q.onkeydown=e=>{if(e.key==='Enter'){const b=r.querySelector('[data-fu]');if(b)b.click()}};r.onclick=e=>{const b=e.target.closest('[data-fu]');if(b){m.remove();openUD(b.dataset.fu)}}}
+$('gsb').onclick=findUser;
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&isAdmin){e.preventDefault();findUser()}});
+{const AC=['','#f5b83d','#ff6b6b','#7c8cff','#c77dff','#4ade80','#38bdf8'],root=document.documentElement,lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+ const set=c=>{if(c){root.style.setProperty('--acc',c);root.style.setProperty('--acc-ink',lum(c)>.55?'#10130f':'#fff')}else{root.style.removeProperty('--acc');root.style.removeProperty('--acc-ink')}try{localStorage.setItem('kfm_admin_acc',c)}catch(e){}};
+ try{set(localStorage.getItem('kfm_admin_acc')||'')}catch(e){}
+ const row=document.createElement('div');row.className='accrow';row.innerHTML=AC.map(c=>`<button type="button" data-ac="${c}" title="${c||'Default'}" style="background:${c||'linear-gradient(135deg,#35d0c1,#0e8f84)'}"></button>`).join('');
+ $('thm').parentNode.insertBefore(row,$('thm'));row.onclick=e=>{const b=e.target.closest('[data-ac]');if(b)set(b.dataset.ac)}}
 
 if(window.firebase&&firebase.initializeApp)init();else{show('gate');$('gerr').textContent='Could not load Firebase. Check your internet connection and reload.'}
 </script>

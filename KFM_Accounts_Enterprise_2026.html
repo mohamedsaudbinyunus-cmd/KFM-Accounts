@@ -3930,10 +3930,11 @@ D.addEventListener('submit',async e=>{
     err.textContent='';
     if(!fb||!S.uid){err.textContent=L('Not signed in.','সাইন ইন নেই।');return}
     if(trx.length<4){err.textContent=L('Enter the transaction ID from your payment message.','পেমেন্টের মেসেজ থেকে ট্রানজেকশন আইডি দিন।');return}
+    if(!/^[A-Z0-9]{4,40}$/.test(trx)){err.textContent=L('Use only letters and numbers (no spaces or symbols).','শুধু অক্ষর ও সংখ্যা ব্যবহার করুন (স্পেস বা চিহ্ন নয়)।');return}
     if(S.pays.some(p=>p.trxId===trx)){err.textContent=L('This transaction ID was already submitted.','এই ট্রানজেকশন আইডি আগেই জমা দেওয়া হয়েছে।');return}
     btn.disabled=true;
     try{
-      await fb.db.ref('payments/'+S.uid).push().set({method:S.m,amount:price()*S.y,years:S.y,trxId:trx,sender:(d.sender||'').trim(),note:(d.note||'').trim(),email:(S.user&&S.user.email)||'',status:'pending',createdAt:firebase.database.ServerValue.TIMESTAMP});
+      const pk=fb.db.ref('payments/'+S.uid).push().key;await fb.db.ref().update({['trx/'+trx]:S.uid,['payments/'+S.uid+'/'+pk]:{method:S.m,amount:price()*S.y,years:S.y,trxId:trx,sender:(d.sender||'').trim(),note:(d.note||'').trim(),email:(S.user&&S.user.email)||'',status:'pending',createdAt:firebase.database.ServerValue.TIMESTAMP}});
       f.reset();say(L('Payment submitted. The admin will verify it soon.','পেমেন্ট জমা হয়েছে। অ্যাডমিন শীঘ্রই যাচাই করবেন।'));
     }catch(x){err.textContent=L('Could not submit. Check your connection and try again.','জমা হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।')}
     finally{btn.disabled=false}
@@ -4591,7 +4592,7 @@ const fxApply=()=>{root.classList.remove('fx-off','fx-subtle','fx-lively');root.
 D.addEventListener('visibilitychange',()=>root.classList.toggle('k-paused',D.hidden));
 
 /* ---------- chart / pie colour palettes ---------- */
-const CPS=[['auto','Match theme','থিম অনুযায়ী'],['mono','Accent shades','একই রঙের ছায়া'],['vivid','Vivid','উজ্জ্বল'],['pastel','Pastel','প্যাস্টেল'],['neon','Neon','নিয়ন'],['aurora','Aurora','অরোরা'],['sunset','Sunset','সূর্যাস্ত'],['ocean','Ocean','সাগর'],['earth','Earth','মাটি'],['candy','Candy','ক্যান্ডি'],['classic','Original','আগের রং']];
+const CPS=[['auto','Match theme','থিম অনুযায়ী'],['mono','Accent shades','একই রঙের ছায়া'],['vivid','Vivid','উজ্জ্বল'],['pastel','Pastel','প্যাস্টেল'],['neon','Neon','নিয়ন'],['aurora','Aurora','অরোরা'],['sunset','Sunset','সূর্যাস্ত'],['ocean','Ocean','সাগর'],['earth','Earth','মাটি'],['candy','Candy','ক্যান্ডি'],['mine','My colours','আমার রং'],['classic','Original','আগের রং']];
 const CP={vivid:['#ff3b30','#ff9500','#ffcc00','#34c759','#00c7be','#30b0e0','#007aff','#5856d6','#af52de','#ff2d55'],
 pastel:['#ffadad','#ffd6a5','#fdffb6','#caffbf','#9bf6ff','#a0c4ff','#bdb2ff','#ffc6ff','#e4c1f9','#b5ead7'],
 neon:['#00f5d4','#00bbf9','#9b5de5','#f15bb5','#fee440','#ff6b6b','#72efdd','#4cc9f0','#b5179e','#80ed99'],
@@ -4604,6 +4605,7 @@ const dark=()=>root.dataset.theme==='dark';
 function acc(){const p=V()&&V().PALS.find(x=>x.id===root.dataset.pal);return p?p[dark()?'d':'l'].acc:'#a87a14'}
 function colsFor(k,n){n=Math.max(n,8);
  if(k==='classic')return PAL.slice();
+ if(k==='mine'){const m=(window.__k12&&window.__k12.mine)||PAL;return Array.from({length:n},(_,i)=>m[i%m.length])}
  if(k==='auto'||k==='mono'){const[h,s]=K.hs(acc()),lo=dark()?80:24,hi=dark()?40:70;
   return Array.from({length:n},(_,i)=>k==='auto'?K.hsl(h+i*47,Math.max(55,Math.min(80,s)),dark()?62:50):K.hsl(h,Math.max(45,s*.9),lo+(hi-lo)*i/(n-1)))}
  return CP[k]||PAL}
@@ -4693,7 +4695,153 @@ D.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('#kIos [
 D.addEventListener('change',e=>{const t=e.target;if(!t.matches)return;
  if(t.matches('#kIos [data-xc]')){K.setCustom(t.value);const w=D.querySelector('.k-sw[data-v="custom"]');if(w)w.style.setProperty('--a',t.value);if(V())V().setPal('custom',e)}
  else if(t.matches('#kIos [data-xs]')){CFG[t.dataset.xs]=t.checked;save();drawPrev();redraw()}});
+window.__k11x={cols,inner,redraw,drawPrev,fxApply};
 try{typeof window.renderSettings==='function'&&window.renderSettings();decorate()}catch(e){console.error(e)}
+})();
+</script>
+<style id="kfm-v12-style">
+@keyframes kRip{to{transform:scale(1);opacity:0}}
+@keyframes kDash{from{stroke-dashoffset:1}}
+@keyframes kFade{from{opacity:0}}
+@keyframes kPopIn{from{transform:scale(0);opacity:0}}
+.db-hero>canvas.k-pt,.k-aur>canvas.k-pt{position:absolute!important;inset:0;z-index:0!important;pointer-events:none;border-radius:inherit}
+.k-aur>canvas.k-pt{z-index:0}
+.k-rip{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);animation:kRip .6s ease-out forwards;pointer-events:none}
+html.fx-lively:not(.k-noanim) .k-ln{animation:kDash 1.4s cubic-bezier(.2,.8,.2,1) backwards}
+html.fx-lively:not(.k-noanim) .k-ar{animation:kFade 1.2s ease .3s backwards}
+html.fx-lively:not(.k-noanim) .k-rs{animation:kPopIn .8s cubic-bezier(.3,1.4,.5,1) var(--d,0s) backwards;transform-origin:170px 170px}
+.k-rs{transition:filter .25s}.k-rs:hover{filter:drop-shadow(0 0 8px var(--c))}
+.k-ln{stroke-dasharray:1}
+
+/* glass surfaces over a live wallpaper */
+.k-wall{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;display:none}
+html.k-glass .k-wall{display:block}
+.k-wall i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(80px);opacity:.36}
+.k-wall i:nth-child(1){left:-15vmax;top:-20vmax;background:var(--k-acc)}
+.k-wall i:nth-child(2){right:-18vmax;top:25vh;background:color-mix(in srgb,var(--k-acc) 40%,#ff4fd8)}
+.k-wall i:nth-child(3){left:20vw;bottom:-28vmax;background:color-mix(in srgb,var(--k-acc) 45%,#38d9ff)}
+html.fx-lively:not(.k-noanim) .k-wall i:nth-child(1){animation:kD1 26s ease-in-out infinite}
+html.fx-lively:not(.k-noanim) .k-wall i:nth-child(2){animation:kD2 32s ease-in-out infinite}
+html.fx-lively:not(.k-noanim) .k-wall i:nth-child(3){animation:kD3 38s ease-in-out infinite}
+html.k-glass{background:var(--bg)}
+html.k-glass[data-pal] body,html.k-glass[data-pal] body .layout,html.k-glass[data-pal] body .main{background:transparent!important}
+html.k-glass[data-pal] .panel,html.k-glass[data-pal] .metric-card,html.k-glass[data-pal] .db-kpi,html.k-glass[data-pal] .k-grp,html.k-glass[data-pal][data-theme] body #sidebar,html.k-glass[data-pal][data-theme] body aside.sidebar,html.k-glass[data-pal] .table-wrap{background:color-mix(in srgb,var(--surface) 58%,transparent)!important;-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);border-color:color-mix(in srgb,var(--text) 12%,transparent)!important}
+
+/* corner style + text size */
+html[data-r="sharp"]{--k-r:6px}html[data-r="soft"]{--k-r:18px}html[data-r="round"]{--k-r:28px}
+html[data-r] .panel,html[data-r] .metric-card,html[data-r] .db-kpi,html[data-r] .k-grp{border-radius:var(--k-r)!important}
+html[data-r="sharp"] .btn{border-radius:6px!important}html[data-r="round"] .btn{border-radius:99px!important}
+html[data-fs="s"] body{zoom:.94}html[data-fs="l"] body{zoom:1.08}
+.k-srch{width:100%;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:inherit;margin:12px 0 0}
+.k-srch:focus{outline:0;border-color:var(--k-acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--k-acc) 22%,transparent)}
+.k-mine{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:10px}
+.k-mine input{width:100%;height:44px;border:0;padding:0;background:none;border-radius:12px;cursor:pointer}
+</style>
+<script id="kfm-v12">
+/* ===== KFM v12: particles, area/rose charts, glass, per-slice colours, presence ===== */
+(function(){'use strict';
+const D=document,root=D.documentElement,$=id=>D.getElementById(id),X=()=>window.__k11x||{};
+const bn=()=>{try{return isBn()}catch(e){return false}},T=(a,b)=>bn()?b:a;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let C={glass:false,rad:'soft',fs:'m',parts:true,mine:['#ff3b30','#ff9500','#ffcc00','#34c759','#30b0e0','#5856d6','#af52de','#ff2d55']};
+try{Object.assign(C,JSON.parse(localStorage.getItem('kfm_v12')||'{}'))}catch(e){}
+const sv=()=>{try{localStorage.setItem('kfm_v12',JSON.stringify(C))}catch(e){}};
+window.__k12={get mine(){return C.mine}};
+const ap=()=>{root.classList.toggle('k-glass',!!C.glass);root.dataset.r=C.rad;root.dataset.fs=C.fs};ap();
+D.body.insertAdjacentHTML('afterbegin','<div class="k-wall"><i></i><i></i><i></i></div>');
+const live=()=>root.classList.contains('fx-lively')&&!root.classList.contains('k-noanim')&&!D.hidden;
+
+/* ---------- particle network (dashboard hero + settings studio) ---------- */
+function particles(host){
+ if(!host||host.querySelector('canvas.k-pt'))return;
+ const c=D.createElement('canvas');c.className='k-pt';host.insertBefore(c,host.firstChild);
+ const x=c.getContext('2d');let W=0,H=0,P=[],mx=-1e3,my=-1e3,col='#fff',n=0;
+ const fit=()=>{const r=host.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px';x.setTransform(d,0,0,d,0,0);
+  const k=Math.round(Math.min(48,W*H/8000));while(P.length<k)P.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.45,vy:(Math.random()-.5)*.45,r:Math.random()*1.6+.8});P.length=k};
+ fit();try{new ResizeObserver(fit).observe(host)}catch(e){}
+ host.addEventListener('pointermove',e=>{const r=host.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
+ host.addEventListener('pointerleave',()=>{mx=my=-1e3});
+ (function tick(){
+  if(!c.isConnected)return;requestAnimationFrame(tick);
+  x.clearRect(0,0,W,H);if(!C.parts||!live())return;
+  if(n++%90===0)col=getComputedStyle(root).getPropertyValue('--k-acc').trim()||'#fff';
+  for(const p of P){const dx=p.x-mx,dy=p.y-my,d=Math.hypot(dx,dy);if(d<110){p.vx+=dx/d*.05;p.vy+=dy/d*.05}
+   p.vx*=.995;p.vy*=.995;if(Math.abs(p.vx)<.08)p.vx+=(Math.random()-.5)*.02;if(Math.abs(p.vy)<.08)p.vy+=(Math.random()-.5)*.02;
+   p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1}
+  x.lineWidth=.8;
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const d=Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y);if(d<95){x.globalAlpha=(1-d/95)*.35;x.strokeStyle='#fff';x.beginPath();x.moveTo(P[i].x,P[i].y);x.lineTo(P[j].x,P[j].y);x.stroke()}}
+  x.fillStyle=col;x.globalAlpha=.85;for(const p of P){x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill()}
+  x.globalAlpha=1})()}
+const _rd=window.renderDashboard;
+if(typeof _rd==='function')window.renderDashboard=function(){const r=_rd.apply(this,arguments);try{particles(D.querySelector('#dashboard .db-hero'))}catch(e){}return r};
+
+/* ---------- press ripple ---------- */
+D.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.btn,.db-chip,.db-act,.k-chip');if(!b||!live())return;
+ if(getComputedStyle(b).position==='static')b.style.position='relative';b.style.overflow='hidden';
+ const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)*2.2,i=D.createElement('i');i.className='k-rip';i.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(i);setTimeout(()=>i.remove(),650)},{passive:true});
+
+/* ---------- more chart types: smooth area + polar rose ---------- */
+const _cs=window.chSvg;
+if(typeof _cs==='function')window.chSvg=function(d,t){
+ if(t!=='area'&&t!=='rose')return _cs.apply(this,arguments);
+ const S=d.series,n=d.labels.length;if(!n)return'<p class="muted">No data yet.</p>';
+ if(t==='rose'&&S.length>1)return _cs.call(this,d,'bar');
+ const cl=(X().cols||(()=>PAL))(9),f=v=>Math.abs(v)>=1000?(v/1000).toFixed(1).replace(/\.0$/,'')+'k':String(Math.round(v*100)/100);
+ if(t==='rose'){
+  const vs=S[0].values.map(v=>Math.max(v,0)),mx=Math.max(1,...vs),sum=vs.reduce((a,b)=>a+b,0)||1,cx=170,cy=170,R0=150,a=2*Math.PI/vs.length;
+  const sec=vs.map((v,i)=>{const r=R0*Math.sqrt(v/mx),a0=i*a-Math.PI/2+.02,a1=(i+1)*a-Math.PI/2-.02,p=(g,q)=>[(cx+q*Math.cos(g)).toFixed(1),(cy+q*Math.sin(g)).toFixed(1)];const A=p(a0,r),B=p(a1,r);
+   return v?`<path class="k-rs" d="M${cx},${cy}L${A}A${r.toFixed(1)},${r.toFixed(1)} 0 0 1 ${B}Z" fill="${cl[i%cl.length]}" fill-opacity=".9" style="--c:${cl[i%cl.length]};--d:${(i*.07).toFixed(2)}s"><title>${esc(d.labels[i])}: ${f(v)}</title></path>`:''}).join('');
+  const rings=[.25,.5,.75,1].map(q=>`<circle cx="${cx}" cy="${cy}" r="${R0*q}" fill="none" stroke="currentColor" opacity=".1"/>`).join('');
+  return `<svg viewBox="0 0 720 340" class="chart-svg">${rings}${sec}${d.labels.map((l,i)=>`<g transform="translate(350,${24+i*30})"><rect width="14" height="14" rx="4" fill="${cl[i%cl.length]}"/><text x="22" y="12" font-size="13" fill="currentColor">${esc(String(l).slice(0,24))} · ${f(vs[i])} (${Math.round(vs[i]/sum*100)}%)</text></g>`).join('')}</svg>`}
+ const W=720,H=340,L=56,R=16,T0=18,B=64,all=S.flatMap(s=>s.values),mx=Math.max(0,...all),mn=Math.min(0,...all),rg=(mx-mn)||1,pw=W-L-R,ph=H-T0-B,y=v=>T0+ph*(1-(v-mn)/rg),zero=y(0),st=pw/n;
+ let g='',body='',defs='';
+ for(let i=0;i<=4;i++){const v=mn+rg*i/4,yy=y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".65">${f(v)}</text>`}
+ S.forEach((s,j)=>{const c=cl[j%cl.length],pts=s.values.map((v,i)=>[L+st*(i+.5),y(v)]);let p=`M${pts[0][0]},${pts[0][1]}`;
+  for(let i=1;i<pts.length;i++){const dx=(pts[i][0]-pts[i-1][0])/2.5;p+=`C${pts[i-1][0]+dx},${pts[i-1][1]} ${pts[i][0]-dx},${pts[i][1]} ${pts[i][0]},${pts[i][1]}`}
+  defs+=`<linearGradient id="ag${j}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity=".02"/></linearGradient>`;
+  body+=`<path class="k-ar" d="${p}L${pts[pts.length-1][0]},${zero}L${pts[0][0]},${zero}Z" fill="url(#ag${j})"/><path class="k-ln" pathLength="1" d="${p}" fill="none" stroke="${c}" stroke-width="2.8" stroke-linecap="round"/>`+pts.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="3.6" fill="${c}"><title>${esc(d.labels[i])}: ${f(s.values[i])}</title></circle>`).join('')});
+ const lab=d.labels.map((l,i)=>`<text transform="translate(${L+st*(i+.5)},${H-B+16}) rotate(${n>6?-35:0})" text-anchor="${n>6?'end':'middle'}" font-size="11" fill="currentColor" opacity=".75">${esc(l.length>14?l.slice(0,13)+'…':l)}</text>`).join('');
+ const leg=S.length>1?S.map((s,j)=>`<g transform="translate(${L+j*110},${H-12})"><rect width="12" height="12" rx="3" fill="${cl[j%cl.length]}"/><text x="18" y="11" font-size="12" fill="currentColor">${esc(s.name)}</text></g>`).join(''):'';
+ return `<svg viewBox="0 0 ${W} ${H}" class="chart-svg"><defs>${defs}</defs>${g}<line x1="${L}" x2="${W-R}" y1="${zero}" y2="${zero}" stroke="currentColor" opacity=".35"/>${body}${lab}${leg}</svg>`};
+const _rc=window.renderCharts;
+if(typeof _rc==='function')window.renderCharts=function(){const r=_rc.apply(this,arguments);
+ try{const b=D.querySelector('#charts [data-ct="pie"]');if(b&&!D.querySelector('#charts [data-ct="area"]')){b.insertAdjacentHTML('afterend',` <button class="btn" data-ct="area">◭ ${T('Area','এরিয়া')}</button> <button class="btn" data-ct="rose">✺ ${T('Rose','রোজ')}</button>`)}
+  D.querySelectorAll('#charts [data-ct]').forEach(x=>x.classList.toggle('primary',x.dataset.ct===chType))}catch(e){}return r};
+
+/* ---------- settings: search, surfaces, per-slice colours ---------- */
+const row=(ic,col,t,s,r)=>`<div class="k-row"><span class="k-ico" style="--c:${col}">${ic}</span><span class="k-lbl"><b>${t}</b>${s?`<small>${s}</small>`:''}</span>${r||''}</div>`;
+const seg=(k,items,cur)=>{const i=Math.max(0,items.findIndex(x=>x[0]===cur));return`<div class="k-seg" style="--n:${items.length};--i:${i}">${items.map(x=>`<button type="button" data-y="${k}" data-v="${x[0]}" class="${x[0]===cur?'on':''}">${x[1]}</button>`).join('')}</div>`};
+const sw=(k,on)=>`<label class="k-switch"><input type="checkbox" data-ys="${k}"${on?' checked':''}><i></i></label>`;
+function ext(){
+ const ios=$('kIos');if(!ios||ios.querySelector('.k-srch'))return;
+ const aur=ios.querySelector('.k-aur');particles(aur);
+ if(aur)aur.insertAdjacentHTML('afterend',`<input class="k-srch" type="search" placeholder="${T('Search settings','সেটিংস খুঁজুন')}" aria-label="${T('Search settings','সেটিংস খুঁজুন')}">`);
+ const adm=$('kAdm'),title=adm&&adm.previousElementSibling;
+ const html=`<div class="k-gt">${T('Surface & layout','সারফেস ও লেআউট')}</div><div class="k-grp">
+  ${row('◫','#64d2ff',T('Glass surfaces','গ্লাস সারফেস'),T('Frosted cards floating over a live colour wallpaper','চলমান রঙিন ওয়ালপেপারের ওপর ঝাপসা কাচের কার্ড'),sw('glass',C.glass))}
+  ${row('⌗','#ff9f0a',T('Corner style','কোণের ধরন'),'',seg('rad',[['sharp',T('Sharp','ধারালো')],['soft',T('Soft','নরম')],['round',T('Round','গোল')]],C.rad))}
+  ${row('Aa','#bf5af2',T('Text size','লেখার আকার'),'',seg('fs',[['s',T('Small','ছোট')],['m',T('Default','ডিফল্ট')],['l',T('Large','বড়')]],C.fs))}
+  ${row('✦','#30d158',T('Particles','কণা'),T('Floating particles that react to your pointer','পয়েন্টারে সাড়া দেওয়া ভাসমান কণা'),sw('parts',C.parts))}
+  <div class="k-row k-col"><span class="k-lbl"><b>${T('My chart colours','আমার চার্টের রং')}</b><small>${T('Pick the colour of each slice, in order. Then choose “My colours” in the colour set above.','প্রতিটি অংশের রং ক্রমানুসারে বাছুন। তারপর উপরের রঙের সেটে “আমার রং” বাছুন।')}</small></span><div class="k-mine">${C.mine.map((c,i)=>`<input type="color" data-yc="${i}" value="${c}" aria-label="${T('Slice','অংশ')} ${i+1}">`).join('')}</div></div></div>`;
+ if(title)title.insertAdjacentHTML('beforebegin',html);else ios.insertAdjacentHTML('beforeend',html)}
+const _rs=window.renderSettings;
+if(typeof _rs==='function')window.renderSettings=function(){const r=_rs.apply(this,arguments);try{ext()}catch(e){console.error(e)}return r};
+D.addEventListener('input',e=>{const t=e.target;if(!t.matches)return;
+ if(t.matches('.k-srch')){const q=t.value.trim().toLowerCase();D.querySelectorAll('#kIos .k-grp').forEach(g=>{let any=false;g.querySelectorAll('.k-row').forEach(r=>{const m=!q||r.textContent.toLowerCase().includes(q);r.style.display=m?'':'none';if(m)any=true});g.style.display=any?'':'none';const h=g.previousElementSibling;if(h&&h.classList.contains('k-gt'))h.style.display=any?'':'none'})}
+ else if(t.matches('[data-yc]')){C.mine[+t.dataset.yc]=t.value}});
+D.addEventListener('change',e=>{const t=e.target;if(!t.matches)return;
+ if(t.matches('#kIos [data-ys]')){C[t.dataset.ys]=t.checked;sv();ap()}
+ else if(t.matches('#kIos [data-yc]')){sv();const b=D.querySelector('.k-cpb[data-v="mine"]');if(b){b.querySelectorAll('i').forEach((i,k)=>i.style.background=C.mine[k]);b.click()}}});
+D.addEventListener('click',e=>{const b=e.target.closest('#kIos [data-y]');if(!b)return;const s=b.closest('.k-seg');
+ if(s){s.style.setProperty('--i',[...s.children].indexOf(b));s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
+ C[b.dataset.y]=b.dataset.v;sv();ap()});
+
+/* ---------- presence: lets the admin see who is online ---------- */
+let pu=null;
+function presence(){try{if(!fbUser||!fb)return;const r=fb.db.ref('presence/'+fbUser.uid);if(pu!==fbUser.uid){pu=fbUser.uid;r.onDisconnect().remove().catch(()=>{})}r.set({t:Date.now()}).catch(()=>{})}catch(e){}}
+setInterval(()=>{if(!D.hidden)presence()},45000);setTimeout(presence,4000);
+D.addEventListener('visibilitychange',()=>{if(!D.hidden)presence()});
+try{typeof window.renderSettings==='function'&&window.renderSettings();particles(D.querySelector('#dashboard .db-hero'))}catch(e){console.error(e)}
 })();
 </script>
 </body></html>
