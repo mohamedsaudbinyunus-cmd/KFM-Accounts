@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <!-- saved from url=(0083)index.html -->
 <html lang="en" data-theme="light" data-accent="classic"><head><script id="kfm-v10-boot">(function(){var d=document.documentElement;try{var u=JSON.parse(localStorage.getItem('kfm_v10_ui')||'{}');d.dataset.pal=u.pal||'gold';if(u.mode){var dk=u.mode==='dark'||(u.mode==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);d.dataset.theme=dk?'dark':'light'}if(u.anim===false)d.classList.add('k-noanim');if(u.compact)d.classList.add('k-compact');if(u.zebra===false)d.classList.add('k-nozebra')}catch(e){d.dataset.pal='gold'}})();</script>
+<script id="kfm-v22-boot">(function(){try{var d=document.documentElement,u=localStorage.getItem('kfm_v22_last'),L=u?JSON.parse(localStorage.getItem('kfm_v22_lock_'+u)||'null'):null;if(L&&L.on&&L.hash)d.classList.add('k-lk');var A=JSON.parse(localStorage.getItem('kfm_v22_a11y')||'{}');[['bold','k22-bold'],['contrast','k22-hc'],['motion','k22-rm'],['cb','k22-cb'],['large','k22-big'],['links','k22-ul'],['gray','k22-gray'],['hide','k22-hide']].forEach(function(p){if(A[p[0]])d.classList.add(p[1])});d.style.setProperty('--k22-z',(A.zoom||100)/100);setTimeout(function(){if(!window.__k22)d.classList.remove('k-lk')},12000)}catch(e){}})();</script>
+<style id="kfm-v24-boot">#k24sp{position:fixed;inset:0;z-index:2147481000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#f6efd8;background:radial-gradient(120% 90% at 50% 0%,#2a2210,#0d0b06 70%);transition:opacity .45s,visibility .45s}
+#k24sp.out{opacity:0;visibility:hidden}
+#k24sp img{width:96px;height:96px;border-radius:24px;box-shadow:0 18px 50px #000a,0 0 0 1px #ffffff22;animation:k24pop .7s cubic-bezier(.2,1.3,.3,1)}
+#k24sp b{font:700 20px/1.2 Georgia,'Times New Roman',serif;letter-spacing:.3px;animation:k24up .7s .15s both}
+#k24sp span{width:120px;height:3px;border-radius:9px;background:#ffffff22;overflow:hidden;animation:k24up .7s .25s both}
+#k24sp span::after{content:"";display:block;height:100%;width:40%;border-radius:inherit;background:linear-gradient(90deg,#c9a227,#f3dc8c);animation:k24load 1s ease-in-out infinite}
+@keyframes k24pop{from{transform:scale(.6);opacity:0}}@keyframes k24up{from{transform:translateY(10px);opacity:0}}@keyframes k24load{from{transform:translateX(-100%)}to{transform:translateX(300%)}}</style>
+<style id="kfm-v22-boot-css">html.k-lk body{visibility:hidden!important}html.k-lk{overflow:hidden}</style>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png?v=3"><link rel="icon" type="image/png" sizes="192x192" href="icon-v3-192.png?v=3"><link rel="icon" type="image/png" sizes="512x512" href="icon-v3-512.png?v=3"><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#17140c"><title>Kangaroo Fresh Mart Accounts</title>
@@ -894,6 +903,9 @@ body.kfm-dashboard-mode .main{color:#e8eef2}
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kangaroo Accounts">
 <link rel="manifest" href="manifest.webmanifest?v=3"><link rel="apple-touch-icon" sizes="180x180" href="icon-v3-180.png?v=3"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="KFM Accounts"></head>
 <body class="kfm-dashboard-mode">
+<div id="k24sp" aria-hidden="true"><img src="icon-v3-192.png" alt=""><b>KFM Accounts</b><span></span></div>
+<script>(function(){var s=document.getElementById('k24sp');try{if(sessionStorage.k24s||JSON.parse(localStorage.kfm_v22_a11y||'{}').motion){s.remove();return}sessionStorage.k24s=1}catch(e){}var t=Date.now();function go(){setTimeout(function(){s.classList.add('out');setTimeout(function(){s.remove()},500)},Math.max(0,900-(Date.now()-t)))}if(document.readyState==='complete')go();else addEventListener('load',go);setTimeout(function(){if(s.parentNode)s.remove()},6000)})();</script>
+
 <div id="authGate" class="ap-gate ap-pending" aria-live="polite">
  <div class="ap-bg" aria-hidden="true"><i></i><i></i><i></i></div>
  <div class="ap-lang lg-lang"><button type="button" id="lgBn">বাংলা</button><button type="button" id="lgEn" class="on">English</button></div>
@@ -3793,7 +3805,7 @@ function enhanceSettings(){
     ${a==='admin'?`<button type="button" data-act="admin"><i>🛡</i><span><b>${L('Master dashboard','মাস্টার ড্যাশবোর্ড')}</b><small>${L('Users & subscriptions','ব্যবহারকারী ও সাবস্ক্রিপশন')}</small></span></button>`:''}
     <button type="button" class="danger" data-act="signout"><i>⇥</i><span><b>${L('Sign out','সাইন আউট')}</b><small>${L('Leave this account on this device','এই ডিভাইস থেকে সাইন আউট')}</small></span></button>
    </div>`;
-  const first=q('.panel',st);if(first)st.insertBefore(p,first);else st.appendChild(p);
+  const first=[...st.children].find(c=>c.classList.contains('panel'));if(first)st.insertBefore(p,first);else st.appendChild(p);if(window.__k23&&window.__k23.adopt)window.__k23.adopt();
 }
 if(typeof renderSettings==='function'){const o=renderSettings;window.renderSettings=function(){o.apply(this,arguments);try{enhanceSettings()}catch(e){console.error(e)}}}
 
@@ -4336,7 +4348,7 @@ function buildSettings(){
   curOpts+=`<option value="__custom">${T('Custom…','কাস্টম…')}</option>`;
   const nf=(()=>{try{return settings.numfmt||'en-BD'}catch(e){return 'en-BD'}})();
   const html=`<div class="k-ios" id="kIos">
-  <div class="k-gt">${T('Appearance','চেহারা')}</div>
+  <div class="k-gt" data-pane="appearance">${T('Appearance','চেহারা')}</div>
   <div class="k-grp">
     <div class="k-row k-col"><div class="k-prev" aria-hidden="true"><div class="k-prev-top"><i></i><span></span><em></em></div><div class="k-prev-body"><div class="k-pc"><em></em><b></b></div><div class="k-pc"><em></em><b></b></div><div class="k-pc"><em></em><b></b></div><div class="k-pbars"><i style="--h:35%"></i><i style="--h:60%"></i><i style="--h:45%"></i><i style="--h:80%"></i><i style="--h:55%"></i><i style="--h:92%"></i><i style="--h:70%"></i></div><div class="k-pbtn"><i></i><s></s></div></div></div></div>
     ${row('◐','#5856d6',T('Mode','মোড'),T('Light, dark, or follow your device','লাইট, ডার্ক, অথবা ডিভাইস অনুযায়ী'),seg('mode',[['light','☀ '+T('Light','লাইট')],['dark','☾ '+T('Dark','ডার্ক')],['auto','◐ '+T('Auto','অটো')]],mode))}
@@ -4347,7 +4359,7 @@ function buildSettings(){
     ${row('⇕','#8e8e93',T('Compact tables','ছোট টেবিল'),T('Fit more rows on screen','পর্দায় বেশি সারি'),sw('compact',UI.compact))}
   </div>
 
-  <div class="k-gt">${T('General','সাধারণ')}</div>
+  <div class="k-gt" data-pane="general">${T('General','সাধারণ')}</div>
   <div class="k-grp">
     ${row('Aa','#007aff',T('App name','অ্যাপের নাম'),'',`<input class="k-in" data-k="title" maxlength="60" value="${esc((()=>{try{return settings.title}catch(e){return ''}})())}" aria-label="${T('App name','অ্যাপের নাম')}">`)}
     ${row('৳','#34c759',T('Currency','মুদ্রা'),'',`<select class="k-in" data-k="cur" aria-label="${T('Currency','মুদ্রা')}">${curOpts}</select>`)}
@@ -4355,18 +4367,18 @@ function buildSettings(){
     ${row('🌐','#5ac8fa',T('Language','ভাষা'),'',seg('lang',[['en','English'],['bn','বাংলা']],isBnL()?'bn':'en'))}
   </div>
 
-  <div class="k-gt">${T('Capital & accounts','মূলধন ও হিসাব')}</div>
+  <div class="k-gt" data-pane="accounting">${T('Capital & accounts','মূলধন ও হিসাব')}</div>
   <div class="k-grp">
     ${row('⛁','#ff9500',T('Split capital across accounts','একাধিক হিসাবে মূলধন'),T('When you add capital, enter cash, bank, bKash and more in one entry. Every other transaction keeps just two accounts.','মূলধন যোগ করার সময় নগদ, ব্যাংক, বিকাশ ইত্যাদি এক এন্ট্রিতে দিন। অন্য সব লেনদেনে শুধু দুটি হিসাব থাকে।'),sw('multi',capMulti()))}
   </div>
-  <div class="k-gt">${T('Offered in the capital entry','মূলধন এন্ট্রিতে যা দেখাবে')}</div>
+  <div class="k-gt" data-pane="accounting">${T('Offered in the capital entry','মূলধন এন্ট্রিতে যা দেখাবে')}</div>
   <div class="k-grp" id="kCapList">
     ${ASSET.map(a=>row((a[1][0]||'•').toUpperCase(),'var(--k-acc)',esc(a[1]),'',sw('cap',capKeys().includes(a[0]),a[0]))).join('')}
     <button type="button" class="k-row k-tap" data-k="coa"><span class="k-ico" style="--c:#8e8e93">＋</span><span class="k-lbl"><b>${T('Add or manage accounts','হিসাব যোগ / পরিচালনা')}</b><small>${T('Chart of accounts','হিসাবের তালিকা')}</small></span><span class="k-chev">›</span></button>
   </div>
   <p class="k-gf">${T('Turned-on accounts appear as quick buttons when you add capital. You can still pick any account from the list.','চালু করা হিসাবগুলো মূলধন যোগের সময় দ্রুত বোতাম হিসেবে দেখাবে। তালিকা থেকে যেকোনো হিসাব বাছাই করা যায়।')}</p>
 
-  <div class="k-gt">${T('Excel','এক্সেল')}</div>
+  <div class="k-gt" data-pane="data">${T('Excel','এক্সেল')}</div>
   <div class="k-grp">
     <button type="button" class="k-row k-tap" data-k="xl"><span class="k-ico" style="--c:#1d6f42">⇩</span><span class="k-lbl"><b>${T('Download Excel workbook','এক্সেল ফাইল ডাউনলোড')}</b><small>${T('Ledger, journal, general ledger and trial balance, coloured to match your theme','খতিয়ান, জাবেদা, সাধারণ খতিয়ান ও রেওয়ামিল, আপনার থিমের রঙে')}</small></span><span class="k-chev">›</span></button>
   </div></div>`;
@@ -4661,13 +4673,13 @@ function extendSettings(){
  g.insertAdjacentHTML('beforeend',
   row('✺','#ff375f',T('Motion style','মোশন স্টাইল'),T('Lively adds live backgrounds, glowing borders and orbiting charts','লাইভলি মোডে চলমান ব্যাকগ্রাউন্ড, গ্লো বর্ডার ও ঘূর্ণায়মান চার্ট'),seg('fx',[['off',T('Off','বন্ধ')],['subtle',T('Subtle','হালকা')],['lively',T('Lively','লাইভলি')]],CFG.fx))+
   row('✎','#af52de',T('Custom colour','নিজের রং'),T('Pick any colour; light and dark versions are made for you','যেকোনো রং বাছুন; লাইট ও ডার্ক সংস্করণ নিজেই তৈরি হবে'),`<input type="color" class="k-color" data-xc value="${K.getCustom()}" aria-label="${T('Custom colour','নিজের রং')}">`));
- g.insertAdjacentHTML('afterend',`<div class="k-gt">${T('Charts & pie colours','চার্ট ও পাই-এর রং')}</div><div class="k-grp">
+ g.insertAdjacentHTML('afterend',`<div class="k-gt" data-pane="appearance">${T('Charts & pie colours','চার্ট ও পাই-এর রং')}</div><div class="k-grp">
   <div class="k-row k-col"><div class="k-dprev"><svg viewBox="0 0 140 140" id="kPrev"></svg></div></div>
   <div class="k-row k-col"><span class="k-lbl"><b>${T('Colour set','রঙের সেট')}</b><small>${T('Used by the dashboard donut and the Charts page','ড্যাশবোর্ড ডোনাট ও চার্ট পেজে ব্যবহার হয়')}</small></span><div class="k-cps">${CPS.map(c=>`<button type="button" class="k-cpb${c[0]===CFG.cp?' on':''}" data-x="cp" data-v="${c[0]}"><span>${colsFor(c[0],6).slice(0,6).map(x=>`<i style="background:${x}"></i>`).join('')}</span>${bn()?c[2]:c[1]}</button>`).join('')}</div></div>
   ${row('◔','#30b0c7',T('Ring thickness','রিংয়ের পুরুত্ব'),'',seg('th',[['thin',T('Thin','চিকন')],['reg',T('Regular','মাঝারি')],['bold',T('Bold','মোটা')]],CFG.th))}
   ${row('◐','#ff9f0a',T('Gradient fill','গ্রেডিয়েন্ট'),T('Soft light-to-colour shading on every slice','প্রতিটি অংশে নরম শেডিং'),sw('grad',CFG.grad))}
   ${row('✧','#5e5ce6',T('Orbit glow','অরবিট গ্লো'),T('A light that circles the donut all the time','ডোনাটের চারপাশে ঘুরতে থাকা আলো'),sw('glow',CFG.glow))}</div>`);
- ios.insertAdjacentHTML('beforeend',`<div class="k-gt">${T('Administrator access','অ্যাডমিন অ্যাক্সেস')}</div><div class="k-grp" id="kAdm">
+ ios.insertAdjacentHTML('beforeend',`<div class="k-gt" data-pane="admin">${T('Administrator access','অ্যাডমিন অ্যাক্সেস')}</div><div class="k-grp" id="kAdm">
   ${row('◈','#0a84ff',T('Who can see my data','কে আমার তথ্য দেখতে পারবে'),T('The service administrator can open your transactions to help with support. You decide what they may do.','সাপোর্টের জন্য সার্ভিস অ্যাডমিন আপনার লেনদেন দেখতে পারেন। তিনি কী করতে পারবেন তা আপনি ঠিক করুন।'))}
   <div class="k-row k-col">${seg('adm',[['edit',T('View & edit','দেখা ও সম্পাদনা')],['view',T('View only','শুধু দেখা')],['off',T('No access','অ্যাক্সেস নেই')]],'edit')}<small class="k-gf" id="kAdmMsg" style="margin:0"></small></div>
   <div class="k-row k-col" id="kAdmLog"></div></div>
@@ -4817,7 +4829,7 @@ function ext(){
  const aur=ios.querySelector('.k-aur');particles(aur);
  if(aur)aur.insertAdjacentHTML('afterend',`<input class="k-srch" type="search" placeholder="${T('Search settings','সেটিংস খুঁজুন')}" aria-label="${T('Search settings','সেটিংস খুঁজুন')}">`);
  const adm=$('kAdm'),title=adm&&adm.previousElementSibling;
- const html=`<div class="k-gt">${T('Surface & layout','সারফেস ও লেআউট')}</div><div class="k-grp">
+ const html=`<div class="k-gt" data-pane="appearance">${T('Surface & layout','সারফেস ও লেআউট')}</div><div class="k-grp">
   ${row('◫','#64d2ff',T('Glass surfaces','গ্লাস সারফেস'),T('Frosted cards floating over a live colour wallpaper','চলমান রঙিন ওয়ালপেপারের ওপর ঝাপসা কাচের কার্ড'),sw('glass',C.glass))}
   ${row('⌗','#ff9f0a',T('Corner style','কোণের ধরন'),'',seg('rad',[['sharp',T('Sharp','ধারালো')],['soft',T('Soft','নরম')],['round',T('Round','গোল')]],C.rad))}
   ${row('Aa','#bf5af2',T('Text size','লেখার আকার'),'',seg('fs',[['s',T('Small','ছোট')],['m',T('Default','ডিফল্ট')],['l',T('Large','বড়')]],C.fs))}
@@ -4844,4 +4856,806 @@ D.addEventListener('visibilitychange',()=>{if(!D.hidden)presence()});
 try{typeof window.renderSettings==='function'&&window.renderSettings();particles(D.querySelector('#dashboard .db-hero'))}catch(e){console.error(e)}
 })();
 </script>
-</body></html>
+<style id="kfm-v22-style">
+/* ===== KFM v22: App Lock, Accessibility, Cash-book columns, Pro dashboard ===== */
+html body{zoom:var(--k22-z,1)!important}
+:focus-visible{outline:2px solid var(--k-acc,#2f6fed);outline-offset:2px}
+
+/* ---- accessibility modes ---- */
+html.k22-bold :where(body,p,span,td,th,small,label,li,div,input,select,button,textarea){font-weight:600}
+html.k22-bold :where(b,strong,h1,h2,h3,h4,th){font-weight:800}
+html.k22-hc[data-pal][data-theme="light"]{--text:#000!important;--muted:#2a2a2a!important;--line:#5c5c5c!important}
+html.k22-hc[data-pal][data-theme="dark"]{--text:#fff!important;--muted:#e6e6e6!important;--line:#a8a8a8!important}
+html.k22-hc .panel,html.k22-hc .metric-card,html.k22-hc .db-kpi,html.k22-hc .k-grp,html.k22-hc .btn,html.k22-hc input,html.k22-hc select,html.k22-hc .table-wrap{border:1.5px solid var(--line)!important}
+html.k22-hc td,html.k22-hc th{border-color:var(--line)!important}
+html.k22-rm *,html.k22-rm *::before,html.k22-rm *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.k22-rm canvas.k-pt,html.k22-rm .k-wall i{display:none!important}
+html.k22-cb{--red:#d55e00}
+html.k22-cb .positive{color:#0072b2!important}html.k22-cb .negative{color:#d55e00!important}
+html.k22-cb [style*="background:#2e9f74"],html.k22-cb [style*="background: #2e9f74"]{background:#0072b2!important}
+html.k22-cb [style*="background:#e4572e"],html.k22-cb [style*="background: #e4572e"]{background:#e69f00!important}
+html.k22-cb [style*="color:#2e9f74"]{color:#0072b2!important}html.k22-cb [style*="color:#e4572e"]{color:#d55e00!important}
+html.k22-cb [stroke="#2e9f74"]{stroke:#0072b2!important}html.k22-cb [stroke="#e4572e"]{stroke:#e69f00!important}
+html.k22-cb [fill="#2e9f74"]{fill:#0072b2!important}html.k22-cb [fill="#e4572e"]{fill:#e69f00!important}
+html.k22-cb .kfm-bar-income{background:#0072b2!important}html.k22-cb .kfm-bar-expense{background:#e69f00!important}
+html.k22-big :is(.btn,.nav-btn,select,input:not([type=checkbox],[type=range],[type=color],[type=radio])){min-height:46px}
+html.k22-ul a,html.k22-ul .linklike{text-decoration:underline!important;text-underline-offset:3px}
+html.k22-ul :focus-visible{outline-width:4px}
+html.k22-gray{filter:grayscale(1)}
+html.k22-hide :is(.num,td.num,.metric-value,.db-kpi b,.db-kpi .k-v,.kfm-cash-row b,.db-hero b,.rt b,.cmp-l b,.rc-row b,.kstat b,.balance-row b,.k22-amt){filter:blur(7px);cursor:pointer;transition:filter .2s}
+html.k22-hide .k22-rev{filter:none!important}
+html.k-priv body{filter:blur(22px) saturate(.6)}
+
+/* ---- settings tiles ---- */
+.k22-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 0}
+.k22-tile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:14px 12px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);transition:transform .18s,border-color .2s}
+.k22-tile:hover{transform:translateY(-2px);border-color:var(--k-acc,#a87a14)}
+.k22-tile:active{transform:scale(.97)}
+.k22-tile svg{width:28px;height:28px;padding:5px;border-radius:9px;background:var(--c,var(--k-acc));color:#fff;box-sizing:content-box}
+.k22-tile b{font-size:13px;color:var(--text)}.k22-tile small{font-size:11.5px;color:var(--muted)}
+.k22-tile.on small{color:var(--k-acc);font-weight:700}
+@media(max-width:600px){.k22-tiles{grid-template-columns:repeat(2,1fr)}}
+.k22-range{flex:1;min-width:90px;max-width:300px;accent-color:var(--k-acc)}
+.k22-zrow{display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end}
+.k22-zrow span{font-size:12px;color:var(--muted)}.k22-zrow span.big{font-size:19px}
+.k22-zval{min-width:44px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:var(--text)}
+.k22-sample{margin:0 16px;padding:12px 14px;border-radius:14px;background:var(--surface2);border:1px dashed var(--line);font-size:14px;color:var(--text)}
+
+/* ---- lock screen ---- */
+#kLock{position:fixed;inset:0;z-index:2147483000;display:none;color:#fff;background:#06070b;overflow:auto;-webkit-user-select:none;user-select:none;font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Roboto,'Noto Sans Bengali',sans-serif;visibility:visible}
+#kLock button,#kLock input{font-family:inherit}
+#kLock.on{display:flex}
+#kLock .kl-bg{position:absolute;inset:0;overflow:hidden}
+#kLock .kl-bg i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;filter:blur(90px);opacity:.5}
+#kLock .kl-bg i:nth-child(1){left:-25vmax;top:-32vmax;background:var(--k-acc,#a87a14);animation:klf1 22s ease-in-out infinite alternate}
+#kLock .kl-bg i:nth-child(2){right:-30vmax;bottom:-34vmax;background:color-mix(in srgb,var(--k-acc,#a87a14) 35%,#2a4cff);animation:klf2 28s ease-in-out infinite alternate}
+#kLock .kl-bg i:nth-child(3){left:30vw;top:30vh;width:34vmax;height:34vmax;background:color-mix(in srgb,var(--k-acc,#a87a14) 50%,#ff4fd8);opacity:.22}
+@keyframes klf1{to{transform:translate(8vmax,10vmax)}}@keyframes klf2{to{transform:translate(-9vmax,-8vmax)}}
+#kLock .kl-box{position:relative;margin:auto;width:min(100%,340px);padding:max(26px,env(safe-area-inset-top)) 20px max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center}
+#kLock .kl-ic{width:74px;height:74px;border-radius:19px;box-shadow:0 12px 34px #0009,0 0 0 1px #fff2;margin-bottom:16px}
+#kLock h2{margin:0;font-size:22px;font-weight:650;letter-spacing:-.2px;color:#fff!important;font-family:inherit!important;background:none!important;-webkit-text-fill-color:#fff!important}
+#kLock p{margin:6px 0 0;min-height:20px;font-size:14px;opacity:.72;color:#fff}
+.kl-dots{display:flex;gap:16px;margin:26px 0 30px;height:14px}
+.kl-dots i{width:13px;height:13px;border-radius:50%;border:1.6px solid #fff;transition:background .12s,transform .12s}
+.kl-dots i.f{background:#fff;transform:scale(1.12)}
+.kl-dots.bad{animation:klshake .45s}
+@keyframes klshake{20%{transform:translateX(-12px)}40%{transform:translateX(11px)}60%{transform:translateX(-8px)}80%{transform:translateX(6px)}}
+.kl-pad{display:grid;grid-template-columns:repeat(3,76px);gap:16px 22px;justify-content:center}
+.kl-pad button{all:unset;box-sizing:border-box;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:300;color:#fff;cursor:pointer;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);transition:background .12s,transform .1s;-webkit-tap-highlight-color:transparent}
+.kl-pad button:active{background:rgba(255,255,255,.34);transform:scale(.93)}
+.kl-pad button.g{background:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;font-size:14px;font-weight:600}
+.kl-pad button.g svg{width:30px;height:30px}
+.kl-pad button:focus-visible{outline:2px solid #fff}
+.kl-foot{display:flex;justify-content:center;gap:28px;width:100%;margin-top:22px;min-height:24px}
+.kl-foot button{all:unset;cursor:pointer;font-size:14px;font-weight:600;color:#fff;opacity:.85;padding:4px 2px}
+.kl-foot button[hidden]{display:none}
+@media(max-height:680px){#kLock .kl-ic{width:54px;height:54px;margin-bottom:8px}.kl-dots{margin:16px 0 18px}.kl-pad{gap:10px 18px;grid-template-columns:repeat(3,64px)}.kl-pad button{width:64px;height:64px;font-size:26px}}
+
+/* ---- cash book formats ---- */
+.k22-cbbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 14px}
+.k22-cbbar .k-seg{min-width:min(100%,460px)}
+.k22-cbbar small{color:var(--muted);flex:1 1 220px}
+.k22-disc{width:78px;padding:4px 6px;border-radius:8px;border:1px dashed var(--line);background:transparent;color:var(--text);font:inherit;text-align:right}
+.k22-disc:focus{border-style:solid;border-color:var(--k-acc);outline:0}
+#cashbook th.dsc,#cashbook td.dsc{background:color-mix(in srgb,var(--k-acc) 8%,transparent)}
+#cashbook td.k22-b{font-weight:700}
+
+/* ---- pro dashboard ---- */
+.k22-pro{margin-top:18px}
+.k22-ph{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.k22-ph h3{margin:0;font-size:17px}.k22-ph small{color:var(--muted)}
+.k22-tools{display:flex;gap:8px;flex-wrap:wrap}
+.k22-tools .btn{display:inline-flex;align-items:center;gap:6px}
+.k22-tools svg{width:16px;height:16px}
+.k22-grid{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.k22-grid .wide{grid-column:1/-1}
+@media(max-width:860px){.k22-grid{grid-template-columns:1fr}}
+.k22-fc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 10px}
+.k22-fc div{padding:10px 12px;border-radius:12px;background:var(--surface2)}
+.k22-fc small{display:block;color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+.k22-fc b{font-size:17px;font-variant-numeric:tabular-nums}
+.k22-svg{width:100%;height:auto;display:block;color:var(--k-acc)}
+.k22-svg text{fill:var(--muted);font-size:10px}
+.k22-heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px}
+.k22-heat i{aspect-ratio:1;min-width:10px;border-radius:4px;background:color-mix(in srgb,var(--text) 8%,transparent)}
+.k22-heat i[data-l="1"]{background:color-mix(in srgb,var(--k-acc) 25%,transparent)}
+.k22-heat i[data-l="2"]{background:color-mix(in srgb,var(--k-acc) 48%,transparent)}
+.k22-heat i[data-l="3"]{background:color-mix(in srgb,var(--k-acc) 74%,transparent)}
+.k22-heat i[data-l="4"]{background:var(--k-acc)}
+.k22-heat i.t{outline:2px solid var(--text);outline-offset:1px}
+.k22-leg{display:flex;align-items:center;gap:4px;margin-top:10px;font-size:11.5px;color:var(--muted)}
+.k22-leg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.k22-cmp{width:100%;border-collapse:collapse;font-size:14px}
+.k22-cmp th,.k22-cmp td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right}
+.k22-cmp th:first-child,.k22-cmp td:first-child{text-align:left}
+.k22-cmp th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:none!important}
+.k22-up{color:#2e9f74;font-weight:700}.k22-dn{color:#e4572e;font-weight:700}
+.k22-empty{color:var(--muted);font-size:14px;padding:18px 4px;text-align:center}
+.k22-stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}.k22-stats b{color:var(--text)}
+</style>
+<script id="kfm-v22">
+(function(){'use strict';
+const D=document,root=D.documentElement,$=id=>D.getElementById(id);
+const bn=()=>{try{return isBn()}catch(e){return false}},T=(a,b)=>bn()?b:a;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const say=m=>{try{toast(m)}catch(e){}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const ICON={
+ lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+ text:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 8 6l5 13M5 15h6M15 19l3-8 3 8M16 17h4"/></svg>',
+ eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+ contrast:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>',
+ face:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1.5M15 9v1.5M12 9v4h-1M9 16c1.7 1.4 4.3 1.4 6 0"/></svg>',
+ del:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m13 9 5 6M18 9l-5 6"/></svg>'
+};
+
+/* ================= preferences (per device) ================= */
+const AK='kfm_v22_a11y';
+const A=Object.assign({zoom:100,bold:false,contrast:false,motion:false,cb:false,large:false,links:false,gray:false,hide:false,haptic:true,blur:true,cbcols:2,datefmt:'default',plen:6},jget(AK,{}));
+const saveA=()=>jset(AK,A);
+const CLS=[['bold','k22-bold'],['contrast','k22-hc'],['motion','k22-rm'],['cb','k22-cb'],['large','k22-big'],['links','k22-ul'],['gray','k22-gray'],['hide','k22-hide']];
+function applyA(){CLS.forEach(([k,c])=>root.classList.toggle(c,!!A[k]));root.style.setProperty('--k22-z',(A.zoom||100)/100)}
+applyA();
+
+/* ================= App lock ================= */
+let LK=null,FK='kfm_v22_fail';const saveL=()=>{if(LK)jset(LK,L)};
+let L={on:false,auto:60};
+if(L.auto==null)L.auto=60;
+const lockOn=()=>!!(L&&L.on&&L.hash);
+let locked=false,pad=null,lastAct=Date.now(),hiddenAt=0,bioOK=false,coolT=null;
+const rnd=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hashPin(pin,salt){
+ try{if(window.crypto&&crypto.subtle){const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(pin),'PBKDF2',false,['deriveBits']);
+  const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:e.encode(salt),iterations:120000,hash:'SHA-256'},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
+ let h=2166136261;const s=salt+':'+pin;for(let r=0;r<3000;r++)for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return 'f'+h.toString(16)}
+const UA=navigator.userAgent||'';const bioName=()=>/iPhone|iPad/.test(UA)?'Face ID':/Macintosh/.test(UA)?'Touch ID':/Android/.test(UA)?T('Fingerprint / Face unlock','ফিঙ্গারপ্রিন্ট / ফেস আনলক'):T('Windows Hello / biometrics','উইন্ডোজ হ্যালো / বায়োমেট্রিক');
+const buzz=()=>{if(A.haptic&&navigator.vibrate)try{navigator.vibrate(8)}catch(e){}};
+
+const el=D.createElement('div');el.id='kLock';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
+el.innerHTML=`<div class="kl-bg"><i></i><i></i><i></i></div><div class="kl-box">
+ <img class="kl-ic" src="icon-v3-192.png" alt="">
+ <h2 id="klT"></h2><p id="klS"></p><div class="kl-dots" id="klD"></div>
+ <div class="kl-pad" id="klP">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-n="${n}" aria-label="${n}">${n}</button>`).join('')}
+  <button type="button" class="g" id="klBio" aria-label="Biometric unlock">${ICON.face}</button><button type="button" data-n="0" aria-label="0">0</button><button type="button" class="g" id="klDel" aria-label="Delete">${ICON.del}</button></div>
+ <button type="button" id="klBioBig" class="kl-bigbio" hidden></button>
+ <div class="kl-foot"><button type="button" id="klCancel" hidden></button><button type="button" id="klForgot" hidden></button></div></div>`;
+root.appendChild(el);
+
+const F=()=>jget(FK,{n:0,until:0});
+const coolLeft=()=>Math.max(0,Math.ceil((F().until-Date.now())/1000));
+function dots(){if(!pad)return;$('klD').innerHTML=Array.from({length:pad.len},(_,i)=>`<i class="${i<pad.buf.length?'f':''}"></i>`).join('')}
+function shake(){const d=$('klD');d.classList.remove('bad');void d.offsetWidth;d.classList.add('bad');if(navigator.vibrate&&A.haptic)try{navigator.vibrate([40,40,40])}catch(e){}}
+function renderPad(){
+ if(!pad)return;$('klT').textContent=pad.title;$('klS').textContent=pad.sub||'';dots();
+ const c=$('klCancel');c.hidden=!pad.cancel;c.textContent=T('Cancel','বাতিল');
+ const f=$('klForgot');f.hidden=pad.mode!=='unlock';f.textContent=T('Forgot passcode?','পাসকোড ভুলে গেছেন?');
+ $('klBio').style.visibility='hidden';const bb=$('klBioBig'),showB=pad.mode==='unlock'&&bioOK&&!!L.bio;bb.hidden=!showB;if(showB)bb.innerHTML=ICON.face+'<span>'+T('Use ','ব্যবহার করুন ')+esc(bioName())+'</span>';
+ startCool()}
+function startCool(){clearInterval(coolT);if(!pad||pad.mode==='create')return;
+ const tick=()=>{const s=coolLeft();if(!pad){clearInterval(coolT);return}
+  if(s>0){$('klS').textContent=T('Too many attempts. Try again in ','অনেকবার ভুল। আবার চেষ্টা করুন ')+s+T('s',' সে.')}
+  else if(coolT){clearInterval(coolT);coolT=null;if(pad&&pad.sub0!=null)$('klS').textContent=pad.sub0}};
+ if(coolLeft()>0){pad.sub0=pad.sub||'';coolT=setInterval(tick,1000);tick()}}
+function openPad(o){pad=Object.assign({buf:'',first:null,busy:false,len:(L&&L.len)||6},o);el.classList.add('on');renderPad()}
+function closePad(){pad=null;clearInterval(coolT);coolT=null;if(!locked)el.classList.remove('on')}
+async function press(d){
+ if(!pad||pad.busy||coolLeft()>0||pad.buf.length>=pad.len)return;
+ buzz();pad.buf+=d;dots();
+ if(pad.buf.length===pad.len){pad.busy=true;await sleep(110);try{await finish()}finally{if(pad)pad.busy=false}}}
+function del(){if(!pad||pad.busy)return;pad.buf=pad.buf.slice(0,-1);dots()}
+async function finish(){
+ const p=pad,code=p.buf;
+ if(p.mode==='create'){
+  if(p.first==null){p.first=code;p.buf='';p.title=T('Confirm passcode','পাসকোড নিশ্চিত করুন');p.sub=T('Enter it once more','আরেকবার লিখুন');renderPad();return}
+  if(code!==p.first){p.first=null;p.buf='';p.title=T('Create a passcode','পাসকোড তৈরি করুন');p.sub=T('Passcodes did not match. Try again.','পাসকোড মেলেনি। আবার চেষ্টা করুন।');shake();renderPad();return}
+  const salt=rnd(),hash=await hashPin(code,salt),cb=p.onOk,len=p.len;closePad();cb&&cb({salt,hash,len});return}
+ const h=await hashPin(code,L.salt);
+ if(h===L.hash){jset(FK,{n:0,until:0});const cb=p.onOk;if(p.mode==='unlock')unlock();else closePad();cb&&cb();return}
+ const f=F();f.n=(f.n||0)+1;if(f.n%5===0)f.until=Date.now()+Math.min(900,30*Math.pow(2,Math.floor(f.n/5)-1))*1000;jset(FK,f);
+ p.buf='';shake();dots();$('klS').textContent=T('Wrong passcode','ভুল পাসকোড');startCool()}
+function lock(){
+ if(!lockOn()||locked)return;locked=true;root.classList.add('k-lk');
+ openPad({mode:'unlock',title:T('Enter passcode','পাসকোড দিন'),sub:'',len:L.len||6});
+ if(bioOK&&L.bio)setTimeout(tryBio,400)}
+function unlock(){locked=false;root.classList.remove('k-lk','k-priv');closePad();el.classList.remove('on');lastAct=Date.now()}
+/* biometric (device Face ID / fingerprint through WebAuthn, local convenience only) */
+const b2s=b=>btoa(String.fromCharCode(...new Uint8Array(b))),s2b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function enableBio(){try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'KFM Accounts'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'kfm-local',displayName:'KFM Accounts'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});L.bio=b2s(c.rawId);saveL();return true}catch(e){return false}}
+async function tryBio(){try{if(!L.bio||!locked)return;const r=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:s2b(L.bio),transports:['internal']}],userVerification:'required',timeout:60000}});if(r)unlock()}catch(e){}}
+try{if(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable)PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(v=>{bioOK=!!v&&window.isSecureContext;if(pad)renderPad();rebuild(true)}).catch(()=>{})}catch(e){}
+
+el.addEventListener('click',e=>{
+ const n=e.target.closest('[data-n]');if(n){press(n.dataset.n);return}
+ if(e.target.closest('#klDel')){del();return}
+ if(e.target.closest('#klBio,#klBioBig')){tryBio();return}
+ if(e.target.closest('#klCancel')){const c=pad&&pad.onCancel;closePad();c&&c();return}
+ if(e.target.closest('#klForgot')){
+  if(confirm(T('To reset the passcode you must sign out and sign in again with your account password. Continue?','পাসকোড রিসেট করতে সাইন আউট করে অ্যাকাউন্টের পাসওয়ার্ড দিয়ে আবার সাইন ইন করতে হবে। চালিয়ে যাবেন?'))){
+   const b=$('signOutTopBtn');L={on:false,auto:L.auto||60};saveL();jset(FK,{n:0,until:0});unlock();if(b)b.click()}}});
+D.addEventListener('keydown',e=>{
+ if(!pad||!el.classList.contains('on'))return;
+ if(/^[0-9]$/.test(e.key)){press(e.key);e.preventDefault()}
+ else if(e.key==='Backspace'){del();e.preventDefault()}
+ else if(e.key==='Escape'&&pad.cancel){const c=pad.onCancel;closePad();c&&c()}});
+['pointerdown','keydown','touchstart','scroll'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
+setInterval(()=>{if(lockOn()&&!locked&&L.auto>0&&Date.now()-lastAct>L.auto*1000)lock()},5000);
+D.addEventListener('visibilitychange',()=>{
+ if(D.hidden){hiddenAt=Date.now();if(A.blur&&(lockOn()||A.hide))root.classList.add('k-priv')}
+ else{root.classList.remove('k-priv');if(lockOn()&&!locked&&L.auto>=0&&Date.now()-hiddenAt>=L.auto*1000&&hiddenAt)lock()}});
+addEventListener('pagehide',()=>{if(A.blur&&lockOn())root.classList.add('k-priv')});
+addEventListener('pageshow',()=>{if(!locked)root.classList.remove('k-priv')});
+function startCreate(done,cancel){openPad({mode:'create',cancel:true,len:+A.plen===4?4:6,title:T('Create a passcode','পাসকোড তৈরি করুন'),sub:T('Choose a '+(+A.plen===4?4:6)+'-digit passcode','একটি '+(+A.plen===4?4:6)+' সংখ্যার পাসকোড বাছুন'),onOk:done,onCancel:cancel})}
+function startVerify(title,done,cancel){openPad({mode:'verify',cancel:true,len:L.len||6,title,sub:'',onOk:done,onCancel:cancel})}
+window.__k22={bioOK:()=>bioOK,bioName,hasBio:()=>!!L.bio,enableBio:async()=>{const ok=await enableBio();rebuild(true);return ok},lock:()=>{if(lockOn())lock();else say(T('Turn on App Lock in Settings first.','আগে সেটিংসে অ্যাপ লক চালু করুন।'))},toggleHide:()=>{A.hide=!A.hide;saveA();applyA();rebuild(true);try{window.renderDashboard()}catch(e){}}};
+let k22Auth=false,curUid=null;
+function onUser(u){
+ if(!u){curUid=null;LK=null;FK='kfm_v22_fail';L={on:false,auto:60};locked=false;closePad();el.classList.remove('on');root.classList.remove('k-lk','k-priv');try{localStorage.removeItem('kfm_v22_last')}catch(e){}rebuild(true);return}
+ if(curUid===u.uid)return;
+ curUid=u.uid;LK='kfm_v22_lock_'+u.uid;FK='kfm_v22_fail_'+u.uid;
+ if(locked){locked=false;closePad();el.classList.remove('on')}
+ let l=jget(LK,null);
+ if(!l){const old=jget('kfm_v22_lock',null);if(old&&old.on&&old.hash){l=old;jset(LK,l)}try{localStorage.removeItem('kfm_v22_lock')}catch(e){}}
+ L=l||{on:false,auto:60};if(L.auto==null)L.auto=60;
+ try{localStorage.setItem('kfm_v22_last',u.uid)}catch(e){}
+ if(lockOn())lock();else root.classList.remove('k-lk');
+ rebuild(true)}
+const ah=setInterval(()=>{if(typeof fb==='undefined'||!fb||!fb.auth)return;clearInterval(ah);fb.auth.onAuthStateChanged(u=>{k22Auth=true;onUser(u)})},300);
+setTimeout(()=>{if(k22Auth)return;let last=null;try{last=localStorage.getItem('kfm_v22_last')}catch(e){}if(last)onUser({uid:last});else root.classList.remove('k-lk')},8000);
+
+/* ================= date format ================= */
+const _fd=window.fmtDate;
+if(typeof _fd==='function')window.fmtDate=function(s){
+ const f=A.datefmt;if(!f||f==='default'||typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}/.test(s))return _fd.apply(this,arguments);
+ const [y,m,d]=s.slice(0,10).split('-');return f==='dmy'?`${d}/${m}/${y}`:f==='mdy'?`${m}/${d}/${y}`:f==='iso'?`${y}-${m}-${d}`:_fd.apply(this,arguments)};
+
+/* ================= settings UI ================= */
+const row=(ic,col,t,s,r)=>`<div class="k-row"><span class="k-ico" style="--c:${col}">${ic}</span><span class="k-lbl"><b>${t}</b>${s?`<small>${s}</small>`:''}</span>${r||''}</div>`;
+const sw=(k,on,dis)=>`<label class="k-switch"><input type="checkbox" data-q="sw" data-k="${k}"${on?' checked':''}${dis?' disabled':''}><i></i></label>`;
+const seg=(k,items,cur)=>{const i=Math.max(0,items.findIndex(x=>String(x[0])===String(cur)));return`<div class="k-seg" data-qseg="${k}" style="--n:${items.length};--i:${i}">${items.map(x=>`<button type="button" data-q="seg" data-k="${k}" data-v="${x[0]}" class="${String(x[0])===String(cur)?'on':''}">${x[1]}</button>`).join('')}</div>`};
+const tap=(ic,col,t,s,a)=>`<button type="button" class="k-row k-tap" data-q="act" data-a="${a}"><span class="k-ico" style="--c:${col}">${ic}</span><span class="k-lbl"><b>${t}</b>${s?`<small>${s}</small>`:''}</span><span class="k-chev">›</span></button>`;
+let rbT=null;
+function rebuild(soft){clearTimeout(rbT);rbT=setTimeout(()=>{if(!$('kIos'))return;const y=scrollY;try{window.renderSettings()}catch(e){console.error(e)}scrollTo(0,y)},soft?80:0)}
+function ext22(){
+ const ios=$('kIos');if(!ios||ios.querySelector('#k22'))return;
+ const fsRow=ios.querySelector('[data-y="fs"]');if(fsRow){const r=fsRow.closest('.k-row');if(r)r.remove()}
+ const on=lockOn(),z=A.zoom;
+ const tiles=`<div class="k22-tiles" id="k22">
+  <button type="button" class="k22-tile${on?' on':''}" data-q="tile" data-t="lock" style="--c:#34c759">${ICON.lock}<b>${T('App Lock','অ্যাপ লক')}</b><small>${on?T('On','চালু'):T('Off','বন্ধ')}</small></button>
+  <button type="button" class="k22-tile" data-q="tile" data-t="text" style="--c:#007aff">${ICON.text}<b>${T('Text size','লেখার আকার')}</b><small>${z}%</small></button>
+  <button type="button" class="k22-tile${A.hide?' on':''}" data-q="tile" data-t="hide" style="--c:#af52de">${ICON.eye}<b>${T('Hide amounts','টাকা লুকান')}</b><small>${A.hide?T('On','চালু'):T('Off','বন্ধ')}</small></button>
+  <button type="button" class="k22-tile${A.contrast?' on':''}" data-q="tile" data-t="contrast" style="--c:#ff9500">${ICON.contrast}<b>${T('Contrast','কনট্রাস্ট')}</b><small>${A.contrast?T('High','বেশি'):T('Normal','সাধারণ')}</small></button></div>`;
+ const autoOpts=[[0,T('Immediately','সাথে সাথে')],[60,T('After 1 minute','১ মিনিট পর')],[300,T('After 5 minutes','৫ মিনিট পর')],[900,T('After 15 minutes','১৫ মিনিট পর')],[1800,T('After 30 minutes','৩০ মিনিট পর')],[-1,T('Only when app opens','শুধু অ্যাপ খুললে')]];
+ const sec=`<div class="k-gt" id="k22sec" data-pane="security">${T('Privacy & security','গোপনীয়তা ও নিরাপত্তা')}</div><div class="k-grp">
+  ${row('🔒','#34c759',T('App Lock','অ্যাপ লক'),T('Ask for a passcode whenever the app opens or after you step away','অ্যাপ খুললে বা কিছুক্ষণ দূরে থাকলে পাসকোড চাইবে'),sw('lock',on))}
+  ${on?'':row('№','#8e8e93',T('Passcode length','পাসকোডের দৈর্ঘ্য'),'',seg('plen',[[4,T('4 digits','৪ সংখ্যা')],[6,T('6 digits','৬ সংখ্যা')]],A.plen))}
+  ${on?row('⏱','#ff9f0a',T('Auto-lock','অটো-লক'),'',`<select class="k-in" data-q="sel" data-k="auto">${autoOpts.map(o=>`<option value="${o[0]}"${+L.auto===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select>`):''}
+  ${on?row('☺','#30b0c7',bioName(),bioOK?T('Unlock with this device instead of typing your passcode','পাসকোড টাইপ না করে এই ডিভাইস দিয়ে আনলক করুন'):T('Not available here. It needs a phone or computer with biometrics and a secure (https) page.','এখানে নেই। বায়োমেট্রিকসহ ফোন/কম্পিউটার ও নিরাপদ (https) পেজ লাগবে।'),sw('bio',!!L.bio,!bioOK)):''}
+  ${on?tap('✎','#5856d6',T('Change passcode','পাসকোড পরিবর্তন'),'','chpin'):''}
+  ${on?tap('⏻','#ff3b30',T('Lock now','এখনই লক করুন'),'','locknow'):''}
+  ${row('◌','#64d2ff',T('Blur in app switcher','অ্যাপ সুইচারে ঝাপসা'),T('Hide your numbers in recent-apps previews','রিসেন্ট অ্যাপ প্রিভিউতে হিসাব লুকান'),sw('blur',A.blur))}
+  ${row('◉','#af52de',T('Hide amounts','টাকার অংক লুকান'),T('Blur every amount. Tap a number to reveal it.','সব অংক ঝাপসা। অংকে ট্যাপ করলে দেখাবে।'),sw('hide',A.hide))}
+  ${row('≋','#8e8e93',T('Keypad haptics','কিপ্যাড ভাইব্রেশন'),'',sw('haptic',A.haptic))}
+ </div><p class="k-gf">${T('This passcode belongs to the signed-in account and is stored only on this device (salted and hashed). It appears after you sign in. Your cloud data is protected by your account password.','পাসকোড শুধু এই ডিভাইসে (হ্যাশ করে) থাকে। এটি স্ক্রিন সুরক্ষা দেয়; ক্লাউড ডেটা অ্যাকাউন্ট পাসওয়ার্ডে সুরক্ষিত।')}</p>`;
+ const acc=`<div class="k-gt" id="k22acc" data-pane="accessibility">${T('Accessibility','অ্যাক্সেসিবিলিটি')}</div><div class="k-grp">
+  <div class="k-row"><span class="k-ico" style="--c:#007aff">Aa</span><span class="k-lbl"><b>${T('Text size','লেখার আকার')}</b></span><div class="k22-zrow"><span>A</span><input class="k22-range" type="range" min="85" max="150" step="5" value="${z}" data-q="zoom" aria-label="${T('Text size','লেখার আকার')}"><span class="big">A</span><b class="k22-zval" id="k22zv">${z}%</b></div></div>
+  ${row('B','#5856d6',T('Bold text','গাঢ় লেখা'),'',sw('bold',A.bold))}
+  ${row('◐','#ff9500',T('Increase contrast','কনট্রাস্ট বাড়ান'),T('Darker text and stronger borders','আরও গাঢ় লেখা ও স্পষ্ট বর্ডার'),sw('contrast',A.contrast))}
+  ${row('◑','#0072b2',T('Colour-blind friendly','বর্ণান্ধ-বান্ধব'),T('Blue and orange instead of green and red','সবুজ-লালের বদলে নীল ও কমলা'),sw('cb',A.cb))}
+  ${row('◍','#8e8e93',T('Grayscale','সাদা-কালো'),'',sw('gray',A.gray))}
+  ${row('⏸','#ff375f',T('Reduce motion','অ্যানিমেশন কমান'),T('Turns off animations, particles and transitions','অ্যানিমেশন, কণা ও ট্রানজিশন বন্ধ'),sw('motion',A.motion))}
+  ${row('☝','#30d158',T('Larger touch targets','বড় বোতাম'),T('Taller buttons and fields for easier tapping','সহজে ট্যাপ করার জন্য উঁচু বোতাম ও ঘর'),sw('large',A.large))}
+  ${row('U','#64d2ff',T('Underline links','লিংকে আন্ডারলাইন'),'',sw('links',A.links))}
+ </div><div class="k22-sample" id="k22sample">${T('Sample: Cash in hand ৳12,500 · Receivable ৳3,200','নমুনা: হাতে নগদ ৳১২,৫০০ · পাওনা ৳৩,২০০')}</div>`;
+ const gen=`<div class="k-gt" data-pane="general">${T('Display & formats','ডিসপ্লে ও ফরম্যাট')}</div><div class="k-grp">
+  ${row('📅','#ff3b30',T('Date format','তারিখের ধরন'),'',`<select class="k-in" data-q="sel" data-k="datefmt"><option value="default"${A.datefmt==='default'?' selected':''}>17 Nov 2026</option><option value="dmy"${A.datefmt==='dmy'?' selected':''}>17/11/2026</option><option value="mdy"${A.datefmt==='mdy'?' selected':''}>11/17/2026</option><option value="iso"${A.datefmt==='iso'?' selected':''}>2026-11-17</option></select>`)}
+ </div>`+`<div class="k-gt" data-pane="accounting">${T('Cash book','ক্যাশ বুক')}</div><div class="k-grp">
+  ${row('▥','#007aff',T('Cash book format','ক্যাশ বুকের ধরন'),T('1, 2 or 3 columns per side, as in the textbook','পাঠ্যবইয়ের মতো প্রতি পাশে ১, ২ বা ৩ কলাম'),seg('cbcols',[[1,'1'],[2,'2'],[3,'3']],A.cbcols))}
+ </div>`;
+const html=tiles+sec+acc+gen;
+ const q=ios.querySelector('.k-srch'),adm=$('kAdm'),title=adm&&adm.previousElementSibling;
+ if(q)q.insertAdjacentHTML('afterend',tiles);else ios.insertAdjacentHTML('afterbegin',tiles);
+ const rest=sec+acc+gen;
+ if(title)title.insertAdjacentHTML('beforebegin',rest);else ios.insertAdjacentHTML('beforeend',rest)}
+const _rs=window.renderSettings;
+if(typeof _rs==='function')window.renderSettings=function(){const r=_rs.apply(this,arguments);try{ext22()}catch(e){console.error(e)}return r};
+
+D.addEventListener('click',e=>{
+ const t=e.target;if(!t.closest)return;
+ const rev=t.closest('.k22-amt,.num,.metric-value,.db-kpi b,.kfm-cash-row b,.db-hero b,.rt b,.cmp-l b,.rc-row b,.kstat b,.balance-row b');
+ if(root.classList.contains('k22-hide')&&rev&&!t.closest('#kIos')){rev.classList.toggle('k22-rev');e.stopPropagation();e.preventDefault();return}
+ const q=t.closest('#kIos [data-q]');if(!q)return;
+ const k=q.dataset.k,v=q.dataset.v,qq=q.dataset.q;
+ if(qq==='tile'){const w=q.dataset.t;
+  if(w==='lock'){window.__k23&&window.__k23.open('security')}
+  else if(w==='text'){window.__k23&&window.__k23.open('accessibility')}
+  else if(w==='hide'){A.hide=!A.hide;saveA();applyA();rebuild()}
+  else if(w==='contrast'){A.contrast=!A.contrast;saveA();applyA();rebuild()}}
+ else if(qq==='seg'){const s=q.closest('.k-seg');s.style.setProperty('--i',[...s.children].indexOf(q));s.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===q));
+  if(k==='plen'){A.plen=+v;saveA()}
+  else if(k==='cbcols'){A.cbcols=+v;saveA();try{window.renderCashbook()}catch(x){}}}
+ else if(qq==='act'){const a=q.dataset.a;
+  if(a==='locknow')lock();
+  else if(a==='chpin')startVerify(T('Enter current passcode','বর্তমান পাসকোড দিন'),()=>startCreate(h=>{L=Object.assign(L,{on:true,hash:h.hash,salt:h.salt,len:h.len});saveL();say(T('Passcode changed.','পাসকোড বদলানো হয়েছে।'));rebuild()},()=>{}),()=>{})}},true);
+D.addEventListener('change',e=>{
+ const t=e.target;if(!t.closest||!t.closest('#kIos'))return;const qq=t.dataset.q,k=t.dataset.k;if(!qq)return;
+ if(qq==='sw'){
+  if(k==='lock'){
+   if(t.checked)startCreate(h=>{L=Object.assign({auto:60},L,{on:true,hash:h.hash,salt:h.salt,len:h.len});saveL();jset(FK,{n:0,until:0});lastAct=Date.now();say(T('App Lock is on.','অ্যাপ লক চালু হয়েছে।'));rebuild();if(bioOK&&!L.bio&&window.__k24)setTimeout(window.__k24.offerBio,500)},()=>rebuild());
+   else startVerify(T('Enter passcode to turn off','বন্ধ করতে পাসকোড দিন'),()=>{L={on:false,auto:L.auto};saveL();say(T('App Lock is off.','অ্যাপ লক বন্ধ হয়েছে।'));rebuild()},()=>rebuild())}
+  else if(k==='bio'){if(t.checked){enableBio().then(ok=>{if(!ok)say(T('Could not set up biometrics on this device.','এই ডিভাইসে বায়োমেট্রিক চালু করা যায়নি।'));rebuild()})}else{delete L.bio;saveL()}}
+  else{A[k]=t.checked;saveA();applyA();if(k==='hide'||k==='contrast')rebuild(true)}}
+ else if(qq==='sel'){
+  if(k==='auto'){L.auto=+t.value;saveL()}
+  else if(k==='datefmt'){A.datefmt=t.value;saveA();try{renderAll()}catch(x){}}}
+ else if(qq==='zoom'){A.zoom=+t.value;saveA();rebuild(true)}});
+D.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('[data-q="zoom"]')){const v=+t.value;A.zoom=v;root.style.setProperty('--k22-z',v/100);const z=$('k22zv');if(z)z.textContent=v+'%'}});
+
+/* ================= cash book: 1 / 2 / 3 columns ================= */
+function renderCashbook22(){
+ const host=$('cashbook');if(!host)return;
+ const N=[1,2,3].includes(+A.cbcols)?+A.cbcols:2,Bk=['ba','bk','ng','sv'];
+ const disc=(extra&&extra.cbDisc)||{},R=[],P=[];
+ asc().forEach(e=>{const v=e.v||{},c=Number(v.ca||0),b=Bk.reduce((s,k)=>s+Number(v[k]||0),0);
+  const bb=N===1?0:b;if(!c&&!bb)return;
+  const {dr,cr}=jLines(e),ct=(c>0&&b<0)||(c<0&&b>0),jf=ct?'C':'J'+e.jn;
+  if(c>0||bb>0)R.push({e,p:'To '+cr.map(x=>x[0]).join(', ')+' A/c',jf,c:Math.max(c,0),b:Math.max(bb,0),k:e.id+':R'});
+  if(c<0||bb<0)P.push({e,p:'By '+dr.map(x=>x[0]).join(', ')+' A/c',jf,c:Math.max(-c,0),b:Math.max(-bb,0),k:e.id+':P'})});
+ const S=(a,f)=>a.reduce((s,r)=>s+f(r),0),rc=S(R,r=>r.c),rb=S(R,r=>r.b),pc=S(P,r=>r.c),pb=S(P,r=>r.b);
+ const rd=S(R,r=>Number(disc[r.k]||0)),pd=S(P,r=>Number(disc[r.k]||0));
+ const bc=rc-pc,bb=rb-pb,TC=Math.max(rc,pc),TB=Math.max(rb,pb),q=x=>x?money(x):'',cols=3+(N===3?1:0)+1+(N>=2?1:0);
+ const side=r=>{if(!r)return '<td></td><td></td><td></td>'+(N===3?'<td class="dsc"></td>':'')+'<td></td>'+(N>=2?'<td></td>':'');
+  return `<td>${fmtDate(r.e.date)}</td><td>${esc(r.p)}</td><td>${r.jf}</td>`+(N===3?`<td class="dsc num"><input class="k22-disc" type="number" min="0" step="0.01" inputmode="decimal" data-cbd="${esc(r.k)}" value="${disc[r.k]||''}" placeholder="0" aria-label="${T('Discount','বাট্টা')}"></td>`:'')+`<td class="num">${r.c?money(r.c):''}</td>`+(N>=2?`<td class="num">${r.b?money(r.b):''}</td>`:'')};
+ let h='';for(let i=0;i<Math.max(R.length,P.length);i++)h+=`<tr>${side(R[i])}${side(P[i])}</tr>`;
+ const ov=bc<0||bb<0,gap=n=>'<td></td>'.repeat(n);
+ const cdL=`<td></td><td>${ov?T('Balance c/d (overdrawn)','জের (ঘাটতি)'):''}</td><td></td>${N===3?'<td class="dsc"></td>':''}<td class="num">${q(-Math.min(bc,0))}</td>${N>=2?`<td class="num">${q(-Math.min(bb,0))}</td>`:''}`;
+ const cdR=`<td></td><td>${T('Balance c/d','জের (সি/ডি)')}</td><td></td>${N===3?'<td class="dsc"></td>':''}<td class="num">${q(Math.max(bc,0))}</td>${N>=2?`<td class="num">${q(Math.max(bb,0))}</td>`:''}`;
+ h+=`<tr>${cdL}${cdR}</tr>`;
+ h+=`<tr><th colspan="3">${T('Total','মোট')}</th>${N===3?`<th class="num dsc">${q(rd)}</th>`:''}<th class="num">${money(TC)}</th>${N>=2?`<th class="num">${money(TB)}</th>`:''}<th colspan="3">${T('Total','মোট')}</th>${N===3?`<th class="num dsc">${q(pd)}</th>`:''}<th class="num">${money(TC)}</th>${N>=2?`<th class="num">${money(TB)}</th>`:''}</tr>`;
+ h+=`<tr><td></td><td><b>${T('Balance b/d','জের (বি/ডি)')}</b></td><td></td>${N===3?'<td class="dsc"></td>':''}<td class="num positive">${q(Math.max(bc,0))}</td>${N>=2?`<td class="num positive">${q(Math.max(bb,0))}</td>`:''}<td colspan="${cols}"></td></tr>`;
+ const sub={1:T('Single column: cash only','এক কলাম: শুধু নগদ'),2:T('Double column: cash and bank (bank, bKash, Nagad, savings)','দুই কলাম: নগদ ও ব্যাংক (ব্যাংক, বিকাশ, নগদ, সঞ্চয়)'),3:T('Three column: discount, cash and bank. Discount columns are memorandum columns.','তিন কলাম: বাট্টা, নগদ ও ব্যাংক। বাট্টা কলাম স্মারক কলাম।')}[N];
+ const head=`<tr><th colspan="${cols}">${T('Debit · Receipts','ডেবিট · প্রাপ্তি')}</th><th colspan="${cols}">${T('Credit · Payments','ক্রেডিট · প্রদান')}</th></tr>`;
+ const sh=lbl=>`<th>${T('Date','তারিখ')}</th><th>${T('Particulars','বিবরণ')}</th><th title="Journal Page">J.P</th>${N===3?`<th class="num dsc">${lbl}</th>`:''}<th class="num">${T('Cash','নগদ')}</th>${N>=2?`<th class="num">${T('Bank','ব্যাংক')}</th>`:''}`;
+ const cards=[metric(T('Cash in hand','হাতে নগদ'),money(bc),'৳',T('Cash column balance','নগদ কলামের জের'))];
+ if(N>=2)cards.push(metric(T('Bank & wallets','ব্যাংক ও ওয়ালেট'),money(bb),'▣','Bank, bKash, Nagad, Savings'),metric(T('Total liquid','মোট তরল'),money(bc+bb),'Σ',T('Cash + bank','নগদ + ব্যাংক')));
+ if(N===3)cards.push(metric(T('Net discount','নিট বাট্টা'),money(pd-rd),'%',T('Received − allowed','প্রাপ্ত − প্রদত্ত')));
+ host.innerHTML=pageHead(T('Cash book','ক্যাশ বুক'),sub,'<button class="btn" data-print="cashbook">⎙ '+T('Print','প্রিন্ট')+'</button>')+
+ `<div class="k22-cbbar no-print">${seg('cbcols',[[1,T('1 · Single','১ · একক')],[2,T('2 · Double','২ · দ্বৈত')],[3,T('3 · Triple','৩ · ত্রি-কলাম')]],N).replace(/data-q="seg"/g,'data-cb="1"')}<small>${T('Choose the textbook format you study or file in.','পড়াশোনা বা ফাইলিংয়ের পাঠ্যবই ফরম্যাট বাছুন।')}</small></div>
+ <div class="cards" style="grid-template-columns:repeat(${cards.length},minmax(0,1fr))">${cards.join('')}</div>
+ <div class="panel"><div class="table-wrap"><table style="min-width:${N===1?640:N===2?980:1180}px"><thead>${head}<tr>${sh(T('Disc. allowed','বাট্টা প্রদত্ত'))}${sh(T('Disc. received','বাট্টা প্রাপ্ত'))}</tr></thead><tbody>${h}</tbody></table></div></div>`}
+window.renderCashbook=renderCashbook22;
+D.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#cashbook [data-cb]');if(!b)return;A.cbcols=+b.dataset.v;saveA();renderCashbook22()});
+D.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('#cashbook [data-cbd]'))return;
+ extra.cbDisc=extra.cbDisc||{};const v=Number(t.value);if(v>0)extra.cbDisc[t.dataset.cbd]=Math.round(v*100)/100;else delete extra.cbDisc[t.dataset.cbd];save()});
+
+/* ================= pro dashboard ================= */
+function pro(){
+ const db=D.querySelector('#dashboard .db');if(!db||db.querySelector('.k22-pro'))return;
+ const td=today(),dt=new Date(td+'T00:00:00'),y=dt.getFullYear(),m=dt.getMonth(),loc=bn()?'bn-BD':'en-GB';
+ const cap=d=>{const i=dbIso(d);return i>td?td:i};
+ const hist=[];for(let i=5;i>=0;i--){const s=new Date(y,m-i,1),e=new Date(y,m-i+1,0);hist.push({l:s.toLocaleDateString(loc,{month:'short'}),cash:dbSnap(cap(e)).cash})}
+ const avg=(fn)=>{let s=0;for(let i=1;i<=3;i++){const a=new Date(y,m-i,1),b=new Date(y,m-i+1,0);s+=fn(dbIso(a),dbIso(b))}return s/3};
+ const aR=avg(dbRev),aE=avg(dbExp),net=aR-aE,cash0=hist[5].cash;
+ const hasData=entries&&entries.length>0&&(aR||aE||cash0);
+ const proj=[1,2,3].map(k=>({l:new Date(y,m+k,1).toLocaleDateString(loc,{month:'short'}),cash:cash0+net*k}));
+ const runway=net<0?cash0/-net:null;
+ let fc='';
+ if(!hasData)fc=`<div class="k22-empty">${T('Add a few entries and your 3-month cash forecast appears here.','কয়েকটি এন্ট্রি দিলে এখানে ৩ মাসের নগদ পূর্বাভাস দেখাবে।')}</div>`;
+ else{
+  const pts=hist.concat(proj),vals=pts.map(p=>p.cash),mn=Math.min(0,...vals),mx=Math.max(1,...vals),W=360,H=130,pl=6,pr=6,pt=10,pb=22,X=i=>pl+(W-pl-pr)*i/(pts.length-1),Y=v=>pt+(H-pt-pb)*(1-(v-mn)/((mx-mn)||1));
+  const hp=hist.map((p,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(p.cash).toFixed(1)}`).join(''),pp=proj.map((p,i)=>`${i?'L':'M'}${X(5+i).toFixed(1)},${Y(i?p.cash:hist[5].cash).toFixed(1)}`).join('');
+  const pp2='M'+X(5).toFixed(1)+','+Y(cash0).toFixed(1)+proj.map((p,i)=>`L${X(6+i).toFixed(1)},${Y(p.cash).toFixed(1)}`).join('');
+  fc=`<div class="k22-fc"><div><small>${T('Avg income / mo','গড় আয়/মাস')}</small><b class="k22-amt">${money(aR)}</b></div><div><small>${T('Avg expense / mo','গড় ব্যয়/মাস')}</small><b class="k22-amt">${money(aE)}</b></div><div><small>${runway==null?T('Monthly surplus','মাসিক উদ্বৃত্ত'):T('Cash runway','নগদ চলবে')}</small><b class="${runway==null?'k22-up':'k22-dn'}">${runway==null?'<span class="k22-amt">'+money(net)+'</span>':runway.toFixed(1)+T(' mo',' মাস')}</b></div></div>
+  <svg class="k22-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T('Cash history and forecast','নগদের ইতিহাস ও পূর্বাভাস')}"><defs><linearGradient id="k22g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+  <path d="${hp}L${X(5).toFixed(1)},${H-pb}L${X(0)},${H-pb}Z" fill="url(#k22g)"/><path d="${hp}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="${pp2}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="5 5" stroke-linecap="round" opacity=".8"/>
+  ${pts.map((p,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(p.cash).toFixed(1)}" r="${i===5?4.2:2.6}" fill="${i>5?'var(--surface)':'currentColor'}" stroke="currentColor" stroke-width="1.6"><title>${esc(p.l)}: ${money(p.cash)}</title></circle><text x="${X(i).toFixed(1)}" y="${H-6}" text-anchor="middle">${esc(p.l)}</text>`).join('')}</svg>
+  <div class="k22-stats"><span>${T('Solid = actual month-end cash · dashed = forecast from your last 3 months','রেখা = প্রকৃত মাস-শেষ নগদ · ড্যাশ = শেষ ৩ মাসের ভিত্তিতে পূর্বাভাস')}</span></div>`}
+ /* heatmap */
+ const wk=16,start=new Date(y,m,dt.getDate()-dt.getDay()-(wk-1)*7),by={};
+ (entries||[]).forEach(e=>{if(e.note==='Expenses'&&e.date)by[e.date]=(by[e.date]||0)+Math.abs(Number(e.v&&e.v.eq||0))});
+ const days=[];for(let i=0;i<wk*7;i++){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),iso=dbIso(d);days.push({iso,v:iso>td?null:(by[iso]||0)})}
+ const vs=days.map(d=>d.v||0).filter(v=>v>0).sort((a,b)=>a-b),q=p=>vs.length?vs[Math.min(vs.length-1,Math.floor(vs.length*p))]:0,q1=q(.25),q2=q(.5),q3=q(.8);
+ const lvl=v=>!v?0:v<=q1?1:v<=q2?2:v<=q3?3:4;
+ const tot=days.reduce((s,d)=>s+(d.v||0),0),act=vs.length,top=days.reduce((a,d)=>(d.v||0)>(a.v||0)?d:a,{v:0});
+ const heat=`<div class="k22-heat" role="img" aria-label="${T('Daily spending, last 16 weeks','দৈনিক ব্যয়, গত ১৬ সপ্তাহ')}">${days.map(d=>d.v==null?'<i style="visibility:hidden"></i>':`<i data-l="${lvl(d.v)}"${d.iso===td?' class="t"':''} title="${esc(fmtDate(d.iso))}: ${money(d.v)}"></i>`).join('')}</div>
+ <div class="k22-leg">${T('Less','কম')} <i style="background:color-mix(in srgb,var(--text) 8%,transparent)"></i><i style="background:color-mix(in srgb,var(--k-acc) 25%,transparent)"></i><i style="background:color-mix(in srgb,var(--k-acc) 48%,transparent)"></i><i style="background:color-mix(in srgb,var(--k-acc) 74%,transparent)"></i><i style="background:var(--k-acc)"></i> ${T('More','বেশি')}</div>
+ <div class="k22-stats"><span>${T('Spent','ব্যয়')} <b class="k22-amt">${money(tot)}</b></span><span>${T('Active days','সক্রিয় দিন')} <b>${act}</b></span><span>${T('Avg / active day','গড়/সক্রিয় দিন')} <b class="k22-amt">${money(act?tot/act:0)}</b></span>${top.v?`<span>${T('Biggest day','সর্বোচ্চ দিন')} <b>${esc(fmtDate(top.iso))}</b></span>`:''}</div>`;
+ /* comparison */
+ const rng=(a,b)=>({rev:dbRev(dbIso(a),dbIso(b)),exp:dbExp(dbIso(a),dbIso(b))});
+ const cur=rng(new Date(y,m,1),dt),prv=rng(new Date(y,m-1,1),new Date(y,m,0)),ly=rng(new Date(y-1,m,1),new Date(y-1,m+1,0));
+ const dl=(a,b,inv)=>{if(!b)return a?'<span class="k22-up">new</span>':'–';const p=(a-b)/Math.abs(b)*100,good=inv?p<=0:p>=0;return `<span class="${good?'k22-up':'k22-dn'}">${p>=0?'▲':'▼'} ${Math.abs(p).toFixed(0)}%</span>`};
+ const rows=[[T('Income','আয়'),'rev',false],[T('Expenses','ব্যয়'),'exp',true],[T('Net profit','নিট মুনাফা'),'net',false]].map(([n,k,inv])=>{const g=o=>k==='net'?o.rev-o.exp:o[k];return `<tr><td>${n}</td><td class="k22-amt">${money(g(cur))}</td><td class="k22-amt">${money(g(prv))}</td><td>${dl(g(cur),g(prv),inv)}</td><td class="k22-amt">${money(g(ly))}</td><td>${dl(g(cur),g(ly),inv)}</td></tr>`}).join('');
+ const sr=o=>o.rev>0?((o.rev-o.exp)/o.rev*100).toFixed(0)+'%':'–';
+ const cmp=`<div class="table-wrap" style="border:0"><table class="k22-cmp"><thead><tr><th></th><th>${T('This month','এ মাস')}</th><th>${T('Last month','গত মাস')}</th><th>Δ</th><th>${T('Last year','গত বছর')}</th><th>Δ</th></tr></thead><tbody>${rows}<tr><td>${T('Savings rate','সঞ্চয় হার')}</td><td>${sr(cur)}</td><td>${sr(prv)}</td><td></td><td>${sr(ly)}</td><td></td></tr></tbody></table></div>`;
+ const tools=`<div class="k22-tools no-print"><button type="button" class="btn small" data-k22="hide">${ICON.eye}<span>${A.hide?T('Show amounts','অংক দেখান'):T('Hide amounts','অংক লুকান')}</span></button>${lockOn()?`<button type="button" class="btn small" data-k22="lock">${ICON.lock}<span>${T('Lock now','এখনই লক')}</span></button>`:`<button type="button" class="btn small" data-goto="settings">${ICON.lock}<span>${T('Set up App Lock','অ্যাপ লক চালু করুন')}</span></button>`}</div>`;
+ db.insertAdjacentHTML('beforeend',`<section class="k22-pro"><div class="k22-ph"><div><h3>✦ ${T('Pro insights','প্রো ইনসাইটস')}</h3><small>${T('Forecast, spending pattern and period comparison','পূর্বাভাস, ব্যয়ের ধরন ও সময়ের তুলনা')}</small></div>${tools}</div>
+ <div class="k22-grid"><div class="panel"><div class="panel-head"><h3>${T('Cash forecast','নগদ পূর্বাভাস')}</h3></div>${fc}</div>
+ <div class="panel"><div class="panel-head"><h3>${T('Spending calendar','ব্যয়ের ক্যালেন্ডার')}</h3></div>${heat}</div>
+ <div class="panel wide"><div class="panel-head"><h3>${T('Period comparison','সময়ের তুলনা')}</h3></div>${cmp}</div></div></section>`)}
+const _rd=window.renderDashboard;
+if(typeof _rd==='function')window.renderDashboard=function(){const r=_rd.apply(this,arguments);try{pro()}catch(e){console.error(e)}return r};
+D.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-k22]');if(!b)return;if(b.dataset.k22==='hide')window.__k22.toggleHide();else window.__k22.lock()});
+
+/* start page after unlock/open not changed; refresh renders once so new layer shows */
+try{renderAll()}catch(e){console.error(e)}
+})();
+</script>
+<style id="kfm-v23-style">
+/* ===== KFM v23: free trial, upgrade prompts, iOS-style settings hub ===== */
+/* trial card on dashboard / account */
+.k23-trial{display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center;margin:0 0 16px;padding:16px 18px;border-radius:20px;color:#fff;background:linear-gradient(120deg,color-mix(in srgb,var(--k-acc,#a87a14) 88%,#000),color-mix(in srgb,var(--k-acc,#a87a14) 45%,#2a1a5e));box-shadow:0 12px 32px color-mix(in srgb,var(--k-acc,#a87a14) 30%,transparent);position:relative;overflow:hidden}
+.k23-trial::after{content:"";position:absolute;right:-40px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,#ffffff30,transparent 65%);pointer-events:none}
+.k23-tl{display:flex;align-items:center;gap:12px;min-width:0}
+.k23-gift{font-size:28px;line-height:1;filter:drop-shadow(0 2px 6px #0004)}
+.k23-tl b{display:block;font-size:16px}.k23-tl small{display:block;opacity:.9;font-size:12.5px;margin-top:2px}
+html body .k23-trial .k23-tl b,html body .k23-trial .k23-tl small{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.k23-bar{grid-column:1/-1;height:7px;border-radius:99px;background:#ffffff33;overflow:hidden}
+.k23-bar i{display:block;height:100%;border-radius:inherit;background:#fff;transition:width .6s}
+.k23-trial .k23-cta,.k23-up .k23-cta{all:unset;box-sizing:border-box;cursor:pointer;padding:11px 18px;border-radius:99px;background:#fff;color:#1b1810;font-weight:750;font-size:14px;text-align:center;white-space:nowrap;box-shadow:0 4px 14px #0003;transition:transform .15s}
+.k23-trial .k23-cta:hover,.k23-up .k23-cta:hover{transform:translateY(-1px)}
+.k23-trial.late{background:linear-gradient(120deg,#c2410c,#9f1239)}
+@media(max-width:560px){.k23-trial{grid-template-columns:1fr}.k23-trial .k23-cta{width:100%}}
+/* mid-use upgrade sheet */
+#k23up{position:fixed;inset:0;z-index:2147482000;display:none;align-items:flex-end;justify-content:center;background:rgba(5,6,10,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#k23up.on{display:flex;animation:k23fade .25s}
+.k23-up{width:min(100%,460px);margin:0 auto;background:var(--surface,#fff);color:var(--text,#111);border-radius:28px 28px 0 0;overflow:hidden;box-shadow:0 -20px 60px #0006;animation:k23sheet .38s cubic-bezier(.2,.9,.25,1);padding-bottom:max(18px,env(safe-area-inset-bottom))}
+@media(min-width:620px){#k23up{align-items:center}.k23-up{border-radius:28px}}
+.k23-uph{padding:26px 24px 20px;color:#fff;background:linear-gradient(135deg,var(--k-acc,#a87a14),color-mix(in srgb,var(--k-acc,#a87a14) 40%,#3a1c8f));position:relative}
+.k23-uph .g{font-size:40px;display:block;margin-bottom:8px}
+.k23-uph h3{margin:0;font-size:22px}
+html body #k23up .k23-uph h3,html body #k23up .k23-uph p{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;font-family:inherit!important}
+.k23-uph p{margin:6px 0 0;opacity:.9;font-size:14px;color:#fff}
+.k23-upb{padding:18px 24px 6px}
+.k23-upb ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:10px}
+.k23-upb li{display:flex;gap:10px;font-size:14.5px;align-items:flex-start}.k23-upb li::before{content:"✓";flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--k-acc,#a87a14) 18%,transparent);color:var(--k-acc,#a87a14);font-weight:800;font-size:13px}
+.k23-ups{display:grid;gap:8px;padding:0 24px}
+.k23-up .k23-cta{background:var(--k-acc,#a87a14);color:var(--k-ink,#fff);padding:14px;font-size:15.5px}
+.k23-later{all:unset;cursor:pointer;text-align:center;padding:10px;color:var(--muted,#777);font-size:14px;font-weight:600}
+@keyframes k23fade{from{opacity:0}}@keyframes k23sheet{from{transform:translateY(60px);opacity:0}}
+/* settings hub */
+#settings.k23-in>.pagehead{display:none}
+#settings .k23-pane[hidden],#settings #k23hub[hidden]{display:none!important}
+#k23hub{margin-top:6px}
+.k23-search{position:relative;margin:4px 0 14px}
+.k23-search input{width:100%;box-sizing:border-box;padding:12px 16px 12px 42px;border-radius:14px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:inherit}
+.k23-search input:focus{outline:0;border-color:var(--k-acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--k-acc) 22%,transparent)}
+.k23-search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+.k23-prof{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);cursor:pointer;margin-bottom:6px}
+.k23-prof:hover{border-color:var(--k-acc)}
+.k23-av{width:62px;height:62px;border-radius:50%;flex:none;overflow:hidden;display:grid;place-items:center;font-size:26px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--k-acc),color-mix(in srgb,var(--k-acc) 40%,#222))}
+.k23-av img{width:100%;height:100%;object-fit:cover}
+.k23-prof .t{min-width:0;flex:1}.k23-prof b{display:block;font-size:18px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k23-prof small{display:block;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.k23-pill{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:99px;font-size:11.5px;font-weight:750;background:color-mix(in srgb,var(--k-acc) 16%,transparent);color:var(--k-acc)}
+.k23-pill.warn{background:#ff950026;color:#c46a00}.k23-pill.bad{background:#ff3b3022;color:#d92d20}.k23-pill.ok{background:#34c75926;color:#1f9d46}
+.k23-grp{margin-top:22px}
+#k23hub .k-row.k23r{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:58px;width:100%;cursor:pointer;border-top:1px solid var(--line);color:var(--text)}
+#k23hub .k-grp>.k23r:first-child{border-top:0}
+#k23hub .k23r:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}
+#k23hub .k23r:active{background:color-mix(in srgb,var(--text) 10%,transparent)}
+#k23hub .k23r .k-ico svg{width:20px;height:20px}
+#k23hub .k23r b{flex:1;font-weight:650;font-size:15.5px}
+#k23hub .k23r em{font-style:normal;color:var(--muted);font-size:14px;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#k23hub .k23r .k-chev{color:var(--muted);font-size:20px}
+.k23-badge{background:#ff3b30;color:#fff;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:750}
+.k23-res{margin-top:10px}.k23-res .k23r small{display:block;color:var(--muted);font-weight:500}
+.k23-empty{padding:30px 10px;text-align:center;color:var(--muted)}
+.k23-nav{display:flex;align-items:center;gap:6px;margin:4px 0 10px;position:sticky;top:0;z-index:5;padding:8px 0;background:var(--bg);}
+.k23-back{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:2px;color:var(--k-acc);font-weight:650;font-size:16px;padding:6px 10px 6px 2px;border-radius:10px}
+.k23-back:hover{background:color-mix(in srgb,var(--k-acc) 10%,transparent)}
+.k23-nav h2{margin:0 0 0 auto;padding-right:8px;font-size:17px;letter-spacing:-.2px;position:absolute;left:50%;transform:translateX(-50%);pointer-events:none}
+.k23-big{margin:2px 16px 4px;font-size:30px;letter-spacing:-.7px;font-weight:800}
+.k23-pane:not([hidden]){animation:k23in .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes k23in{from{opacity:0;transform:translateX(26px)}}
+html.k22-rm .k23-pane,html.k22-rm #k23up,html.k22-rm .k23-up{animation:none!important}
+.k23-flash{animation:k23fl 1.4s}@keyframes k23fl{0%,60%{background:color-mix(in srgb,var(--k-acc) 22%,transparent)}}
+.k23-pane>.panel{margin-top:16px}
+.k23-info .k-row{cursor:default}.k23-info .k-row em{font-style:normal;color:var(--muted);font-size:14px;max-width:55%;text-align:right;word-break:break-all}
+.k23-tcard{margin:14px 0 0}
+</style>
+<script id="kfm-v23">
+(function(){'use strict';
+const D=document,root=D.documentElement,$=id=>D.getElementById(id);
+const bn=()=>{try{return isBn()}catch(e){return false}},T=(a,b)=>bn()?b:a;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=m=>{try{toast(m)}catch(e){}};
+const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const DAY=864e5,TRIAL_DAYS=7;
+const fmtD=t=>{try{return new Date(t).toLocaleDateString(bn()?'bn-BD':'en-GB',{day:'2-digit',month:'short',year:'numeric'})}catch(e){return ''}};
+
+/* ================= free trial ================= */
+const TR={uid:null,sub:null,got:false,gotA:false,admin:false,cfg:{},tried:false,off:[]};
+const price=()=>{const p=Number(TR.cfg&&TR.cfg.price);return isFinite(p)&&TR.cfg&&TR.cfg.price!=null?p:20};
+const cur=()=>(TR.cfg&&TR.cfg.currency)||'৳';
+const exp=()=>TR.sub?Number(TR.sub.expiresAt)||0:0;
+const isTrialRec=()=>!!(TR.sub&&TR.sub.plan==='trial');
+const daysLeft=()=>Math.max(0,Math.ceil((exp()-Date.now())/DAY));
+function state(){
+ if(!TR.uid)return 'out';if(TR.admin)return 'admin';
+ if(!TR.got||!TR.gotA)return 'load';if(!TR.sub)return 'none';
+ if(exp()>Date.now())return isTrialRec()?'trial':'pro';
+ return isTrialRec()?'trialEnded':'expired'}
+function maybeTrial(){
+ if(TR.tried||!TR.gotA||!TR.got||TR.admin||TR.sub||!TR.uid)return;
+ TR.tried=true;
+ try{fb.db.ref('subs/'+TR.uid).set({plan:'trial',expiresAt:Date.now()+TRIAL_DAYS*DAY,updatedAt:firebase.database.ServerValue.TIMESTAMP,note:'7-day free trial'})
+  .then(()=>say(T('🎁 Your 7-day free trial has started!','🎁 আপনার ৭ দিনের ফ্রি ট্রায়াল শুরু হয়েছে!')))
+  .catch(e=>console.warn('KFM trial could not start (publish the new database.rules.json):',e&&e.message))}catch(e){}}
+function detachT(){TR.off.forEach(f=>{try{f()}catch(e){}});TR.off=[]}
+function listenT(path,cb){const r=fb.db.ref(path),f=r.on('value',cb,()=>{});TR.off.push(()=>r.off('value',f))}
+function attachT(u){
+ detachT();Object.assign(TR,{uid:u?u.uid:null,sub:null,got:false,gotA:false,admin:false,tried:false});
+ if(!u){paint();return}
+ listenT('admins/'+u.uid,s=>{TR.admin=s.val()===true;TR.gotA=true;maybeTrial();paint()});
+ listenT('subs/'+u.uid,s=>{TR.sub=s.val()||null;TR.got=true;maybeTrial();paint()});
+ listenT('config',s=>{TR.cfg=s.val()||{};paint()})}
+let hooked=false;
+setInterval(()=>{if(hooked)return;if(typeof fb==='undefined'||!fb||!fb.auth||!fb.db)return;hooked=true;fb.auth.onAuthStateChanged(attachT)},400);
+
+function trialCard(cls){
+ const left=daysLeft(),late=left<=2,pct=Math.max(4,Math.min(100,(exp()-Date.now())/(TRIAL_DAYS*DAY)*100));
+ return `<section class="k23-trial${late?' late':''} ${cls||''}" data-k23="trial"><div class="k23-tl"><span class="k23-gift">🎁</span><div><b>${T('Free trial','ফ্রি ট্রায়াল')} · ${left} ${T(left===1?'day left':'days left','দিন বাকি')}</b><small>${T('Ends ','শেষ হবে ')}${fmtD(exp())} · ${T('Your data stays safe either way','আপনার তথ্য সবসময় নিরাপদ থাকবে')}</small></div></div><button type="button" class="k23-cta" data-act="sub">${T('Upgrade','আপগ্রেড')} · ${cur()}${price()}/${T('year','বছর')}</button><div class="k23-bar"><i style="width:${pct}%"></i></div></section>`}
+function paint(){
+ try{
+  D.querySelectorAll('[data-k23="trial"]').forEach(n=>n.remove());
+  const st=state();
+  const db=D.querySelector('#dashboard .db');
+  if(st==='trial'&&db)db.insertAdjacentHTML('afterbegin',trialCard());
+  ['k23acct','k23acct2'].forEach(id=>{const slot=$(id);if(slot&&st==='trial')slot.insertAdjacentHTML('afterbegin',trialCard('k23-tcard'))});
+  if(st==='trial'||st==='trialEnded')patchPaywall();
+  const h=$('k23hub');if(h&&$('settings')&&!$('settings').classList.contains('k23-in'))refreshHubMeta()
+ }catch(e){console.error(e)}}
+/* friendlier text on the lock-out screen when the trial has ended */
+function patchPaywall(){
+ const pw=$('kfmPaywall');if(!pw||!pw.classList.contains('open')||state()!=='trialEnded')return;
+ const chip=pw.querySelector('.kchip'),h2=pw.querySelector('h2'),p=pw.querySelector('.kpw>p');
+ const set=(el,x)=>{if(el&&el.textContent!==x)el.textContent=x};
+ set(chip,T('Free trial ended on ','ফ্রি ট্রায়াল শেষ হয়েছে ')+fmtD(exp()));
+ set(h2,T('Your 7-day free trial has ended','আপনার ৭ দিনের ফ্রি ট্রায়াল শেষ'));
+ set(p,T('Thanks for trying KFM Accounts. Your data is safe and untouched. Pay '+cur()+price()+' per year to keep adding and editing records.','KFM Accounts ব্যবহারের জন্য ধন্যবাদ। আপনার তথ্য নিরাপদ আছে। এন্ট্রি যোগ ও সম্পাদনা চালু রাখতে বছরে '+cur()+price()+' দিন।'))}
+new MutationObserver(()=>{const pw=$('kfmPaywall');if(pw&&!pw.__k23o){pw.__k23o=1;new MutationObserver(patchPaywall).observe(pw,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});patchPaywall()}}).observe(D.body,{childList:true});
+const _rd=window.renderDashboard;
+if(typeof _rd==='function')window.renderDashboard=function(){const r=_rd.apply(this,arguments);try{paint()}catch(e){}return r};
+
+/* ---- mid-use upgrade sheet ---- */
+const UP=D.createElement('div');UP.id='k23up';UP.setAttribute('role','dialog');UP.setAttribute('aria-modal','true');D.body.appendChild(UP);
+function upHTML(){const left=daysLeft();
+ return `<div class="k23-up"><div class="k23-uph"><span class="g">🎁</span><h3>${T('Enjoying KFM Accounts?','KFM Accounts কেমন লাগছে?')}</h3><p>${left} ${T(left===1?'day':'days','দিন')} ${T('left in your free trial','ফ্রি ট্রায়াল বাকি')}</p></div>
+ <div class="k23-upb"><ul><li>${T('Keep adding and editing records after the trial','ট্রায়ালের পর এন্ট্রি যোগ ও সম্পাদনা চালু রাখুন')}</li><li>${T('Cloud backup that follows you to any device','যেকোনো ডিভাইসে ক্লাউড ব্যাকআপ')}</li><li>${T('Your data is never deleted, even if you wait','অপেক্ষা করলেও আপনার তথ্য মুছবে না')}</li></ul></div>
+ <div class="k23-ups"><button type="button" class="k23-cta" data-act="sub" data-k23x="1">${T('Upgrade · ','আপগ্রেড · ')}${cur()}${price()}/${T('year','বছর')}</button><button type="button" class="k23-later" data-k23x="1">${T('Maybe later','পরে দেখব')}</button></div></div>`}
+function showUp(force){
+ if(state()!=='trial'&&!force)return;
+ UP.innerHTML=upHTML();UP.classList.add('on');useSec=0}
+function hideUp(){UP.classList.remove('on')}
+UP.addEventListener('click',e=>{if(e.target===UP||e.target.closest('[data-k23x]'))hideUp()});
+D.addEventListener('keydown',e=>{if(e.key==='Escape')hideUp()});
+let useSec=0,lastAct=Date.now();
+['pointerdown','keydown','touchstart','scroll'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
+function busy(){const pw=$('kfmPaywall');return root.classList.contains('k-lk')||!!(pw&&pw.classList.contains('open'))||UP.classList.contains('on')||!!D.querySelector('#kLock.on')||!!D.querySelector('#kfmTour')}
+setInterval(()=>{
+ if(D.hidden||Date.now()-lastAct>60000||state()!=='trial')return;
+ useSec+=5;if(useSec<240||busy())return;
+ const td=new Date().toISOString().slice(0,10),r=jget('kfm_v23_up',{d:'',n:0,t:0}),n=r.d===td?r.n:0,lim=daysLeft()<=3?2:1;
+ if(n>=lim||Date.now()-r.t<20*60*1000)return;
+ jset('kfm_v23_up',{d:td,n:n+1,t:Date.now()});showUp()},5000);
+
+/* ================= iOS-style settings hub ================= */
+const S=(p,extra)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${extra||''}>${p}</svg>`;
+const IC={
+ user:S('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+ card:S('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>'),
+ gear:S('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'),
+ access:S('<circle cx="12" cy="4.5" r="1.8"/><path d="M5 8.5h14M12 8.5v5.5m0 0-3.5 6M12 14l3.5 6"/>'),
+ look:S('<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>'),
+ globe:S('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>'),
+ book:S('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5V21M8 7h8M8 11h6"/>'),
+ lock:S('<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+ shield:S('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'),
+ down:S('<path d="M12 3v12m0 0-4-4m4 4 4-4M4 20h16"/>'),
+ info:S('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.1"/>'),
+ search:S('<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>'),
+ gift:S('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9M12 8c-1.5-4-6-4-6-1.5S10 8 12 8zm0 0c1.5-4 6-4 6-1.5S14 8 12 8z"/>')
+};
+const PN={ /* pane id → [icon, colour, title en, title bn] */
+ account:[IC.user,'#007aff','Account','অ্যাকাউন্ট'],
+ general:[IC.gear,'#8e8e93','General','সাধারণ'],
+ accessibility:[IC.access,'#0a84ff','Accessibility','অ্যাক্সেসিবিলিটি'],
+ appearance:[IC.look,'#1c1c1e','Appearance','চেহারা'],
+ accounting:[IC.book,'#34c759','Accounting','হিসাব'],
+ security:[IC.lock,'#30b84a','App Lock & Privacy','অ্যাপ লক ও গোপনীয়তা'],
+ admin:[IC.shield,'#5856d6','Administrator access','অ্যাডমিন অ্যাক্সেস'],
+ data:[IC.down,'#ff9f0a','Data & Backup','ডেটা ও ব্যাকআপ'],
+ about:[IC.info,'#64748b','About','সম্পর্কে']};
+const pname=k=>T(PN[k][2],PN[k][3]);
+let curPane=null,pushed=false,lastPage=null;
+const savedPane=()=>{try{return sessionStorage.getItem('k23p')}catch(e){return null}};
+function planPill(){
+ const st=state(),l=daysLeft();
+ if(st==='admin')return['ok',T('Admin · free','অ্যাডমিন · ফ্রি')];
+ if(st==='trial')return[l<=2?'warn':'',T('Free trial · '+l+(l===1?' day':' days')+' left','ফ্রি ট্রায়াল · '+l+' দিন বাকি')];
+ if(st==='pro')return['ok',T('Pro · until ','প্রো · মেয়াদ ')+fmtD(exp())];
+ if(st==='trialEnded')return['bad',T('Free trial ended','ফ্রি ট্রায়াল শেষ')];
+ if(st==='expired')return['bad',T('Expired','মেয়াদ শেষ')];
+ if(st==='none')return['bad',T('Not subscribed','সাবস্ক্রিপশন নেই')];
+ return['',T('Checking…','যাচাই হচ্ছে…')]}
+function metaVal(k){
+ try{
+  if(k==='general')return (settings.currency||'৳')+' · '+(bn()?'বাংলা':'English');
+  if(k==='accessibility'){const a=jget('kfm_v22_a11y',{});return (a.zoom||100)+'%'}
+  if(k==='appearance')return (root.dataset.theme==='dark'?T('Dark','ডার্ক'):T('Light','লাইট'));
+  if(k==='accounting'){const a=jget('kfm_v22_a11y',{});return T('Cash book ','ক্যাশ বুক ')+(a.cbcols||2)+T(' col',' কলাম')}
+  if(k==='security'){const l=jget('kfm_v22_lock',{});return l&&l.on&&l.hash?T('On','চালু'):T('Off','বন্ধ')}
+  if(k==='account'){const p=planPill();return p[1]}
+ }catch(e){}return ''}
+function row(k,badge){const p=PN[k];return `<button type="button" class="k-row k23r" data-pane="${k}"><span class="k-ico" style="--c:${p[1]}">${p[0]}</span><b>${pname(k)}</b>${badge||''}<em data-meta="${k}">${esc(k==='account'?'':metaVal(k))}</em><span class="k-chev">›</span></button>`}
+function hubHTML(has){
+ const u=(typeof fbUser!=='undefined'&&fbUser)||null,email=u&&u.email||'',nm=(u&&u.displayName)||email.split('@')[0]||T('Guest','অতিথি'),pl=planPill();
+ const av=$('userAvatar'),avh=av&&av.innerHTML.trim()?av.innerHTML:esc((nm[0]||'K').toUpperCase());
+ const st=state(),tbadge=st==='trial'?`<span class="k23-badge">${daysLeft()}d</span>`:'';
+ return `<div id="k23hub"><label class="k23-search">${IC.search}<input id="k23q" type="search" placeholder="${T('Search settings','সেটিংস খুঁজুন')}" aria-label="${T('Search settings','সেটিংস খুঁজুন')}" autocomplete="off"></label>
+ <div id="k23main">
+ <button type="button" class="k23-prof" data-pane="account"><span class="k23-av">${avh}</span><span class="t"><b>${esc(nm)}</b><small>${esc(email||T('Sign in to sync your books','সিঙ্ক করতে সাইন ইন করুন'))}</small><span class="k23-pill ${pl[0]}" data-meta="pill">${esc(pl[1])}</span></span><span class="k-chev" style="color:var(--muted);font-size:22px">›</span></button>
+ <div id="k23acct2"></div>
+ <div class="k-grp k23-grp">${row('general')}${row('accessibility')}${row('appearance')}<button type="button" class="k-row k23r" data-act="lang"><span class="k-ico" style="--c:#0a84ff">${IC.globe}</span><b>${T('Language','ভাষা')}</b><em>${bn()?'বাংলা':'English'}</em><span class="k-chev">›</span></button></div>
+ <div class="k-grp k23-grp">${row('accounting')}${row('security')}${has.admin?row('admin'):''}</div>
+ <div class="k-grp k23-grp">${row('data')}${row('about')}</div>
+ </div><div id="k23res" class="k-grp k23-res" hidden></div></div>`}
+function refreshHubMeta(){
+ D.querySelectorAll('#k23hub [data-meta]').forEach(e=>{const k=e.dataset.meta;if(k==='pill'){const p=planPill();e.textContent=p[1];e.className='k23-pill '+p[0]}else e.textContent=metaVal(k)})}
+function aboutHTML(){
+ let used=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);used+=(k.length+(localStorage.getItem(k)||'').length)*2}}catch(e){}
+ const u=(typeof fbUser!=='undefined'&&fbUser)||null,r=(ic,c,t,v)=>`<div class="k-row"><span class="k-ico" style="--c:${c}">${ic}</span><span class="k-lbl"><b>${t}</b></span><em>${esc(v)}</em></div>`;
+ return `<div class="k-grp k23-info">${r('v','#8e8e93',T('Version','ভার্সন'),'KFM Accounts v24')}${r('☁','#0a84ff',T('Signed in as','সাইন ইন'),u&&u.email||'—')}${r('#','#ff9f0a',T('Plan','প্ল্যান'),planPill()[1])}${r('▣','#34c759',T('Stored on this device','এই ডিভাইসে জমা'),(used/1048576).toFixed(2)+' MB')}${r('⌘','#5856d6',T('Quick search','দ্রুত খোঁজ'),'Ctrl / ⌘ + K')}</div>
+ <div class="k-grp k23-grp"><button type="button" class="k-row k23r" data-act="signout"><span class="k-ico" style="--c:#ff3b30">⇥</span><b style="color:#ff3b30">${T('Sign out','সাইন আউট')}</b></button></div>`}
+function hub(){
+ const st=$('settings'),ios=$('kIos');if(!st||!ios||ios.querySelector('#k23hub'))return;
+ const kids=[...ios.children],aur=kids.find(k=>k.classList&&k.classList.contains('k-aur')),srch=kids.find(k=>k.classList&&k.classList.contains('k-srch')),tiles=$('k22');
+ const secs={};let cur='general';
+ kids.forEach(n=>{if(n===aur||n===srch||n===tiles)return;if(n.classList&&n.classList.contains('k-gt')&&n.dataset.pane)cur=n.dataset.pane;(secs[cur]=secs[cur]||[]).push(n)});
+ if(aur)(secs.appearance=secs.appearance||[]).unshift(aur);
+ if(srch)srch.remove();
+ [...st.children].forEach(n=>{if(n===ios||n.classList.contains('pagehead'))return;
+  if(n.id==='kfmSetAcct')(secs.account=secs.account||[]).push(n);
+  else if(n.id==='tbBiz')(secs.general=secs.general||[]).push(n);
+  else if(n.classList.contains('panel'))(secs.data=secs.data||[]).push(n)});
+ const has={admin:!!secs.admin};
+ ios.insertAdjacentHTML('afterbegin',hubHTML(has));
+ if(tiles){const m=$('k23main'),g=m.querySelector('.k23-grp');m.insertBefore(tiles,g)}
+ const order=['account','general','accessibility','appearance','accounting','security','admin','data','about'];
+ order.forEach(k=>{
+  if(k==='admin'&&!has.admin)return;
+  const p=D.createElement('section');p.className='k23-pane';p.dataset.pane=k;p.hidden=true;
+  p.innerHTML=`<div class="k23-nav"><button type="button" class="k23-back" data-k23back><span style="font-size:22px;line-height:1">‹</span>${T('Settings','সেটিংস')}</button><h2>${pname(k)}</h2></div>`;
+  if(k==='account'){const slot=D.createElement('div');slot.id='k23acct';p.appendChild(slot)}
+  (secs[k]||[]).forEach(n=>p.appendChild(n));
+  if(k==='about')p.insertAdjacentHTML('beforeend',aboutHTML());
+  ios.appendChild(p)});
+ show(curPane,true);paint()}
+function show(k,instant){
+ const ios=$('kIos'),st=$('settings');if(!ios||!st)return;
+ if(k&&!ios.querySelector(`.k23-pane[data-pane="${k}"]`))k=null;
+ curPane=k;try{k?sessionStorage.setItem('k23p',k):sessionStorage.removeItem('k23p')}catch(e){}
+ st.classList.toggle('k23-in',!!k);
+ const h=$('k23hub');if(h)h.hidden=!!k;
+ ios.querySelectorAll('.k23-pane').forEach(p=>{p.hidden=p.dataset.pane!==k});
+ if(!instant)scrollTo({top:0,behavior:'auto'});
+ if(k==='account')paint()}
+function open(k,opt){
+ const wasHub=!curPane;show(k);
+ if(wasHub&&!pushed){try{history.pushState({k23:1},'');pushed=true}catch(e){}}
+ if(opt&&opt.row){setTimeout(()=>{opt.row.scrollIntoView({behavior:'smooth',block:'center'});opt.row.classList.add('k23-flash');setTimeout(()=>opt.row.classList.remove('k23-flash'),1500)},120)}}
+function back(){if(pushed){pushed=false;try{history.back();return}catch(e){}}show(null)}
+addEventListener('popstate',()=>{if(curPane){pushed=false;show(null)}});
+D.addEventListener('click',e=>{
+ const t=e.target;if(!t.closest)return;
+ const b=t.closest('#settings [data-k23back]');if(b){back();return}
+ const r=t.closest('#k23hub [data-pane]');if(r&&!t.closest('#k23res')){open(r.dataset.pane);return}
+ const s=t.closest('#k23res [data-hit]');if(s){const h=hits[+s.dataset.hit];if(h){$('k23q').value='';$('k23res').hidden=true;$('k23main').hidden=false;open(h.pane,{row:h.row})}}});
+let hits=[];
+D.addEventListener('input',e=>{
+ const t=e.target;if(!t||t.id!=='k23q')return;
+ const q=t.value.trim().toLowerCase(),res=$('k23res'),main=$('k23main');
+ if(!q){res.hidden=true;main.hidden=false;return}
+ hits=[];
+ $('kIos').querySelectorAll('.k23-pane').forEach(p=>p.querySelectorAll('.k-row').forEach(r=>{const b=r.querySelector('.k-lbl b'),tx=(b?b.textContent:'').trim();if(tx&&(tx+' '+(r.querySelector('small')||{textContent:''}).textContent).toLowerCase().includes(q))hits.push({pane:p.dataset.pane,row:r,label:tx})}));
+ Object.keys(PN).forEach(k=>{if(pname(k).toLowerCase().includes(q))hits.unshift({pane:k,row:null,label:pname(k)})});
+ main.hidden=true;res.hidden=false;
+ res.innerHTML=hits.length?hits.slice(0,30).map((h,i)=>`<button type="button" class="k-row k23r" data-hit="${i}"><span class="k-ico" style="--c:${PN[h.pane][1]}">${PN[h.pane][0]}</span><b>${esc(h.label)}<small>${esc(pname(h.pane))}</small></b><span class="k-chev">›</span></button>`).join(''):`<div class="k23-empty">${T('No matching settings','কোনো সেটিংস পাওয়া যায়নি')}</div>`});
+const _rs=window.renderSettings;
+if(typeof _rs==='function')window.renderSettings=function(){const y=scrollY;const r=_rs.apply(this,arguments);try{hub()}catch(e){console.error(e)}if(curPane)scrollTo(0,y);return r};
+const _sp=window.showPage;
+if(typeof _sp==='function')window.showPage=function(p){const r=_sp.apply(this,arguments);try{adopt()}catch(e){}if(p==='settings'&&lastPage!=='settings'&&curPane){try{show(null,true)}catch(e){}}lastPage=p;return r};
+function adopt(){const st=$('settings'),ac=st&&st.querySelector('.k23-pane[data-pane="account"]');if(!ac)return;[...st.children].forEach(n=>{if(n.id==='kfmSetAcct')ac.appendChild(n)})}
+window.__k23={adopt,open,back,showUpgrade:()=>showUp(true),state,TR};
+paint();
+try{window.renderSettings()}catch(e){console.error(e)}
+})();
+</script>
+<style id="kfm-v24-style">
+/* ===== KFM v24: finishing touches ===== */
+html{-webkit-tap-highlight-color:transparent;scroll-behavior:smooth}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+::selection{background:color-mix(in srgb,var(--k-acc,#a87a14) 32%,transparent)}
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--text,#222) 28%,transparent) transparent}
+button,.btn,[role=button],.k-row,.nav-btn{transition:transform .14s,filter .18s,box-shadow .2s,background-color .18s,border-color .2s}
+button:active:not(:disabled),.btn:active:not(:disabled){transform:scale(.97)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:0;box-shadow:0 0 0 4px color-mix(in srgb,var(--k-acc,#a87a14) 24%,transparent);border-color:var(--k-acc,#a87a14)}
+.k-grp{overflow:hidden}
+.panel{transition:box-shadow .25s,border-color .25s}
+@media(hover:hover){.panel:hover{box-shadow:0 10px 30px color-mix(in srgb,var(--text,#000) 8%,transparent)}}
+@media print{#k24sp,#k24off,#k24wn,#k23up,#kLock{display:none!important}}
+/* splash */
+#k24sp{position:fixed;inset:0;z-index:2147481000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#f6efd8;background:radial-gradient(120% 90% at 50% 0%,#2a2210,#0d0b06 70%);transition:opacity .45s,visibility .45s}
+#k24sp.out{opacity:0;visibility:hidden}
+#k24sp img{width:96px;height:96px;border-radius:24px;box-shadow:0 18px 50px #000a,0 0 0 1px #ffffff22;animation:k24pop .7s cubic-bezier(.2,1.3,.3,1)}
+#k24sp b{font:700 20px/1.2 Georgia,'Times New Roman',serif;letter-spacing:.3px;animation:k24up .7s .15s both}
+#k24sp span{width:120px;height:3px;border-radius:9px;background:#ffffff22;overflow:hidden;animation:k24up .7s .25s both}
+#k24sp span::after{content:"";display:block;height:100%;width:40%;border-radius:inherit;background:linear-gradient(90deg,#c9a227,#f3dc8c);animation:k24load 1s ease-in-out infinite}
+@keyframes k24pop{from{transform:scale(.6);opacity:0}}@keyframes k24up{from{transform:translateY(10px);opacity:0}}@keyframes k24load{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+/* offline pill */
+#k24off{position:fixed;left:50%;bottom:max(86px,calc(env(safe-area-inset-bottom) + 72px));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:2147480000;padding:10px 16px;border-radius:99px;font-size:13px;font-weight:650;color:#fff;background:#1c1c1e;box-shadow:0 8px 28px #0006;transition:.3s;max-width:92vw;text-align:center}
+#k24off.on{opacity:1;transform:translate(-50%,0)}#k24off.ok{background:#1f9d46}
+/* what's new + face id sheets reuse the upgrade sheet look */
+#k24wn,#k24fid{position:fixed;inset:0;z-index:2147482100;display:none;align-items:flex-end;justify-content:center;background:rgba(5,6,10,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#k24wn.on,#k24fid.on{display:flex;animation:k23fade .25s}
+@media(min-width:620px){#k24wn,#k24fid{align-items:center}#k24wn .k23-up,#k24fid .k23-up{border-radius:28px}}
+.k24-feat{display:grid;gap:12px;margin:0 0 16px;padding:0;list-style:none}
+.k24-feat li{display:flex;gap:12px;align-items:flex-start}
+.k24-feat i{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-style:normal;font-size:18px;background:color-mix(in srgb,var(--k-acc,#a87a14) 16%,transparent)}
+.k24-feat b{display:block;font-size:14.5px}.k24-feat small{display:block;color:var(--muted,#777);font-size:12.5px;margin-top:1px}
+#k24fid .face{width:84px;height:84px;margin:0 auto 6px;display:grid;place-items:center;border-radius:24px;background:#ffffff26;border:1px solid #ffffff44}
+#k24fid .face svg{width:50px;height:50px;color:#fff}
+#k24fid .k23-uph{text-align:center}
+/* lock screen face id button */
+.kl-bigbio{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:11px 20px;border-radius:99px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font-size:15px;font-weight:650}
+.kl-bigbio[hidden]{display:none}.kl-bigbio svg{width:26px;height:26px}.kl-bigbio:active{background:rgba(255,255,255,.32)}
+</style>
+<script id="kfm-v24">
+(function(){'use strict';
+const D=document,root=D.documentElement,$=id=>D.getElementById(id);
+const bn=()=>{try{return isBn()}catch(e){return false}},T=(a,b)=>bn()?b:a;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const FACE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9v1.5M15 9v1.5M12 9v4h-1M9 16c1.7 1.4 4.3 1.4 6 0"/></svg>';
+const busy=()=>root.classList.contains('k-lk')||!!D.querySelector('#kLock.on,#k23up.on,#k24fid.on,#kfmTour')||(()=>{const p=$('kfmPaywall');return !!(p&&p.classList.contains('open'))})();
+
+/* ---- offline pill ---- */
+const off=D.createElement('div');off.id='k24off';off.setAttribute('role','status');D.body.appendChild(off);let offT=null;
+function net(){clearTimeout(offT);
+ if(navigator.onLine===false){off.className='on';off.textContent=T('You are offline. Changes are saved on this device and sync when you are back.','আপনি অফলাইনে। পরিবর্তন এই ডিভাইসে সেভ হচ্ছে, অনলাইনে এলে সিঙ্ক হবে।')}
+ else if(off.classList.contains('on')){off.className='on ok';off.textContent=T('Back online','অনলাইনে ফিরেছেন');offT=setTimeout(()=>{off.className=''},2200)}}
+addEventListener('offline',net);addEventListener('online',net);if(navigator.onLine===false)net();
+
+/* ---- Face ID / biometrics offer after setting a passcode ---- */
+const FD=D.createElement('div');FD.id='k24fid';FD.setAttribute('role','dialog');FD.setAttribute('aria-modal','true');D.body.appendChild(FD);
+function offerBio(){
+ const k=window.__k22;if(!k||!k.bioOK()||k.hasBio())return;const nm=k.bioName();
+ FD.innerHTML=`<div class="k23-up"><div class="k23-uph"><div class="face">${FACE}</div><h3>${T('Unlock with ','আনলক করুন ')}${esc(nm)}</h3><p>${T('Open the app in a blink. Your passcode still works as a backup.','এক নিমিষে অ্যাপ খুলুন। ব্যাকআপ হিসেবে পাসকোড কাজ করবে।')}</p></div><div class="k23-ups" style="padding-top:18px"><button type="button" class="k23-cta" id="k24fidY">${T('Turn on ','চালু করুন ')}${esc(nm)}</button><button type="button" class="k23-later" id="k24fidN">${T('Not now','এখন না')}</button></div></div>`;
+ FD.classList.add('on')}
+FD.addEventListener('click',async e=>{
+ if(e.target===FD||e.target.closest('#k24fidN')){FD.classList.remove('on');return}
+ if(e.target.closest('#k24fidY')){FD.classList.remove('on');const ok=await window.__k22.enableBio();try{toast(ok?T('Biometric unlock is on.','বায়োমেট্রিক আনলক চালু হয়েছে।'):T('Could not set up biometrics on this device.','এই ডিভাইসে বায়োমেট্রিক চালু করা যায়নি।'))}catch(x){}}});
+
+/* ---- what's new (once) ---- */
+const WN=D.createElement('div');WN.id='k24wn';WN.setAttribute('role','dialog');WN.setAttribute('aria-modal','true');D.body.appendChild(WN);
+function wnHTML(){const f=[['🔒',T('App Lock & Face ID','অ্যাপ লক ও ফেস আইডি'),T('A passcode for each account, shown after you sign in.','প্রতিটি অ্যাকাউন্টের জন্য আলাদা পাসকোড, সাইন ইনের পর।')],['🎁',T('7-day free trial','৭ দিনের ফ্রি ট্রায়াল'),T('Try everything first. Your data is always safe.','আগে সব ব্যবহার করে দেখুন। তথ্য সবসময় নিরাপদ।')],['▥',T('Cash book in 1, 2 or 3 columns','১, ২ বা ৩ কলামের ক্যাশ বুক'),T('The textbook formats, with discount columns.','বাট্টা কলামসহ পাঠ্যবইয়ের ফরম্যাট।')],['✦',T('Pro insights','প্রো ইনসাইটস'),T('Cash forecast, spending calendar, period comparison.','নগদ পূর্বাভাস, ব্যয়ের ক্যালেন্ডার, তুলনা।')],['⚙',T('Settings like iPhone','আইফোনের মতো সেটিংস'),T('Search, categories and accessibility options.','সার্চ, ক্যাটাগরি ও অ্যাক্সেসিবিলিটি অপশন।')]];
+ return `<div class="k23-up"><div class="k23-uph"><span class="g">✨</span><h3>${T('What’s new in KFM Accounts','KFM Accounts-এ নতুন কী')}</h3><p>${T('Version 24','ভার্সন ২৪')}</p></div><div class="k23-upb" style="padding-top:18px"><ul class="k24-feat">${f.map(x=>`<li><i>${x[0]}</i><span><b>${x[1]}</b><small>${x[2]}</small></span></li>`).join('')}</ul></div><div class="k23-ups"><button type="button" class="k23-cta" id="k24wnOk">${T('Got it','বুঝেছি')}</button></div></div>`}
+WN.addEventListener('click',e=>{if(e.target===WN||e.target.closest('#k24wnOk'))WN.classList.remove('on')});
+let wnTimer=setInterval(()=>{
+ let seen=null;try{seen=localStorage.getItem('kfm_v24_seen')}catch(e){}
+ if(seen==='24'){clearInterval(wnTimer);return}
+ if(typeof fbUser==='undefined'||!fbUser||busy()||D.hidden)return;
+ clearInterval(wnTimer);setTimeout(()=>{if(busy())return;WN.innerHTML=wnHTML();WN.classList.add('on');try{localStorage.setItem('kfm_v24_seen','24')}catch(e){}},2500)},2000);
+
+/* ---- app shortcuts: ./?p=cashbook ---- */
+try{const u=new URL(location.href),pg=u.searchParams.get('p');
+ if(pg){u.searchParams.delete('p');history.replaceState(null,'',u.pathname+u.search+u.hash);
+  const t=setInterval(()=>{if(typeof fbUser!=='undefined'&&fbUser&&!root.classList.contains('k-lk')){clearInterval(t);try{go(pg)}catch(e){}}},400);setTimeout(()=>clearInterval(t),15000)}}catch(e){}
+
+window.__k24={offerBio};
+})();
+</script>
+<style id="kfm-v24-fix">html body .k23-uph h3,html body #k24fid .k23-uph h3,html body #k23up .k23-uph h3{color:#fff!important;-webkit-text-fill-color:#fff!important;font-family:-apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif!important;background:none!important;font-weight:800!important}html body .k23-uph p{color:#fff!important}</style></body></html>

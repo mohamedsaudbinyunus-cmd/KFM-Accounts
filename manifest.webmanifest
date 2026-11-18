@@ -34,5 +34,43 @@
    "type": "image/png",
    "purpose": "maskable"
   }
+ ],
+ "lang": "en",
+ "categories": [
+  "finance",
+  "business",
+  "productivity"
+ ],
+ "shortcuts": [
+  {
+   "name": "Dashboard",
+   "url": "./?p=dashboard",
+   "icons": [
+    {
+     "src": "icon-v3-96.png",
+     "sizes": "96x96"
+    }
+   ]
+  },
+  {
+   "name": "Cash book",
+   "url": "./?p=cashbook",
+   "icons": [
+    {
+     "src": "icon-v3-96.png",
+     "sizes": "96x96"
+    }
+   ]
+  },
+  {
+   "name": "Settings",
+   "url": "./?p=settings",
+   "icons": [
+    {
+     "src": "icon-v3-96.png",
+     "sizes": "96x96"
+    }
+   ]
+  }
  ]
 }
