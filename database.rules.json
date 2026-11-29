@@ -42,6 +42,31 @@
           ".validate": "newData.isString() && newData.val().length <= 200"
         }
       },
+      "plans": {
+        "$tier": {
+          ".validate": "$tier === 'starter' || $tier === 'basic' || $tier === 'pro' || $tier === 'ultra'",
+          "price": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
+          },
+          "oldPrice": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
+          },
+          "months": {
+            ".validate": "newData.isNumber() && (newData.val() === 1 || newData.val() === 12)"
+          },
+          "features": {
+            ".validate": "newData.isString() && newData.val().length <= 400"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "rocket": {
+        "$k": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        }
+      },
       "$other": {
         ".validate": false
       }
@@ -106,7 +131,7 @@
           ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && ((auth.uid === $uid && !data.exists() && $pid.matches(/^[A-Za-z0-9_-]{1,40}$/)) || root.child('admins').child(auth.uid).val() === true)",
           ".validate": "newData.hasChildren(['method', 'amount', 'years', 'trxId', 'status', 'createdAt'])",
           "method": {
-            ".validate": "(newData.val() === 'bkash' || newData.val() === 'nagad' || newData.val() === 'bank') && (!data.exists() || newData.val() === data.val())"
+            ".validate": "(newData.val() === 'bkash' || newData.val() === 'nagad' || newData.val() === 'bank' || newData.val() === 'rocket') && (!data.exists() || newData.val() === data.val())"
           },
           "amount": {
             ".validate": "(newData.isNumber() && newData.val() > 0 && newData.val() <= 10000000) && (!data.exists() || newData.val() === data.val())"
@@ -137,6 +162,12 @@
           },
           "adminNote": {
             ".validate": "newData.isString() && newData.val().length <= 300"
+          },
+          "plan": {
+            ".validate": "(newData.val() === 'starter' || newData.val() === 'basic' || newData.val() === 'pro' || newData.val() === 'ultra') && (!data.exists() || newData.val() === data.val())"
+          },
+          "months": {
+            ".validate": "(newData.isNumber() && newData.val() >= 1 && newData.val() <= 120 && newData.val() % 1 === 0) && (!data.exists() || newData.val() === data.val())"
           },
           "$other": {
             ".validate": false
