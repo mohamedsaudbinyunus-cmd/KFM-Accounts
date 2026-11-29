@@ -1,3 +1,5 @@
+IMPORTANT: publish database.rules.json in Firebase (Realtime Database > Rules) BEFORE testing payments - it adds the missing "trx" section.
+
 KFM Accounts update - 29 Nov 2026
 Upload together: index.html, KFM_Accounts_Enterprise_2026.html, sw.js (database.rules.json and admin.html unchanged).
 

@@ -342,7 +342,7 @@ function vOverview(){
   const mb=monthsBack(12);
   const rv=mb.map(m=>({l:m.l,full:new Date(m.k+'-01').toLocaleDateString('en-GB',{month:'long',year:'numeric'}),v:appr.filter(p=>mk(p.reviewedAt||p.createdAt)===m.k).reduce((s,p)=>s+Number(p.amount||0),0)}));
   const su=mb.map(m=>({l:m.l,full:new Date(m.k+'-01').toLocaleDateString('en-GB',{month:'long',year:'numeric'}),v:U.filter(u=>u.createdAt&&mk(u.createdAt)===m.k).length}));
-  const meth=['bkash','nagad','rocket','bank'].map(k=>({k,n:k==='bkash'?'bKash':k==='nagad'?'Nagad':k==='rocket'?'Rocket':'Bank',v:appr.filter(p=>p.method===k).reduce((s,p)=>s+Number(p.amount||0),0),c:k==='bkash'?'var(--s1)':k==='nagad'?'var(--s2)':k==='rocket'?'var(--s4,#9d76f5)':'var(--s3)'}));
+  const meth=['bkash','nagad','bank'].map(k=>({k,n:k==='bkash'?'bKash':k==='nagad'?'Nagad':'Bank',v:appr.filter(p=>p.method===k).reduce((s,p)=>s+Number(p.amount||0),0),c:k==='bkash'?'var(--s1)':k==='nagad'?'var(--s2)':'var(--s3)'}));
   const mm=Math.max(1,...meth.map(m=>m.v));
   const nu=U.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,5);
   $('view').innerHTML=`
@@ -447,6 +447,7 @@ function vSettings(){
   const defaultAccess=(rank)=>accessGroups.flatMap(g=>g.items).filter(x=>x[2]<=rank).map(x=>x[0]);
   const tierNames={starter:'Starter',basic:'Basic',pro:'Pro',ultra:'Ultra'};const tierFeatures={starter:['Dashboard & overview','Daily entries and cash book','Journal, ledger and trial balance'],basic:['Everything in Starter','Debtors and creditors','Sales, purchases and expense registers','Income, receipts, vouchers and statements'],pro:['Everything in Basic','Inventory and point of sale','Payroll, fixed assets and VAT','Budgets, bank reconciliation and cash flow','Adjusting, closing and audit tools'],ultra:['Everything in Pro','Operator and team tools','Business data hub and web page','Full textbook formats and advanced reports','All current KFM features']};
   const inp=(id,l,v,ph,type)=>`<div class="f"><label for="${id}">${l}</label><input id="${id}" type="${type||'text'}" value="${esc(v||'')}" placeholder="${esc(ph||'')}" autocomplete="off"></div>`;
+  const trialC=c.trial||{},trialAllowed=Array.isArray(trialC.access)?trialC.access:accessGroups.flatMap(g=>g.items).map(x=>x[0]);
   $('view').innerHTML=`<form id="sform" novalidate>
   <div class="sgrid">
    <div class="card panel"><h3>Pricing</h3><p class="sub">Shown to users on the payment screen.</p>
@@ -454,6 +455,7 @@ function vSettings(){
     <div class="offer-admin"><b>✦ Annual access</b><span>One annual price with flexible 1, 2, 3 or 5 year terms. The payment page uses this live price.</span></div>
     <div class="f"><label for="c_note">Notice shown on payment screen (optional)</label><textarea id="c_note" rows="3" maxlength="400" placeholder="e.g. Payments are verified daily 10am–10pm">${esc(c.notice||'')}</textarea></div></div>
 
+   <div class="card panel tier-admin"><h3>Free trial</h3><p class="sub">What a new account gets when it first signs up.</p><label class="tier-access-option" style="margin-bottom:10px"><input type="checkbox" id="tr_on"${trialC.enabled===false?'':' checked'}><span>Give new accounts a free trial</span></label>${inp('tr_days','Trial length (days, 1 to 90)',trialC.days!=null?trialC.days:7,'7','number')}<div class="tier-access-head"><b>Features included in the trial</b><small>Trial users can open only the pages you tick.</small></div>${accessGroups.map(group=>`<fieldset class="tier-access-group"><legend>${group.title}</legend><div>${group.items.map(([key,label])=>`<label class="tier-access-option"><input type="checkbox" id="tr_${key}"${trialAllowed.includes(key)?' checked':''}><span>${label}</span></label>`).join('')}</div></fieldset>`).join('')}</div>
    <div class="card panel tier-admin"><h3>Starter · Basic · Pro · Ultra</h3><p class="sub">Set current and comparison prices, billing period and offer bullets. All amounts use the currency above.</p><div class="note" style="margin-bottom:12px">Edit each plan’s offer bullets below. App access grows by tier: Starter → Basic → Pro → Ultra. The included page groups are enforced by the app.</div><div class="tier-admin-grid">${Object.keys(tierNames).map((id,ti)=>{const p=plans[id]||{},rank=ti+1,allowed=Array.isArray(p.access)?p.access:defaultAccess(rank);return `<div class="tier-edit tier-${id}"><div class="tier-banner"><span class="tier-emblem">${{starter:'✦',basic:'◈',pro:'✹',ultra:'♛'}[id]}</span><div><h4>${tierNames[id]}</h4><small>${{starter:'Essentials',basic:'Business growth',pro:'Advanced controls',ultra:'Everything unlocked'}[id]}</small></div><b>${id.toUpperCase()}</b></div>${inp('tier_'+id+'_price','Now price',p.price||(id==='basic'?c.price:''),'0.00','number')}${inp('tier_'+id+'_old','Was price',p.oldPrice||'','0.00','number')}<div class="f"><label for="tier_${id}_months">Billing period</label><select id="tier_${id}_months"><option value="1"${Number(p.months)===1?' selected':''}>Monthly</option><option value="12"${Number(p.months)!==1?' selected':''}>Yearly</option></select></div><div class="f"><label for="tier_${id}_features">Offer bullets (one per line)</label><textarea id="tier_${id}_features" rows="5" maxlength="600">${esc(p.features||tierFeatures[id].join('\n'))}</textarea></div><div class="tier-access"><div class="tier-access-head"><b>Available features</b><small>Choose exactly what subscribers on this plan can open.</small></div>${accessGroups.map(group=>`<fieldset class="tier-access-group"><legend>${group.title}</legend><div>${group.items.map(([key,label])=>`<label class="tier-access-option"><input type="checkbox" id="ta_${id}_${key}"${allowed.includes(key)?' checked':''}><span>${label}</span></label>`).join('')}</div></fieldset>`).join('')}</div><small>Offer bullets describe the offer; these switches control actual app access.</small></div>`}).join('')}</div></div>
 
    <div class="card panel online-admin"><h3>Secure online checkout</h3><p class="sub">Connect a merchant gateway to accept eligible cards, internet banking and mobile-wallet channels through a hosted payment page.</p><div class="list"><div class="li"><span><b>Current transfer options</b><small>bKash, Nagad, Rocket and bank · transfer reviewed by admin</small></span><span class="chip ok">Available</span></div><div class="li"><span><b>Hosted card / wallet checkout</b><small>Not active until Cloud Functions and merchant credentials are configured</small></span><span class="chip warn">Setup needed</span></div></div><div class="note" style="margin-top:12px">Never place a gateway password or card details in this dashboard, Realtime Database, or the web page. Use a provider-hosted checkout and keep keys in Firebase Secret Manager.</div></div>
@@ -466,7 +468,9 @@ function vSettings(){
   $('sform').onsubmit=async e=>{e.preventDefault();const g=i=>$(i).value.trim(),nz=v=>v===''?null:v;
     const price=Number(g('c_price'));if(!Number.isFinite(price)||price<0){$('serr').textContent='Enter a valid legacy price.';return}
     const planCfg={};for(const id of ['starter','basic','pro','ultra']){const current=Number(g('tier_'+id+'_price')||0),was=Number(g('tier_'+id+'_old')||0),months=Number(g('tier_'+id+'_months')),features=g('tier_'+id+'_features').slice(0,600);if(!Number.isFinite(current)||current<0||!Number.isFinite(was)||was<0||![1,12].includes(months)){$('serr').textContent='Enter valid prices and billing periods.';return}const access=accessGroups.flatMap(g=>g.items).map(x=>x[0]).filter(key=>document.getElementById('ta_'+id+'_'+key)?.checked);planCfg[id]={price:current,oldPrice:was,months,features,access}}
-    try{await db.ref('config').update({price,currency:g('c_cur')||'৳',plans:planCfg,notice:nz(g('c_note')),bkash:{number:nz(g('c_bk')),type:nz(g('c_bkt'))},nagad:{number:nz(g('c_ng')),type:nz(g('c_ngt'))},rocket:{number:nz(g('c_rt')),type:nz(g('c_rtt'))},bank:{name:nz(g('c_bn')),holder:nz(g('c_bh')),number:nz(g('c_bno')),branch:nz(g('c_bb')),routing:nz(g('c_br'))},support:{phone:nz(g('c_sp')),whatsapp:nz(g('c_sw')),email:nz(g('c_se'))}});$('serr').textContent='';toast('Settings saved ✓')}catch(x){$('serr').textContent='Could not save: '+x.message}};
+    const tDays=Number(g('tr_days'));if(!Number.isInteger(tDays)||tDays<1||tDays>90){$('serr').textContent='Trial length must be a whole number from 1 to 90.';return}
+    const trialCfg={enabled:$('tr_on').checked,days:tDays,access:accessGroups.flatMap(g=>g.items).map(x=>x[0]).filter(key=>document.getElementById('tr_'+key)?.checked)};
+    try{await db.ref('config').update({trial:trialCfg,price,currency:g('c_cur')||'৳',plans:planCfg,notice:nz(g('c_note')),bkash:{number:nz(g('c_bk')),type:nz(g('c_bkt'))},nagad:{number:nz(g('c_ng')),type:nz(g('c_ngt'))},rocket:{number:nz(g('c_rt')),type:nz(g('c_rtt'))},bank:{name:nz(g('c_bn')),holder:nz(g('c_bh')),number:nz(g('c_bno')),branch:nz(g('c_bb')),routing:nz(g('c_br'))},support:{phone:nz(g('c_sp')),whatsapp:nz(g('c_sw')),email:nz(g('c_se'))}});$('serr').textContent='';toast('Settings saved ✓')}catch(x){$('serr').textContent='Could not save: '+x.message}};
 }
 
 const AI_SITES=[['ChatGPT','https://chatgpt.com/'],['Claude','https://claude.ai/new'],['Gemini','https://gemini.google.com/app'],['Copilot','https://copilot.microsoft.com/']];
@@ -670,57 +674,291 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 if(window.firebase&&firebase.initializeApp)init();else{show('gate');$('gerr').textContent='Could not load Firebase. Check your internet connection and reload.'}
 </script>
 <script>document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#geye');if(!b)return;var p=document.getElementById('pw'),s=p.type==='password';p.type=s?'text':'password';b.textContent=s?'🙈':'👁';b.setAttribute('aria-label',s?'Hide password':'Show password')});</script>
-<style id="k26-style">
-.k26-gl{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.5;padding:16px 14px 5px}
-.gsrch{position:relative;flex:1;max-width:460px;min-width:0}.gsrch input{width:100%;padding:10px 14px 10px 38px;border-radius:99px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:inherit}.gsrch:before{content:"🔍";position:absolute;left:13px;top:9px;font-size:14px}
-#gres{position:absolute;left:0;right:0;top:46px;z-index:50;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:6px;max-height:62vh;overflow:auto}#gres[hidden]{display:none}#gres button{display:flex;gap:10px;width:100%;text-align:left;border:0;background:none;color:inherit;padding:9px 10px;border-radius:10px;cursor:pointer;font:inherit}#gres button:hover{background:var(--surface2)}#gres small{display:block;color:var(--muted)}#gres h6{margin:8px 10px 2px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.k26-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:14px 0}.k26-tile{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:15px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:inherit;cursor:pointer;font:inherit;transition:.2s}.k26-tile:hover{transform:translateY(-2px);border-color:var(--acc);box-shadow:var(--shadow)}.k26-tile i{flex:0 0 42px;height:42px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:20px;color:#fff}.k26-tile b{display:block;font-size:14px}.k26-tile small{color:var(--muted);font-size:12px}
-.k26-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.k26-stat{padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}.k26-stat small{color:var(--muted);font-size:12px}.k26-stat b{display:block;font-size:24px;margin-top:4px}
-.k26-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}.k26-row{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:13px}.k26-row:first-of-type{border-top:0}.k26-row div{flex:1;min-width:0;overflow-wrap:anywhere}.k26-row small{display:block;color:var(--muted)}
-.k26-ban{display:flex;gap:12px;align-items:center;padding:13px 16px;border-radius:14px;background:var(--warnbg);color:var(--warn);font-weight:700;margin-top:10px}.k26-ban span{flex:1}
-.k26-chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.k26-chips button{border:1px solid var(--line);background:var(--surface2);color:inherit;border-radius:99px;padding:6px 13px;cursor:pointer;font:inherit;font-size:12.5px}.k26-chips button.on{background:var(--acc);color:var(--acc-ink);border-color:transparent}
-.k26-chk{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}.k26-chk:first-of-type{border-top:0}.k26-chk em{font-style:normal;font-weight:800}
-@media(max-width:860px){.gsrch{display:none}}
+<style id="adm-adv">
+.adv-head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:8px}
+.adv-chips{display:flex;gap:6px;flex-wrap:wrap}
+.adv-chip{appearance:none;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:700;padding:7px 12px;border-radius:99px;cursor:pointer;min-height:34px}
+.adv-chip.on{background:var(--acc,#0e8f84);border-color:transparent;color:var(--acc-ink,#fff)}
+.adv-ohlc{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted);min-height:20px;margin:6px 0}
+.adv-ohlc b{color:var(--text);margin-left:3px}.adv-ohlc .up{color:#34c759!important}.adv-ohlc .dn{color:#ff6b6b!important}
+.adv-svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.adv-svg text{fill:var(--muted);font-size:10px;font-family:inherit}
+.adv-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.adv-k{background:var(--surface2);border-radius:14px;padding:12px}.adv-k small{display:block;color:var(--muted);font-size:11px}.adv-k b{display:block;font-size:19px;margin-top:4px;font-variant-numeric:tabular-nums}.adv-k span{font-size:11px;color:var(--muted)}
+.adv-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.adv-bar button{appearance:none;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:inherit;font-size:13px;font-weight:700;padding:9px 14px;border-radius:12px;cursor:pointer;min-height:40px}
+.adv-bar button:hover{border-color:var(--acc,#0e8f84)}
+.adv-fun{display:grid;gap:8px;margin-top:10px}.adv-fun div{display:grid;grid-template-columns:96px 1fr 60px;gap:10px;align-items:center;font-size:12px}.adv-fun i{display:block;height:12px;border-radius:99px;background:var(--acc,#0e8f84)}
 </style>
-<script id="k26-admin">
-(function(){'use strict';
-const H=s=>esc(s),DAYS=864e5,now=()=>Date.now(),ago=t=>{if(!t)return '—';const s=(now()-t)/1e3;return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':Math.floor(s/86400)+'d ago'};
-const ap=()=>pays().filter(p=>p.status==='approved'),sum=a=>a.reduce((s,p)=>s+Number(p.amount||0),0),TIERS=['starter','basic','pro','ultra'];
-Object.assign(TITLES,{home:['Admin console','Everything about your users, billing and security'],billing:['Billing','Plans, subscribers and revenue'],reports:['Reports','Revenue, sign-ups and exports'],security:['Security','Admins, checks and recommendations'],activity:['Activity log','Sign-ups, payments and subscription changes']});
-let ACT='all';
-const bars=(vals,labs,c)=>{const W=600,Ht=170,mx=Math.max(1,...vals),bw=W/vals.length;return`<svg viewBox="0 0 ${W} ${Ht}" style="width:100%;max-height:200px">${vals.map((v,i)=>{const h=v/mx*(Ht-42);return`<rect x="${(i*bw+8).toFixed(1)}" y="${(Ht-26-h).toFixed(1)}" width="${(bw-16).toFixed(1)}" height="${h.toFixed(1)}" rx="5" fill="${c}"><title>${labs[i]}: ${v.toLocaleString()}</title></rect><text x="${(i*bw+bw/2).toFixed(1)}" y="${Ht-9}" font-size="11" text-anchor="middle" fill="currentColor" opacity=".6">${labs[i]}</text>${v?`<text x="${(i*bw+bw/2).toFixed(1)}" y="${(Ht-31-h).toFixed(1)}" font-size="10.5" text-anchor="middle" fill="currentColor">${v>=1e3?(v/1e3).toFixed(1)+'k':Math.round(v)}</text>`:''}`}).join('')}</svg>`};
-const stat=(t,v,s)=>`<div class="k26-stat"><small>${t}</small><b>${v}</b>${s?`<small>${s}</small>`:''}</div>`;
-const NEW={
-home(){const u=users(),p=pays(),pend=p.filter(x=>x.status==='pending'),exp7=u.filter(x=>x.exp>now()&&x.exp<now()+7*DAYS),gone=u.filter(x=>x.st==='expired'),rev30=sum(ap().filter(x=>(x.createdAt||0)>now()-30*DAYS)),new7=u.filter(x=>x.createdAt>now()-7*DAYS);
- const T=[['👥','#2a78d6','Users','Accounts, plans and expiry','users'],['💳','#1baf7a','Payments','Verify bKash, Nagad, Rocket'+(pend.length?' · '+pend.length+' pending':''),'payments'],['🧾','#eb6834','Billing','Plans, subscribers, revenue','billing'],['📊','#8b5cf6','Reports','Charts and CSV export','reports'],['🛡️','#e11d48','Security','Admins and safety checks','security'],['🕘','#0e8f84','Activity log','Everything that happened','activity'],['🗂️','#64748b','User data','Inspect an account’s books','data'],['🤖','#d97706','AI assistant','Ask about your business','assistant'],['⚙️','#475569','Settings','Prices, payment numbers, notice','settings']].map(([i,c,t,d,g])=>`<button class="k26-tile" data-go="${g}"><i style="background:${c}">${i}</i><div><b>${t}</b><small>${d}</small></div></button>`).join('');
- const rw=(a,b,c)=>`<div class="k26-row"><div><b>${H(a)}</b><small>${H(b)}</small></div><span>${c||''}</span></div>`;
- return`${pend.length?`<div class="k26-ban"><span>⏳ ${pend.length} payment${pend.length>1?'s':''} waiting for your approval</span><button class="btn" data-go="payments">Review now</button></div>`:''}<div class="k26-tiles">${T}</div>
- <div class="k26-stats">${stat('Total users',u.length,new7.length+' new this week')}${stat('Active subscribers',u.filter(x=>x.st==='active').length,'')}${stat('Expiring in 7 days',exp7.length,'')}${stat('Expired',gone.length,'')}${stat('Revenue · 30 days',money(rev30),'')}${stat('Admins',u.filter(x=>x.adm).length,'')}</div>
- <div class="k26-2"><div class="card panel"><h3>Needs attention</h3><p class="sub">Pending payments and subscriptions about to end</p>${pend.slice(0,5).map(x=>rw(x.mail,x.method+' · '+x.trxId,'<b>'+money(x.amount)+'</b>')).join('')}${exp7.slice(0,5).map(x=>rw(x.email||x.uid,'Ends '+fd(x.exp),'<span class="chip warn">expiring</span>')).join('')}${pend.length+exp7.length?'':'<p class="sub">✓ Nothing needs attention.</p>'}</div>
- <div class="card panel"><h3>Newest users</h3><p class="sub">Latest sign-ups</p>${u.slice().sort((a,b)=>b.createdAt-a.createdAt).slice(0,6).map(x=>rw(x.email||x.uid,x.name||'No name set',ago(x.createdAt))).join('')||'<p class="sub">No users yet.</p>'}</div></div>`},
-billing(){const u=users(),a=ap(),pl=(ST.config.plans)||{},rows=TIERS.map(id=>{const c=pl[id]||{},subs=u.filter(x=>x.exp>now()&&(ST.subs[x.uid]||{}).plan===id).length,r=sum(a.filter(x=>x.plan===id));return`<tr><td><b>${id[0].toUpperCase()+id.slice(1)}</b></td><td>${c.price?money(c.price)+' / '+(Number(c.months)===1?'month':'year'):'<span class="sub">not set</span>'}</td><td>${subs}</td><td>${a.filter(x=>x.plan===id).length}</td><td><b>${money(r)}</b></td></tr>`}).join('');
- return`<div class="k26-stats">${stat('Total revenue',money(sum(a)),a.length+' approved payments')}${stat('Pending',pays().filter(x=>x.status==='pending').length,'')}${stat('Rejected',pays().filter(x=>x.status==='rejected').length,'')}${stat('On free trial',u.filter(x=>x.exp>now()&&(ST.subs[x.uid]||{}).plan==='trial').length,'')}</div><div class="card panel" style="margin-top:14px"><h3>Plans</h3><p class="sub">Change prices in Settings</p><div class="tw"><table><thead><tr><th>Plan</th><th>Price</th><th>Active subscribers</th><th>Payments</th><th>Revenue</th></tr></thead><tbody>${rows}</tbody></table></div><div class="actions" style="margin-top:12px"><button class="btn" data-go="settings">Edit plans & payment numbers</button> <button class="btn" data-go="payments">Open payments</button></div></div>`},
-reports(){const ms=monthsBack(12),a=ap(),u=users(),rv=ms.map(m=>sum(a.filter(p=>mk(p.createdAt||0)===m.k))),sg=ms.map(m=>u.filter(x=>x.createdAt&&mk(x.createdAt)===m.k).length),meth={};a.forEach(p=>meth[p.method]=(meth[p.method]||0)+Number(p.amount||0));const tm=Math.max(1,sum(a));
- return`<div class="k26-2"><div class="card panel"><h3>Revenue · last 12 months</h3><p class="sub">Approved payments</p>${bars(rv,ms.map(m=>m.l),'var(--s3)')}</div><div class="card panel"><h3>New sign-ups · last 12 months</h3><p class="sub">Accounts created</p>${bars(sg,ms.map(m=>m.l),'var(--s1)')}</div></div><div class="k26-2"><div class="card panel"><h3>Revenue by method</h3>${Object.entries(meth).sort((x,y)=>y[1]-x[1]).map(([k,v])=>`<div class="hbar"><span>${H(k||'?')}</span><span class="trk"><i class="t" style="display:block;width:${(v/tm*100).toFixed(0)}%"></i></span><b>${money(v)}</b></div>`).join('')||'<p class="sub">No approved payments yet.</p>'}</div><div class="card panel"><h3>Export</h3><p class="sub">Download as CSV (opens in Excel)</p><div class="actions"><button class="btn primary" data-k26="csvu">⇩ Users</button> <button class="btn" data-k26="csvp">⇩ Payments</button></div></div></div>`},
-security(){const u=users(),adm=u.filter(x=>x.adm),dup=pays().filter(p=>p.dup&&p.status==='pending').length,pend=pays().filter(p=>p.status==='pending').length,ck=[[adm.length>=2,'At least two administrators','Avoid being locked out if one account is lost.'],[dup===0,'No duplicate TrxIDs waiting','Same TrxID used twice is a common fraud sign.'],[pend<10,'Payment queue is under control',pend+' pending now.'],[true,'Use 2-step verification on admin Google accounts','Turn it on in your Google Account → Security.'],[true,'Publish database.rules.json after every update','Firebase Console → Realtime Database → Rules.']];
- return`<div class="k26-2"><div class="card panel"><h3>Security checks</h3>${ck.map(([ok,t,d])=>`<div class="k26-chk"><em style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'✓':'!'}</em><div><b>${t}</b><div class="sub" style="margin:0">${d}</div></div></div>`).join('')}</div><div class="card panel"><h3>Administrators (${adm.length})</h3><p class="sub">Admins use the app free and can manage payments and users.</p>${adm.map(x=>`<div class="k26-row"><div><b>${H(x.email||x.uid)}</b><small>Last seen ${ago(x.lastSeen)}</small></div>${x.uid===me.uid?'<span class="chip ok">You</span>':`<button class="btn small" data-adm="${x.uid}">Remove</button>`}</div>`).join('')}<div class="actions" style="margin-top:10px"><button class="btn" data-go="users">Promote a user</button></div></div></div>`},
-activity(){const ev=[];Object.keys(ST.profiles).forEach(k=>{const p=ST.profiles[k];if(p.createdAt)ev.push({t:p.createdAt,g:'signup',i:'👤',x:(p.email||k)+' signed up'})});pays().forEach(p=>{ev.push({t:p.createdAt||0,g:'payment',i:'💳',x:p.mail+' submitted '+money(p.amount)+' via '+(p.method||'?')+' ('+(p.plan||'plan')+')'});if(p.reviewedAt)ev.push({t:p.reviewedAt,g:'payment',i:p.status==='approved'?'✅':'❌',x:'Payment '+p.trxId+' '+p.status})});Object.keys(ST.subs).forEach(k=>{const s=ST.subs[k];if(s.updatedAt)ev.push({t:s.updatedAt,g:'sub',i:'🔁',x:((ST.profiles[k]||{}).email||k)+' → '+(s.plan||'plan')+' until '+fd(s.expiresAt)+(s.note?' · '+s.note:'')})});
- const L=ev.filter(e=>ACT==='all'||e.g===ACT).sort((a,b)=>b.t-a.t).slice(0,80);return`<div class="card panel"><div class="k26-chips">${[['all','All'],['signup','Sign-ups'],['payment','Payments'],['sub','Subscriptions']].map(([k,t])=>`<button data-k26f="${k}" class="${ACT===k?'on':''}">${t}</button>`).join('')}</div>${L.map(e=>`<div class="k26-row"><span style="font-size:18px">${e.i}</span><div>${H(e.x)}<small>${fd(e.t)} · ${ago(e.t)}</small></div></div>`).join('')||'<p class="sub">Nothing yet.</p>'}</div>`}};
-const _r=render;render=function(){if(!isAdmin)return;if(!NEW[tab])return _r.apply(this,arguments);const t=TITLES[tab];$('ttl').textContent=t[0];$('sub').textContent=t[1];qa('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));const pend=pays().filter(p=>p.status==='pending').length;['bdP','bdP2'].forEach(i=>{const e=$(i);if(e){e.textContent=pend;e.classList.toggle('hide',!pend)}});$('view').innerHTML=NEW[tab]()};
-function csv(rows,name){const b=new Blob(['\ufeff'+rows.map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-k26]'),f=e.target.closest('[data-k26f]');if(f){ACT=f.dataset.k26f;render();return}if(!b)return;if(b.dataset.k26==='csvu')csv([['Email','Name','Phone','Business','Status','Expires','Joined']].concat(users().map(u=>[u.email,u.name,u.phone,u.business,u.st,u.exp?fd(u.exp):'',u.createdAt?fd(u.createdAt):''])),'kfm-users.csv');else csv([['Date','Email','Method','Plan','Amount','TrxID','Status']].concat(pays().map(p=>[p.createdAt?fd(p.createdAt):'',p.mail,p.method,p.plan,p.amount,p.trxId,p.status])),'kfm-payments.csv');toast('Downloaded')});
-/* sidebar groups + new nav */
-const side=document.querySelector('.side'),by=t=>side.querySelector('.nav[data-t="'+t+'"]'),mkNav=(t,i,l)=>{const b=document.createElement('button');b.className='nav';b.dataset.t=t;b.innerHTML='<i>'+i+'</i>'+l;return b},lab=t=>{const d=document.createElement('div');d.className='k26-gl';d.textContent=t;return d};
-const anchor=[...side.querySelectorAll('a.nav')][0],ord=[mkNav('home','🏠','Home'),by('overview'),lab('Directory'),by('users'),by('roles'),by('data'),lab('Billing'),by('payments'),mkNav('billing','🧾','Billing'),mkNav('reports','📊','Reports'),lab('Security & audit'),mkNav('security','🛡️','Security'),mkNav('activity','🕘','Activity log'),lab('Tools'),by('assistant'),by('settings')];ord.forEach(n=>{if(n)side.insertBefore(n,anchor)});
-const tabs=$('tabs');if(tabs){const h=document.createElement('button');h.dataset.t='home';h.innerHTML='<i>🏠</i>Home';tabs.insertBefore(h,tabs.firstChild)}
-/* Google-style search */
-const top=document.querySelector('.top'),sp=top.querySelector('.sp'),w=document.createElement('div');w.className='gsrch';w.innerHTML='<input id="gq" type="search" placeholder="Search users, payments, settings  ( / )" autocomplete="off"><div id="gres" hidden></div>';top.insertBefore(w,sp);const gq=$('gq'),gr=$('gres');
-gq.oninput=()=>{const q=gq.value.trim().toLowerCase();if(!q){gr.hidden=true;return}const pg=Object.keys(TITLES).filter(k=>TITLES[k][0].toLowerCase().includes(q)).slice(0,4),us=users().filter(u=>[u.email,u.name,u.phone,u.business].join(' ').toLowerCase().includes(q)).slice(0,6),py=pays().filter(p=>String(p.trxId||'').toLowerCase().includes(q)||String(p.mail).toLowerCase().includes(q)).slice(0,4);
- gr.innerHTML=(pg.length?'<h6>Pages</h6>'+pg.map(k=>`<button data-r="t|${k}">📄<div><b>${H(TITLES[k][0])}</b><small>${H(TITLES[k][1])}</small></div></button>`).join(''):'')+(us.length?'<h6>Users</h6>'+us.map(u=>`<button data-r="u|${H(u.email)}">👤<div><b>${H(u.email||u.uid)}</b><small>${H(u.name||u.phone||u.st)}</small></div></button>`).join(''):'')+(py.length?'<h6>Payments</h6>'+py.map(p=>`<button data-r="p|${H(p.trxId)}">💳<div><b>${H(p.trxId)}</b><small>${H(p.mail)} · ${money(p.amount)} · ${p.status}</small></div></button>`).join(''):'')||'<h6>No results</h6>';gr.hidden=false};
-gr.onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const[k,v]=b.dataset.r.split('|');tab=k==='t'?v:k==='u'?'users':'payments';render();gr.hidden=true;gq.value='';if(k!=='t'){const i=$('view').querySelector('input[type=search],input[type=text]');if(i){i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))}}};
-document.addEventListener('click',e=>{if(!w.contains(e.target))gr.hidden=true});document.addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();gq.focus()}if(e.key==='Escape'){gr.hidden=true;gq.blur()}});
-tab='home';
+<script id="adm-adv-js">
+(function(){
+const A={s:'rev',tf:'13w',ma:true};try{Object.assign(A,JSON.parse(localStorage.getItem('kfm_adm_mk')||'{}'))}catch(e){}
+const taka=n=>'৳'+Math.round(n).toLocaleString('en-IN');
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function events(kind){
+  if(kind==='users')return users().filter(u=>u.createdAt).map(u=>({t:u.createdAt,v:1}));
+  if(kind==='paid')return pays().filter(p=>p.status==='approved').map(p=>({t:p.reviewedAt||p.createdAt,v:1}));
+  return pays().filter(p=>p.status==='approved').map(p=>({t:p.reviewedAt||p.createdAt||0,v:Number(p.amount||0)}));
+}
+function candles(kind,tf){
+  const ev=events(kind).sort((a,b)=>a.t-b.t),W=7*DAY,now=Date.now();
+  const n=tf==='8w'?8:tf==='13w'?13:tf==='26w'?26:12,out=[];
+  const edges=[];
+  if(tf==='12m'){const d=new Date();for(let m=11;m>=0;m--)edges.push([new Date(d.getFullYear(),d.getMonth()-m,1).getTime(),new Date(d.getFullYear(),d.getMonth()-m+1,1).getTime()])}
+  else for(let i=n-1;i>=0;i--)edges.push([now-(i+1)*W,now-i*W]);
+  let cum=ev.filter(e=>e.t<edges[0][0]).reduce((s,e)=>s+e.v,0);
+  edges.forEach(([a,b])=>{const seg=ev.filter(e=>e.t>=a&&e.t<b);let o=cum,h=cum,l=cum;seg.forEach(e=>{cum+=e.v;h=Math.max(h,cum);l=Math.min(l,cum)});out.push({a,b,o,c:cum,h,l,n:seg.length,add:cum-o})});
+  return out;
+}
+const nice=v=>{const p=Math.pow(10,Math.floor(Math.log10(Math.max(1e-9,v)))),f=v/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p};
+function chart(box){
+  const C=candles(A.s,A.tf),SER={rev:'Revenue (cumulative)',paid:'Paid orders (cumulative)',users:'Users (cumulative)'},TF={'8w':'8W','13w':'13W','26w':'26W','12m':'12M'};
+  const chip=(g,k,t)=>`<button class="adv-chip ${A[g]===k?'on':''}" data-a${g}="${k}">${t}</button>`;
+  const fmt=v=>A.s==='rev'?taka(v):Math.round(v);
+  const dt=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+  const W=720,H=300,l=8,r=62,t=10,ph=210,vt=t+ph+14,vh=40,pw=W-l-r,n=C.length,st=pw/n,cw=Math.max(4,Math.min(24,st*.6));
+  let mx=Math.max(...C.map(c=>c.h),1),mn=Math.min(...C.map(c=>c.l));if(mx===mn){mx+=1}const pad=(mx-mn)*.1;mx+=pad;mn=Math.max(0,mn-pad);
+  const y=v=>t+ph-(v-mn)/(mx-mn)*ph,x=i=>l+st*i+st/2,vm=Math.max(1,...C.map(c=>c.n)),UP='#34c759',DN='#ff6b6b';
+  const sv=nice((mx-mn)/5);let g=`<svg class="adv-svg" viewBox="0 0 ${W} ${H}">`;
+  for(let v=Math.ceil(mn/sv)*sv;v<=mx;v+=sv)g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${W-r+6}" y="${y(v)+3}">${A.s==='rev'?(v>=1000?(v/1000).toFixed(v%1000?1:0)+'k':v):Math.round(v)}</text>`;
+  C.forEach((c,i)=>{const up=c.c>=c.o,col=c.add>0?UP:'#8e8e93';g+=`<line x1="${x(i)}" x2="${x(i)}" y1="${y(c.h)}" y2="${y(c.l)}" stroke="${col}" stroke-width="1.5"/><rect x="${x(i)-cw/2}" y="${y(Math.max(c.o,c.c))}" width="${cw}" height="${Math.max(2,Math.abs(y(c.o)-y(c.c)))}" rx="2" fill="${col}"/><rect x="${x(i)-cw/2}" y="${vt+vh-c.n/vm*vh}" width="${cw}" height="${Math.max(c.n?2:0,c.n/vm*vh)}" rx="2" fill="${col}" opacity=".35"/>`});
+  if(A.ma&&n>2)g+=`<polyline fill="none" stroke="#5e5ce6" stroke-width="2" stroke-linejoin="round" points="${C.map((c,i)=>{const a=C.slice(Math.max(0,i-3),i+1);return x(i)+','+y(a.reduce((s,q)=>s+q.c,0)/a.length)}).join(' ')}"/>`;
+  const last=C[n-1],ly=y(last.c);g+=`<line x1="${l}" x2="${W-r}" y1="${ly}" y2="${ly}" stroke="${UP}" stroke-dasharray="4 3"/><rect x="${W-r+2}" y="${ly-9}" width="${r-4}" height="18" rx="5" fill="${UP}"/><text x="${W-r+2+(r-4)/2}" y="${ly+3.5}" text-anchor="middle" style="fill:#fff;font-weight:700">${A.s==='rev'?(last.c>=1000?(last.c/1000).toFixed(1)+'k':Math.round(last.c)):Math.round(last.c)}</text>`;
+  const every=Math.ceil(n/7);C.forEach((c,i)=>{if(i%every===0||i===n-1)g+=`<text x="${x(i)}" y="${H-1}" text-anchor="middle">${A.tf==='12m'?new Date(c.a).toLocaleDateString('en-GB',{month:'short'}):dt(c.b)}</text>`});
+  g+=`<line id="advX" x1="0" x2="0" y1="${t}" y2="${vt+vh}" stroke="var(--muted)" stroke-dasharray="3 3" opacity="0"/></svg>`;
+  box.innerHTML=`<div class="adv-head"><div><h3 style="margin:0">📈 Business market view</h3><p class="sub" style="margin:2px 0 0">Candles show how ${SER[A.s].toLowerCase()} grew in each period. Bars = number of events.</p></div></div>
+  <div class="adv-head"><div class="adv-chips">${Object.entries(SER).map(([k,v])=>chip('s',k,v.split(' (')[0])).join('')}</div><div class="adv-chips">${Object.entries(TF).map(([k,v])=>chip('tf',k,v)).join('')}<button class="adv-chip ${A.ma?'on':''}" data-ama="1">MA4</button></div></div>
+  <div class="adv-ohlc" id="advO"></div><div id="advW">${g}</div>`;
+  const O=box.querySelector('#advO'),X=box.querySelector('#advX'),Wp=box.querySelector('#advW');
+  const show=i=>{const c=C[i];O.innerHTML=`<span>${dt(c.a)} → ${dt(c.b)}</span><span>O<b>${fmt(c.o)}</b></span><span>H<b>${fmt(c.h)}</b></span><span>L<b>${fmt(c.l)}</b></span><span>C<b class="${c.add>0?'up':''}">${fmt(c.c)}</b></span><span class="${c.add>0?'up':''}">${c.add>0?'+':''}${fmt(c.add)}</span><span>Events<b>${c.n}</b></span>`;X.setAttribute('x1',x(i));X.setAttribute('x2',x(i));X.setAttribute('opacity','.8')};
+  show(n-1);
+  Wp.onpointermove=ev=>{const rc=Wp.getBoundingClientRect();show(Math.max(0,Math.min(n-1,Math.floor(((ev.clientX-rc.left)/rc.width*W-l)/st))))};Wp.onpointerleave=()=>show(n-1);
+  box.onclick=e=>{const b=e.target.closest('[data-as],[data-atf],[data-ama]');if(!b)return;if(b.dataset.as)A.s=b.dataset.as;if(b.dataset.atf)A.tf=b.dataset.atf;if(b.dataset.ama)A.ma=!A.ma;try{localStorage.setItem('kfm_adm_mk',JSON.stringify(A))}catch(x){}chart(box)};
+}
+function kpis(){
+  const U=users(),P=pays(),now=Date.now(),appr=P.filter(p=>p.status==='approved'),rev=appr.reduce((s,p)=>s+Number(p.amount||0),0);
+  const act=U.filter(u=>u.st==='active'),paid=new Set(appr.map(p=>p.uid)),cust=U.filter(u=>!u.adm),
+   conv=cust.length?paid.size/cust.length*100:0,arpu=paid.size?rev/paid.size:0,
+   last30=appr.filter(p=>now-(p.reviewedAt||p.createdAt)<30*DAY).reduce((s,p)=>s+Number(p.amount||0),0),
+   prev30=appr.filter(p=>{const d=now-(p.reviewedAt||p.createdAt);return d>=30*DAY&&d<60*DAY}).reduce((s,p)=>s+Number(p.amount||0),0),
+   gr=prev30?(last30-prev30)/prev30*100:null,risk=U.filter(u=>u.st==='active'&&u.exp-now<=14*DAY).length,
+   rate=P.length?P.filter(p=>p.status==='rejected').length/P.length*100:0,
+   trial=U.filter(u=>(ST.subs[u.uid]||{}).plan==='trial'&&u.st==='active').length;
+  const funnel=[['Sign-ups',cust.length],['Trial',trial+paid.size],['Paid',paid.size],['Active now',act.filter(u=>!u.adm).length]],fm=Math.max(1,funnel[0][1]);
+  return `<div class="adv-kpis">
+   <div class="adv-k"><small>Revenue · last 30 days</small><b>${taka(last30)}</b><span>${gr==null?'no previous month':(gr>=0?'▲ +':'▼ ')+gr.toFixed(0)+'% vs prior 30 days'}</span></div>
+   <div class="adv-k"><small>ARPU (per paying user)</small><b>${taka(arpu)}</b><span>${paid.size} paying customers</span></div>
+   <div class="adv-k"><small>Sign-up → paid</small><b>${conv.toFixed(0)}%</b><span>${paid.size} of ${cust.length} users</span></div>
+   <div class="adv-k"><small>Renewal risk (14 days)</small><b>${risk}</b><span>active subscriptions ending soon</span></div>
+   <div class="adv-k"><small>Payment reject rate</small><b>${rate.toFixed(0)}%</b><span>${P.filter(p=>p.status==='rejected').length} rejected of ${P.length}</span></div>
+  </div>
+  <h3 style="margin:16px 0 0">Customer funnel</h3><div class="adv-fun">${funnel.map(f=>`<div><span>${f[0]}</span><span style="background:var(--surface2);border-radius:99px;display:block"><i style="width:${Math.max(2,f[1]/fm*100)}%"></i></span><b>${f[1]}</b></div>`).join('')}</div>
+  <div class="adv-bar"><button data-ex="users">⬇ Users CSV</button><button data-ex="pays">⬇ Payments CSV</button><button data-ex="due">⬇ Renewals due CSV</button><button data-ex="find">⌕ Find user</button></div>`;
+}
+function extra(){
+  const g=document.getElementById('view');if(!g||g.querySelector('#advBox'))return;
+  const anchor=g.querySelector('.grid.two')||g.querySelector('.grid.kpis');if(!anchor)return;
+  const box=document.createElement('div');box.className='card panel';box.id='advBox';box.style.margin='14px 0';
+  const inner=document.createElement('div');const k=document.createElement('div');k.innerHTML=kpis();box.append(inner,k);
+  anchor.before(box);chart(inner);
+  k.onclick=e=>{const b=e.target.closest('[data-ex]');if(!b)return;const now=Date.now(),d=b.dataset.ex,dt=t=>t?new Date(t).toISOString().slice(0,10):'';
+   if(d==='users')csv('kfm-users-'+dt(now)+'.csv',[['Name','Email','Phone','Business','Status','Plan','Expires','Joined']].concat(users().map(u=>[u.name,u.email,u.phone,u.business,u.st,(ST.subs[u.uid]||{}).plan||'',dt(u.exp),dt(u.createdAt)])));
+   else if(d==='pays')csv('kfm-payments-'+dt(now)+'.csv',[['Date','User','Method','TrxID','Amount','Status','Plan','Months']].concat(pays().map(p=>[dt(p.createdAt),p.mail,p.method,p.trxId,p.amount,p.status,p.plan||'',p.months||''])));
+   else if(d==='due')csv('kfm-renewals-due-'+dt(now)+'.csv',[['Name','Email','Phone','Expires','Days left']].concat(users().filter(u=>u.st==='active'&&u.exp-now<=30*DAY).map(u=>[u.name,u.email,u.phone,dt(u.exp),Math.ceil((u.exp-now)/DAY)])));
+   else if(d==='find'&&typeof findUser==='function')findUser();toast('Done')};
+}
+{const _vo=vOverview;vOverview=function(){_vo();try{extra()}catch(e){console.error(e)}}}
 })();
 </script>
-</body>
+<style id="adm-console">
+.side{overflow-y:auto}.hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.hub-t{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--surface);cursor:pointer;color:var(--text);font:inherit;transition:transform .15s,border-color .2s,box-shadow .2s}
+.hub-t:hover{transform:translateY(-2px);border-color:var(--acc,#0e8f84);box-shadow:var(--shadow)}
+.hub-t i{font-style:normal;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;color:#fff;flex:none}
+.hub-t b{display:block;font-size:14px}.hub-t small{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.35}
+.cx-h{margin:0 0 4px;font-size:15px}.cx-g{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-bottom:14px}
+.cx-f{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px}
+.cx-f label{display:grid;gap:4px;font-size:12px;color:var(--muted);font-weight:650}
+.cx-f select,.cx-f input,.cx-ta{padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--text);font:inherit;min-height:40px}
+.cx-ta{width:100%;min-height:110px;resize:vertical;display:block}
+.cx-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cx-b{height:10px;border-radius:99px;background:var(--surface2);overflow:hidden}.cx-b i{display:block;height:100%;border-radius:99px;background:var(--acc,#0e8f84)}
+.cx-l{display:grid;grid-template-columns:110px 1fr 70px;gap:10px;align-items:center;font-size:12.5px;margin:7px 0}
+.cx-pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:750;background:var(--surface2);color:var(--muted)}
+.cx-ok{background:var(--okbg);color:var(--ok)}.cx-bad{background:var(--badbg);color:var(--bad)}.cx-warn{background:var(--warnbg);color:var(--warn)}
+.pal{position:fixed;inset:0;background:#0009;z-index:200;display:grid;align-items:start;justify-items:center;padding-top:10vh}
+.pal>div{width:min(560px,94vw);background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 80px #000a;overflow:hidden}
+.pal input{width:100%;border:0;border-bottom:1px solid var(--line);padding:16px 18px;font-size:16px;background:transparent;color:var(--text);outline:0}
+.pal ul{list-style:none;margin:0;padding:6px;max-height:50vh;overflow:auto}
+.pal li{padding:10px 12px;border-radius:10px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.pal li.on,.pal li:hover{background:var(--surface2)}.pal li small{color:var(--muted)}
+</style>
+<script id="adm-console-js">
+(function(){
+const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const mon=n=>money(n),dt=t=>t?new Date(t).toISOString().slice(0,10):'';
+const hue=['#0e8f84','#5e5ce6','#ff9f0a','#ff6b6b','#34c759','#38bdf8','#c77dff'];
+/* ---------- local audit log ---------- */
+function audit(a,d){const L=LS('kfm_adm_audit',[]);L.unshift({t:Date.now(),by:(me&&me.email)||'',a,d:String(d||'').slice(0,160)});SV('kfm_adm_audit',L.slice(0,300))}
+['approve','reject','extend','toggleAdmin'].forEach(n=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const a=[...arguments];const u=(ST.profiles[a[0]]||{}).email||a[0];audit(n,u+(a[1]?' · '+a[1]:''));return f.apply(this,a)}});
+const planOf=u=>(ST.subs[u.uid]||{}).plan||'';
+function nm(u){return u.name||u.email||u.uid}
+/* ---------- segment ---------- */
+const SEG=LS('kfm_adm_seg',{st:'all',plan:'all',joined:'0',exp:'0',q:''});
+function segment(f){const now=Date.now();return users().filter(u=>{
+  if(f.st==='expiring'){if(!(u.st==='active'&&u.exp-now<=(Number(f.exp)||14)*DAY))return false}
+  else if(f.st!=='all'&&u.st!==f.st)return false;
+  if(f.plan!=='all'&&(planOf(u)||'none')!==f.plan)return false;
+  if(Number(f.joined)>0&&!(u.createdAt&&now-u.createdAt<=Number(f.joined)*DAY))return false;
+  const q=(f.q||'').toLowerCase();if(q&&!(u.email+' '+u.name+' '+u.phone+' '+u.business).toLowerCase().includes(q))return false;return true})}
+function segForm(prefix){const plans=['all','none',...new Set(Object.values(ST.subs).map(s=>s.plan).filter(Boolean))];
+ return `<div class="cx-f"><label>Status<select id="${prefix}st">${[['all','Everyone'],['active','Active'],['expiring','Expiring soon'],['expired','Expired'],['none','No plan'],['admin','Admins']].map(a=>`<option value="${a[0]}" ${SEG.st===a[0]?'selected':''}>${a[1]}</option>`).join('')}</select></label>
+ <label>Expiring within<select id="${prefix}exp">${[7,14,30,60].map(d=>`<option value="${d}" ${String(SEG.exp)===String(d)?'selected':''}>${d} days</option>`).join('')}</select></label>
+ <label>Plan<select id="${prefix}plan">${plans.map(p=>`<option value="${p}" ${SEG.plan===p?'selected':''}>${p==='all'?'Any plan':p}</option>`).join('')}</select></label>
+ <label>Joined<select id="${prefix}joined">${[['0','Any time'],['7','Last 7 days'],['30','Last 30 days'],['90','Last 90 days']].map(a=>`<option value="${a[0]}" ${String(SEG.joined)===a[0]?'selected':''}>${a[1]}</option>`).join('')}</select></label>
+ <label>Search<input id="${prefix}q" type="search" value="${esc(SEG.q)}" placeholder="name, email…"></label></div>`}
+function readSeg(prefix,after){['st','exp','plan','joined','q'].forEach(k=>{const e=$(prefix+k);if(e)e[k==='q'?'oninput':'onchange']=()=>{SEG[k]=e.value;SV('kfm_adm_seg',SEG);after()}})}
+/* ---------- tiny charts ---------- */
+function bars(vals,labels,color,fmt){const W=520,H=150,n=vals.length,mx=Math.max(1,...vals),bw=W/n;
+ return `<svg viewBox="0 0 ${W} ${H+20}" style="width:100%;height:auto">${vals.map((v,i)=>{const h=v/mx*(H-18);return `<rect x="${i*bw+bw*.18}" y="${H-h}" width="${bw*.64}" height="${Math.max(1,h)}" rx="4" fill="${color}" opacity=".9"><title>${labels[i]}: ${fmt?fmt(v):v}</title></rect><text x="${i*bw+bw/2}" y="${H-h-4}" text-anchor="middle" style="font-size:10px;fill:var(--muted)">${v?(fmt?fmt(v):v):''}</text><text x="${i*bw+bw/2}" y="${H+14}" text-anchor="middle" style="font-size:10px;fill:var(--muted)">${labels[i]}</text>`}).join('')}</svg>`}
+const hbars=rows=>{const mx=Math.max(1,...rows.map(r=>r[1]));return rows.map((r,i)=>`<div class="cx-l"><span>${esc(r[0])}</span><span class="cx-b"><i style="width:${Math.max(2,r[1]/mx*100)}%;background:${hue[i%hue.length]}"></i></span><b>${r[2]!=null?r[2]:r[1]}</b></div>`).join('')||'<div class="empty">No data yet.</div>'};
+const lastMonths=n=>{const a=[],d=new Date();d.setDate(1);d.setHours(0,0,0,0);for(let i=n-1;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);a.push({k:x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'),l:x.toLocaleDateString('en-GB',{month:'short'}),start:x.getTime(),end:new Date(x.getFullYear(),x.getMonth()+1,1).getTime()})}return a};
+const wrap=(h)=>$('view').innerHTML=h;
+const VIEWS={};
+/* ---------- HUB ---------- */
+const TILES=[['reports','▦','Reports','Growth, revenue, cohorts, forecasts','#5e5ce6'],['notify','✉','Notify & announce','Banner in the app, email and WhatsApp reminders','#ff9f0a'],['billing','৳','Billing & receipts','Receipts, reconciliation, duplicates','#34c759'],['bulk','☑','Bulk actions','Extend, export or revoke many users at once','#ff6b6b'],['security','⛨','Security & audit','Admins, health checks, activity log','#0e8f84'],['tools','✱','Tools','Pricing simulator, backup, shortcuts','#38bdf8'],
+ ['users','☺','Users','Everyone who signed up','#c77dff'],['payments','৳','Payments','Verify bKash, Nagad and bank payments','#34c759'],['roles','⛨','Roles','Who can do what','#8e8e93'],['data','▤','User data','Transactions of each user','#8e8e93'],['assistant','✦','AI assistant','Ask about your business','#5e5ce6'],['settings','⚙','Settings','Price, payment accounts, support','#8e8e93']];
+VIEWS.hub=()=>{wrap(`<div class="hub">${TILES.map(t=>`<button class="hub-t" data-go="${t[0]}"><i style="background:${t[4]}">${t[1]}</i><span><b>${t[2]}</b><small>${t[3]}</small></span></button>`).join('')}</div><p class="sub" style="margin-top:16px">Tip: press <b>Ctrl K</b> anywhere to search users and jump to any tool.</p>`)};
+/* ---------- REPORTS ---------- */
+VIEWS.reports=()=>{
+ const U=users(),P=pays(),now=Date.now(),ap=P.filter(p=>p.status==='approved'),M=lastMonths(12),amt=p=>Number(p.amount||0),at=p=>p.reviewedAt||p.createdAt||0;
+ const rev=M.map(m=>ap.filter(p=>at(p)>=m.start&&at(p)<m.end).reduce((s,p)=>s+amt(p),0)),signup=M.map(m=>U.filter(u=>u.createdAt>=m.start&&u.createdAt<m.end).length);
+ const total=ap.reduce((s,p)=>s+amt(p),0),y=ap.filter(p=>now-at(p)<365*DAY).reduce((s,p)=>s+amt(p),0),act=U.filter(u=>u.st==='active'&&!u.adm);
+ const byPlan={};act.forEach(u=>{const p=planOf(u)||'other';byPlan[p]=(byPlan[p]||0)+1});
+ const byMethod={};ap.forEach(p=>{byMethod[p.method]=(byMethod[p.method]||0)+amt(p)});
+ const coh=lastMonths(6).map(m=>{const g=U.filter(u=>!u.adm&&u.createdAt>=m.start&&u.createdAt<m.end),paid=g.filter(u=>ap.some(p=>p.uid===u.uid)).length,a=g.filter(u=>u.st==='active').length;return [m.l+' '+new Date(m.start).getFullYear(),g.length,paid,a]});
+ const avg=ap.length?total/ap.length:0,fc=lastMonths(1).length&&Array.from({length:6},(_,i)=>{const d=new Date();const s=new Date(d.getFullYear(),d.getMonth()+i,1).getTime(),e=new Date(d.getFullYear(),d.getMonth()+i+1,1).getTime();const c=U.filter(u=>u.st==='active'&&!u.adm&&u.exp>=s&&u.exp<e).length;return[new Date(s).toLocaleDateString('en-GB',{month:'short'}),c,c*avg]});
+ const topC={};ap.forEach(p=>{topC[p.mail]=(topC[p.mail]||0)+amt(p)});const top=Object.entries(topC).sort((a,b)=>b[1]-a[1]).slice(0,8);
+ wrap(`<div class="adv-kpis" style="margin:0 0 14px"><div class="adv-k"><small>Total revenue</small><b>${mon(total)}</b><span>${ap.length} approved payments</span></div><div class="adv-k"><small>Last 12 months (ARR)</small><b>${mon(y)}</b><span>≈ ${mon(y/12)} per month (MRR)</span></div><div class="adv-k"><small>Average payment</small><b>${mon(avg)}</b><span>per approved payment</span></div><div class="adv-k"><small>Active customers</small><b>${act.length}</b><span>${U.length} total users</span></div></div>
+ <div class="cx-g"><div class="card panel"><h3 class="cx-h">Revenue by month</h3><p class="sub">Last 12 months</p>${bars(rev,M.map(m=>m.l),'#34c759',v=>v>=1000?(v/1000).toFixed(1)+'k':v)}</div><div class="card panel"><h3 class="cx-h">New sign-ups by month</h3><p class="sub">Last 12 months</p>${bars(signup,M.map(m=>m.l),'#5e5ce6')}</div></div>
+ <div class="cx-g"><div class="card panel"><h3 class="cx-h">Active plans</h3><p class="sub">Customers with a valid subscription</p>${hbars(Object.entries(byPlan).map(([k,v])=>[k,v]))}</div><div class="card panel"><h3 class="cx-h">Revenue by payment method</h3><p class="sub">Approved payments</p>${hbars(Object.entries(byMethod).map(([k,v])=>[k.toUpperCase(),v,mon(v)]))}</div></div>
+ <div class="cx-g"><div class="card panel"><h3 class="cx-h">Renewal forecast</h3><p class="sub">Subscriptions ending each month × average payment</p>${hbars(fc.map(f=>[f[0],f[1],f[1]+' · '+mon(f[2])]))}</div><div class="card panel"><h3 class="cx-h">Top customers</h3><p class="sub">By approved revenue</p>${hbars(top.map(t=>[t[0].slice(0,22),t[1],mon(t[1])]))}</div></div>
+ <div class="card panel tw"><h3 class="cx-h">Sign-up cohorts</h3><p class="sub">How each month's sign-ups turned out</p><table><thead><tr><th>Cohort</th><th>Sign-ups</th><th>Paid</th><th>Conversion</th><th>Active now</th><th>Retention</th></tr></thead><tbody>${coh.map(c=>`<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td>${c[1]?Math.round(c[2]/c[1]*100):0}%</td><td>${c[3]}</td><td>${c[1]?Math.round(c[3]/c[1]*100):0}%</td></tr>`).join('')}</tbody></table></div>
+ <div class="cx-row"><button class="btn" id="rx">⇩ Download report CSV</button></div>`);
+ $('rx').onclick=()=>{csv('kfm-report-'+dt(now)+'.csv',[['Month','Revenue','Sign-ups']].concat(M.map((m,i)=>[m.k,rev[i],signup[i]])));audit('export','report')}};
+/* ---------- NOTIFY ---------- */
+const TPL0={renew:{n:'Renewal reminder',s:'Your KFM Accounts plan ends soon',b:'Hello {name},\n\nYour KFM Accounts {plan} plan is valid until {expiry} ({days} days left). Renew from My account to keep all features without interruption.\n\nThank you,\nKFM Accounts'},expired:{n:'Plan expired',s:'Your KFM Accounts plan has ended',b:'Hello {name},\n\nYour KFM Accounts plan ended on {expiry}. Your data is safe. Renew from My account to continue.\n\nThank you,\nKFM Accounts'},welcome:{n:'Welcome',s:'Welcome to KFM Accounts',b:'Hello {name},\n\nWelcome to KFM Accounts! Your free trial is active until {expiry}. Reply to this message if you need any help.\n\nKFM Accounts'}};
+const NF=LS('kfm_adm_nf',{tpl:'renew',aud:'expiring'});
+const fill=(t,u)=>t.replace(/\{name\}/g,u.name||'there').replace(/\{email\}/g,u.email).replace(/\{plan\}/g,planOf(u)||'plan').replace(/\{expiry\}/g,u.exp?fd(u.exp):'—').replace(/\{days\}/g,u.exp?Math.max(0,Math.ceil((u.exp-Date.now())/DAY)):0);
+const wa=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('01'))d='88'+d;return d.length>=10?d:''};
+VIEWS.notify=()=>{
+ const T=Object.assign({},TPL0,LS('kfm_adm_tpl',{})),t=T[NF.tpl]||T.renew,nt=(ST.config||{}).notice||'';
+ const aud={all:u=>true,active:u=>u.st==='active',expiring:u=>u.st==='active'&&u.exp-Date.now()<=14*DAY,expired:u=>u.st==='expired',none:u=>u.st==='none'}[NF.aud];
+ const R=users().filter(u=>!u.adm&&u.email&&aud(u));
+ wrap(`<div class="cx-g"><div class="card panel"><h3 class="cx-h">In-app announcement</h3><p class="sub">Shown to users in the app (up to 400 characters). Leave empty to hide.</p><textarea class="cx-ta" id="nn" maxlength="400" style="min-height:80px">${esc(nt)}</textarea><div class="cx-row"><button class="btn primary" id="nsave">Publish announcement</button><button class="btn" id="nclr">Clear</button></div></div>
+ <div class="card panel"><h3 class="cx-h">Audience</h3><p class="sub">Who receives the message below</p><div class="cx-f"><label>Send to<select id="nau">${[['expiring','Expiring in 14 days'],['expired','Expired'],['active','All active'],['none','No plan yet'],['all','Everyone']].map(a=>`<option value="${a[0]}" ${NF.aud===a[0]?'selected':''}>${a[1]}</option>`).join('')}</select></label><label>Template<select id="ntp">${Object.entries(T).map(([k,v])=>`<option value="${k}" ${NF.tpl===k?'selected':''}>${esc(v.n)}</option>`).join('')}</select></label></div><p><b>${R.length}</b> recipient${R.length===1?'':'s'} · <span class="sub">${R.filter(u=>wa(u.phone)).length} with a phone number</span></p></div></div>
+ <div class="card panel"><h3 class="cx-h">Message</h3><p class="sub">Merge fields: {name} {email} {plan} {expiry} {days}</p><input class="cx-ta" id="nsb" style="min-height:0;margin-bottom:8px" value="${esc(t.s)}"><textarea class="cx-ta" id="nbd">${esc(t.b)}</textarea>
+ <div class="cx-row"><button class="btn" id="nst">Save template</button><button class="btn primary" id="nmail">✉ Open email (BCC all)</button><button class="btn" id="ncp">Copy emails</button><button class="btn" id="nall">Copy personalised messages</button></div></div>
+ <div class="card panel tw" style="margin-top:14px"><h3 class="cx-h">Send one by one</h3><table><thead><tr><th>User</th><th>Plan</th><th>Ends</th><th>Send</th></tr></thead><tbody>${R.slice(0,60).map(u=>{const body=encodeURIComponent(fill(t.b,u)),w=wa(u.phone);return `<tr><td><b>${esc(nm(u))}</b><small>${esc(u.email)}</small></td><td>${esc(planOf(u)||'—')}</td><td>${u.exp?fd(u.exp):'—'}</td><td><div class="acts"><a class="btn sm" href="mailto:${encodeURIComponent(u.email)}?subject=${encodeURIComponent(fill(t.s,u))}&body=${body}">Email</a>${w?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${w}?text=${body}">WhatsApp</a>`:''}${u.phone?`<a class="btn sm" href="sms:${esc(u.phone)}?body=${body}">SMS</a>`:''}</div></td></tr>`}).join('')||'<tr><td colspan="4" class="empty">Nobody in this audience.</td></tr>'}</tbody></table></div>`);
+ const cur=()=>({n:T[NF.tpl].n,s:$('nsb').value,b:$('nbd').value});
+ $('nau').onchange=e=>{NF.aud=e.target.value;SV('kfm_adm_nf',NF);VIEWS.notify()};$('ntp').onchange=e=>{NF.tpl=e.target.value;SV('kfm_adm_nf',NF);VIEWS.notify()};
+ $('nsave').onclick=async()=>{try{await db.ref('config/notice').set($('nn').value.trim().slice(0,400));audit('announce',$('nn').value.slice(0,60));toast('Announcement published')}catch(x){toast('Failed: '+x.message)}};
+ $('nclr').onclick=async()=>{try{await db.ref('config/notice').set('');$('nn').value='';audit('announce','cleared');toast('Cleared')}catch(x){toast('Failed: '+x.message)}};
+ $('nst').onclick=()=>{const s=LS('kfm_adm_tpl',{});s[NF.tpl]=cur();SV('kfm_adm_tpl',s);toast('Template saved on this device')};
+ $('nmail').onclick=()=>{const c=cur(),all=R.map(u=>u.email);if(!all.length){toast('No recipients');return}let i=0;const chunks=[];while(i<all.length){let j=i,len=0;while(j<all.length&&len+all[j].length<1500){len+=all[j].length+1;j++}chunks.push(all.slice(i,Math.max(j,i+1)));i=Math.max(j,i+1)}chunks.forEach((ch,k)=>setTimeout(()=>{location.href='mailto:?bcc='+encodeURIComponent(ch.join(','))+'&subject='+encodeURIComponent(c.s)+'&body='+encodeURIComponent(c.b.replace(/\{name\}/g,'there').replace(/\{[a-z]+\}/g,''))},k*900));audit('email',R.length+' recipients · '+c.s);if(chunks.length>1)toast('Opening '+chunks.length+' emails (long list)')};
+ $('ncp').onclick=()=>{navigator.clipboard.writeText(R.map(u=>u.email).join(', '));toast('Copied '+R.length+' emails')};
+ $('nall').onclick=()=>{const c=cur();navigator.clipboard.writeText(R.map(u=>'To: '+u.email+'\n'+fill(c.b,u)).join('\n\n———\n\n'));toast('Copied')}};
+/* ---------- BILLING ---------- */
+function receipt(p){const u=ST.profiles[p.uid]||{},w=window.open('','_blank');if(!w){toast('Allow pop-ups to print');return}
+ w.document.write(`<!doctype html><meta charset="utf-8"><title>Receipt ${esc(p.trxId)}</title><style>body{font:15px system-ui;max-width:560px;margin:40px auto;padding:0 20px;color:#111}h1{margin:0}table{width:100%;border-collapse:collapse;margin:22px 0}td{padding:10px 0;border-bottom:1px solid #ddd}td:last-child{text-align:right;font-weight:700}.b{font-size:22px}.s{color:#666;font-size:13px}</style><h1>KFM Accounts</h1><div class="s">Payment receipt</div><table><tr><td>Receipt no.</td><td>${esc(p.id||p.trxId)}</td></tr><tr><td>Date</td><td>${fdt(p.reviewedAt||p.createdAt)}</td></tr><tr><td>Customer</td><td>${esc(u.name||p.mail)}<br><span class="s">${esc(p.mail)}</span></td></tr><tr><td>Plan</td><td>${esc(p.plan||'—')} · ${esc(String(p.months||Number(p.years)*12||''))} month(s)</td></tr><tr><td>Method</td><td>${esc((p.method||'').toUpperCase())}</td></tr><tr><td>Transaction ID</td><td>${esc(p.trxId)}</td></tr><tr><td class="b">Amount paid</td><td class="b">${esc(mon(p.amount))}</td></tr></table><p class="s">Thank you for your payment. This is a computer-generated receipt.</p><script>setTimeout(()=>print(),300)<\/script>`);w.document.close();audit('receipt',p.trxId)}
+VIEWS.billing=()=>{
+ const P=pays(),ap=P.filter(p=>p.status==='approved'),by={};ap.forEach(p=>{const k=p.plan||'other';by[k]=(by[k]||0)+Number(p.amount||0)});
+ wrap(`<div class="cx-g"><div class="card panel"><h3 class="cx-h">Revenue by plan</h3><p class="sub">Approved payments</p>${hbars(Object.entries(by).map(([k,v])=>[k,v,mon(v)]))}</div>
+ <div class="card panel"><h3 class="cx-h">Bank statement reconciliation</h3><p class="sub">Paste TrxIDs or your bKash/Nagad/bank statement text. We match them with payments here.</p><textarea class="cx-ta" id="rcT" placeholder="TRX123ABC&#10;9H4K2LM…"></textarea><div class="cx-row"><button class="btn primary" id="rcGo">Match payments</button></div><div id="rcR" style="margin-top:12px"></div></div></div>
+ <div class="card panel tw"><h3 class="cx-h">Receipts</h3><p class="sub">Printable receipt for every approved payment</p><table><thead><tr><th>Date</th><th>Customer</th><th>Method</th><th>TrxID</th><th>Amount</th><th></th></tr></thead><tbody>${ap.slice(0,80).map(p=>`<tr><td>${fd(p.reviewedAt||p.createdAt)}</td><td>${esc(p.mail)}</td><td>${esc((p.method||'').toUpperCase())}</td><td>${esc(p.trxId)}${p.dup?' <span class="cx-pill cx-bad">duplicate</span>':''}</td><td>${mon(p.amount)}</td><td><button class="btn sm" data-rc="${p.uid}|${p.id}">Receipt</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">No approved payments yet.</td></tr>'}</tbody></table></div>
+ <div class="cx-row"><button class="btn" id="bx">⇩ Download all payments CSV</button></div>`);
+ $('view').onclick=e=>{const b=e.target.closest('[data-rc]');if(!b)return;const[u,i]=b.dataset.rc.split('|');const p=pays().find(x=>x.uid===u&&x.id===i);if(p)receipt(p)};
+ $('bx').onclick=()=>csv('kfm-payments-'+dt(Date.now())+'.csv',[['Date','Customer','Method','TrxID','Amount','Status','Plan','Months']].concat(pays().map(p=>[dt(p.createdAt),p.mail,p.method,p.trxId,p.amount,p.status,p.plan||'',p.months||''])));
+ $('rcGo').onclick=()=>{const toks=[...new Set(($('rcT').value.toUpperCase().match(/[A-Z0-9]{6,}/g)||[]))],map={};P.forEach(p=>map[String(p.trxId||'').toUpperCase()]=p);
+  const found=toks.filter(t=>map[t]),miss=toks.filter(t=>!map[t]),pend=P.filter(p=>p.status==='pending'&&!toks.includes(String(p.trxId||'').toUpperCase()));
+  $('rcR').innerHTML=`<p><span class="cx-pill cx-ok">${found.length} matched</span> <span class="cx-pill cx-warn">${miss.length} not in system</span> <span class="cx-pill cx-bad">${pend.length} pending not in statement</span></p>`+
+   found.map(t=>{const p=map[t];return `<div class="li"><span>${esc(t)} · ${esc(p.mail)}</span><b>${mon(p.amount)} · ${esc(p.status)}</b></div>`}).join('')+(pend.length?'<h4 style="margin:12px 0 4px">Pending but not found in your statement — check before approving</h4>'+pend.map(p=>`<div class="li"><span>${esc(p.trxId)} · ${esc(p.mail)}</span><b>${mon(p.amount)}</b></div>`).join(''):'')+(miss.length?'<h4 style="margin:12px 0 4px">In statement, no matching payment</h4><div class="sub">'+miss.map(esc).join(', ')+'</div>':'')}};
+/* ---------- BULK ---------- */
+VIEWS.bulk=()=>{
+ const S=segment(SEG);
+ wrap(`<div class="card panel"><h3 class="cx-h">Choose users</h3><p class="sub">Build a segment, then act on everyone in it</p>${segForm('bk')}<p><b id="bkn">${S.length}</b> user${S.length===1?'':'s'} selected</p>
+ <div class="cx-row"><button class="btn primary" id="bkExt">＋ Extend by N days</button><button class="btn" id="bkTr">🎁 Give free trial</button><button class="btn bad" id="bkRv">Revoke access</button><button class="btn" id="bkCsv">⇩ CSV</button><button class="btn" id="bkCp">Copy emails</button></div></div>
+ <div class="card panel tw" style="margin-top:14px"><table><thead><tr><th>User</th><th>Status</th><th>Plan</th><th>Valid until</th></tr></thead><tbody>${S.slice(0,100).map(u=>`<tr><td><b>${esc(nm(u))}</b><small>${esc(u.email)}</small></td><td><span class="cx-pill">${u.st}</span></td><td>${esc(planOf(u)||'—')}</td><td>${u.adm?'Free (admin)':u.exp?fd(u.exp):'—'}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">No users match.</td></tr>'}</tbody></table>${S.length>100?`<p class="sub">Showing the first 100 of ${S.length}. Actions apply to all ${S.length}.</p>`:''}</div>`);
+ readSeg('bk',()=>VIEWS.bulk());
+ const T=S.filter(u=>!u.adm);
+ const run=async(label,fn)=>{let ok=0;for(const u of T){try{await fn(u);ok++}catch(x){console.error(x)}}audit('bulk '+label,ok+' users');toast(label+': '+ok+' of '+T.length+' done')};
+ $('bkExt').onclick=()=>{const v=prompt('Add how many days to '+T.length+' user(s)?','30');const d=Number(v);if(!v||!isFinite(d)||d<=0)return;if(!confirm('Add '+d+' days to '+T.length+' users?'))return;run('extended',u=>{const base=Math.max(Date.now(),u.exp||0),s=ST.subs[u.uid]||{};return db.ref('subs/'+u.uid).update({expiresAt:base+d*DAY,plan:s.plan||'trial',updatedAt:Date.now(),note:('Bulk +'+d+' days').slice(0,280)})})};
+ $('bkTr').onclick=()=>{const v=prompt('Free trial length in days for '+T.length+' user(s)?','7');const d=Number(v);if(!v||!isFinite(d)||d<=0||d>60)return;if(!confirm('Start a '+d+'-day trial for '+T.length+' users who have no active plan?'))return;const L=T.filter(u=>u.st!=='active');return (async()=>{let ok=0;for(const u of L){try{await db.ref('subs/'+u.uid).set({expiresAt:Date.now()+d*DAY,plan:'trial',updatedAt:Date.now(),note:'Bulk trial'});ok++}catch(x){}}audit('bulk trial',ok+' users');toast('Trial started for '+ok+' of '+L.length)})()};
+ $('bkRv').onclick=()=>{if(!T.length)return;const w=prompt('This ends access for '+T.length+' users. Type REVOKE to continue:');if(w!=='REVOKE')return;run('revoked',u=>db.ref('subs/'+u.uid).update({expiresAt:Date.now()-1000,updatedAt:Date.now(),note:'Bulk revoke'}))};
+ $('bkCsv').onclick=()=>csv('kfm-segment-'+dt(Date.now())+'.csv',[['Name','Email','Phone','Status','Plan','Valid until']].concat(S.map(u=>[u.name,u.email,u.phone,u.st,planOf(u),dt(u.exp)])));
+ $('bkCp').onclick=()=>{navigator.clipboard.writeText(S.map(u=>u.email).filter(Boolean).join(', '));toast('Copied')}};
+/* ---------- SECURITY ---------- */
+VIEWS.security=()=>{
+ const U=users(),P=pays(),now=Date.now(),adms=U.filter(u=>u.adm),log=LS('kfm_adm_audit',[]);
+ const issues=[['bad',P.filter(p=>p.dup).length,'payments share a TrxID (possible fraud)'],['warn',P.filter(p=>p.status==='pending'&&now-(p.createdAt||0)>3*DAY).length,'payments pending for more than 3 days'],['warn',U.filter(u=>!u.email).length,'accounts without an email'],['info',U.filter(u=>!u.lastSeen&&now-u.createdAt>14*DAY).length,'accounts never opened after 14 days'],['info',Object.keys(ST.subs).filter(k=>!ST.profiles[k]).length,'subscriptions without a profile'],[adms.length<2?'warn':'ok',adms.length,adms.length<2?'admin — add a backup admin so you cannot get locked out':'admins']];
+ wrap(`<div class="cx-g"><div class="card panel"><h3 class="cx-h">Security checks</h3><p class="sub">Things worth a look</p>${issues.map(i=>`<div class="li"><span><span class="cx-pill ${i[0]==='bad'?'cx-bad':i[0]==='warn'?'cx-warn':i[0]==='ok'?'cx-ok':''}">${i[1]}</span> ${i[2]}</span></div>`).join('')}</div>
+ <div class="card panel"><h3 class="cx-h">System health</h3><p class="sub">Checks that this admin account can reach each part of the database</p><div id="hc"><button class="btn primary" id="hcGo">Run health check</button></div></div></div>
+ <div class="cx-g"><div class="card panel tw"><h3 class="cx-h">Administrators</h3><table><thead><tr><th>Admin</th><th>Last seen</th><th></th></tr></thead><tbody>${adms.map(u=>`<tr><td><b>${esc(nm(u))}</b><small>${esc(u.email)}</small></td><td>${ago(u.lastSeen)}</td><td>${u.uid===me.uid?'<span class="cx-pill">you</span>':`<button class="btn bad sm" data-adm="${u.uid}">Remove admin</button>`}</td></tr>`).join('')}</tbody></table></div>
+ <div class="card panel"><h3 class="cx-h">Activity log</h3><p class="sub">Admin actions made on this device</p><div style="max-height:320px;overflow:auto">${log.slice(0,60).map(l=>`<div class="li" style="display:block"><b>${esc(l.a)}</b> <small>${fdt(l.t)}</small><div class="sub" style="margin:2px 0 0">${esc(l.d)}</div></div>`).join('')||'<div class="empty">No actions yet.</div>'}</div><div class="cx-row"><button class="btn" id="lgx">⇩ Export log</button><button class="btn bad" id="lgc">Clear log</button></div></div></div>`);
+ $('hcGo').onclick=async()=>{const el=$('hc');el.innerHTML='Checking…';const rows=[];for(const p of ['config','profiles','subs','payments','admins']){const t0=performance.now();try{await db.ref(p).get();rows.push([p,'ok',Math.round(performance.now()-t0)+' ms'])}catch(x){rows.push([p,'bad',x.message])}}
+  el.innerHTML=rows.map(r=>`<div class="li"><span>${r[0]}</span><span class="cx-pill ${r[1]==='ok'?'cx-ok':'cx-bad'}">${r[1]==='ok'?'OK · '+r[2]:'Denied'}</span></div>`).join('')+'<p class="sub" style="margin-top:8px">Denied means database.rules.json needs to be published again.</p>'};
+ $('lgx').onclick=()=>csv('kfm-admin-log.csv',[['Time','Admin','Action','Detail']].concat(LS('kfm_adm_audit',[]).map(l=>[fdt(l.t),l.by,l.a,l.d])));
+ $('lgc').onclick=()=>{if(confirm('Clear the activity log on this device?')){SV('kfm_adm_audit',[]);VIEWS.security()}}};
+/* ---------- TOOLS ---------- */
+VIEWS.tools=()=>{
+ const SM=LS('kfm_adm_sim',{n:20,price:1000,renew:70,m:12});
+ wrap(`<div class="cx-g"><div class="card panel"><h3 class="cx-h">Revenue simulator</h3><p class="sub">What-if: new customers per month, price and renewal rate</p><div class="cx-f"><label>New customers / month<input id="sn" type="number" min="0" value="${SM.n}"></label><label>Yearly price<input id="sp" type="number" min="0" value="${SM.price}"></label><label>Renewal rate %<input id="sr" type="number" min="0" max="100" value="${SM.renew}"></label></div><div id="sim"></div></div>
+ <div class="card panel"><h3 class="cx-h">Backup &amp; restore</h3><p class="sub">Download everything this admin can read, or restore the Settings (prices, payment accounts, notice).</p><div class="cx-row"><button class="btn primary" id="bkAll">⇩ Download full backup (JSON)</button><button class="btn" id="bkCfg">⇩ Settings only</button><label class="btn" style="cursor:pointer">⇧ Restore settings<input type="file" id="bkRs" accept="application/json" hidden></label></div></div></div>
+ <div class="card panel"><h3 class="cx-h">Keyboard shortcuts</h3><div class="li"><span>Search users &amp; jump anywhere</span><b>Ctrl K</b></div><div class="li"><span>Go to Overview</span><b>G then O</b></div><div class="li"><span>Go to Payments</span><b>G then P</b></div><div class="li"><span>Go to Users</span><b>G then U</b></div><div class="li"><span>Open Console</span><b>G then C</b></div></div>`);
+ const sim=()=>{const n=Number($('sn').value)||0,pr=Number($('sp').value)||0,rr=(Number($('sr').value)||0)/100;SV('kfm_adm_sim',{n,price:pr,renew:Math.round(rr*100),m:12});let act=0,pend=[],tot=0;const vals=[],lb=[];const cohorts=[];for(let m=0;m<12;m++){let r=0;cohorts.push(n);cohorts.forEach((c,i)=>{const age=m-i;if(age===0)r+=c*pr/12*12/12*1;else if(age%12===0){const surv=Math.pow(rr,age/12);r+=c*surv*pr}});vals.push(Math.round(r));lb.push('M'+(m+1));tot+=r}
+  $('sim').innerHTML=bars(vals,lb,'#5e5ce6',v=>v>=1000?(v/1000).toFixed(0)+'k':v)+`<p class="sub">First-year cash collected ≈ <b>${mon(tot)}</b>. Each month's new customers pay once; renewals come back after 12 months at the renewal rate.</p>`};
+ ['sn','sp','sr'].forEach(i=>$(i).oninput=sim);sim();
+ const dl=(name,obj)=>{const b=new Blob([JSON.stringify(obj,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+ $('bkAll').onclick=()=>{dl('kfm-backup-'+dt(Date.now())+'.json',{exportedAt:Date.now(),profiles:ST.profiles,subs:ST.subs,payments:ST.payments,admins:ST.admins,config:ST.config});audit('backup','full')};
+ $('bkCfg').onclick=()=>{dl('kfm-settings-'+dt(Date.now())+'.json',{config:ST.config});audit('backup','settings')};
+ $('bkRs').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const o=JSON.parse(r.result),c=o.config||o;if(typeof c!=='object')throw new Error('not a settings file');if(!confirm('Replace ALL current settings with this file?'))return;await db.ref('config').set(c);audit('restore','settings');toast('Settings restored')}catch(x){toast('Failed: '+x.message)}};r.readAsText(f)}};
+/* ---------- wire into the app ---------- */
+Object.assign(TITLES,{hub:['Console','All admin tools in one place'],reports:['Reports','Growth, revenue, cohorts and forecasts'],notify:['Notify & announce','Message your customers'],billing:['Billing & receipts','Receipts and reconciliation'],bulk:['Bulk actions','Act on many users at once'],security:['Security & audit','Checks, admins and activity'],tools:['Tools','Simulator, backup and shortcuts']});
+const _render=render;
+render=function(){if(!VIEWS[tab])return _render();if(!isAdmin)return;const t=TITLES[tab];$('ttl').textContent=t[0];$('sub').textContent=t[1];qa('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  const a=document.activeElement;if(a&&$('view').contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.id!=='uq')return;
+  VIEWS[tab]();qa('.tw table').forEach(t=>{const h=qa('th',t).map(x=>x.textContent);qa('tbody tr',t).forEach(r=>qa('td',r).forEach((c,i)=>{if(h[i])c.dataset.l=h[i]}))})};
+/* nav: add Console group in the sidebar + bottom tabs */
+const side=document.querySelector('.side'),after=side.querySelector('[data-t="overview"]');
+const mk=(t,i,l)=>`<button class="nav" data-t="${t}"><i>${i}</i>${l}</button>`;
+after.insertAdjacentHTML('afterend',mk('hub','▣','Console')+mk('reports','▦','Reports')+mk('notify','✉','Notify')+mk('billing','৳','Billing')+mk('bulk','☑','Bulk actions')+mk('security','⛨','Security')+mk('tools','✱','Tools'));
+const tabs=$('tabs'),ai=tabs.querySelector('[data-t="assistant"]');if(ai){ai.dataset.t='hub';ai.innerHTML='<i>▣</i>Console'}
+/* click delegation for new nav/tiles (existing handler may only bind at load) */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-t],[data-go]');if(!b)return;const t=b.dataset.t||b.dataset.go;if(VIEWS[t]||b.dataset.go){tab=t;render();window.scrollTo(0,0)}},false);
+/* ---------- command palette (Ctrl K) ---------- */
+function palette(){if(document.querySelector('.pal'))return;
+ const pages=Object.keys(TITLES).map(k=>({t:'Go to '+TITLES[k][0],s:TITLES[k][1],f:()=>{tab=k;render()}}));
+ const acts=[{t:'Export users (CSV)',s:'Action',f:()=>csv('kfm-users.csv',[['Name','Email','Phone','Status','Valid until']].concat(users().map(u=>[u.name,u.email,u.phone,u.st,dt(u.exp)])))},{t:'Toggle dark / light theme',s:'Action',f:()=>theme()},{t:'Open the app',s:'Link',f:()=>location.href='index.html'},{t:'Sign out',s:'Action',f:()=>auth.signOut()}];
+ const m=document.createElement('div');m.className='pal';m.innerHTML='<div><input placeholder="Search users, pages and actions…" autofocus><ul></ul></div>';document.body.appendChild(m);
+ const inp=m.querySelector('input'),ul=m.querySelector('ul');let items=[],sel=0;
+ const draw=()=>{const q=inp.value.toLowerCase().trim();const us=q?users().filter(u=>(u.name+' '+u.email+' '+u.phone+' '+u.business).toLowerCase().includes(q)).slice(0,6).map(u=>({t:nm(u),s:u.email+' · '+u.st,f:()=>openUD(u.uid)})):[];
+  items=us.concat(pages.concat(acts).filter(x=>!q||(x.t+' '+x.s).toLowerCase().includes(q))).slice(0,14);sel=Math.min(sel,items.length-1);ul.innerHTML=items.map((x,i)=>`<li class="${i===sel?'on':''}" data-i="${i}"><span>${esc(x.t)}</span><small>${esc(x.s)}</small></li>`).join('')||'<li>No results</li>'};
+ const close=()=>m.remove(),go=i=>{const x=items[i];if(x){close();x.f()}};
+ inp.oninput=()=>{sel=0;draw()};inp.onkeydown=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowDown'){sel=Math.min(items.length-1,sel+1);draw();e.preventDefault()}else if(e.key==='ArrowUp'){sel=Math.max(0,sel-1);draw();e.preventDefault()}else if(e.key==='Enter')go(sel)};
+ ul.onclick=e=>{const li=e.target.closest('li[data-i]');if(li)go(+li.dataset.i)};m.onclick=e=>{if(e.target===m)close()};draw();inp.focus()}
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&isAdmin){e.preventDefault();e.stopImmediatePropagation();palette()}},true);
+$('gsb').addEventListener('click',e=>{e.stopImmediatePropagation();palette()},true);
+let g=0;document.addEventListener('keydown',e=>{if(!isAdmin||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName||'')))return;if(e.key==='g'){g=Date.now();return}if(Date.now()-g<900){const m={o:'overview',p:'payments',u:'users',c:'hub',r:'reports'}[e.key];if(m){tab=m;render();g=0}}});
+})();
+</script>
+<script id="adm-alerts">
+/* Alert the admin the moment a new payment arrives */
+(function(){let last=null;const base=document.title;
+const beep=()=>{try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.08;o.start();setTimeout(()=>{o.stop();c.close()},220)}catch(e){}};
+const _r=render;render=function(){_r.apply(this,arguments);try{if(!isAdmin)return;const pend=pays().filter(p=>p.status==='pending');const n=pend.length;document.title=(n?'('+n+') ':'')+base;
+ if(last!==null&&n>last){const p=pend[0];toast('💳 New payment: '+money(p.amount)+' from '+(p.mail||'a user')+' · '+(p.method||'').toUpperCase());beep();try{if('Notification' in window&&Notification.permission==='granted')new Notification('New payment · KFM Admin',{body:money(p.amount)+' · '+(p.mail||'')+' · TrxID '+p.trxId})}catch(e){}}
+ last=n}catch(e){}};
+document.addEventListener('click',()=>{try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}},{once:true});
+})();
+</script></body>
 </html>
