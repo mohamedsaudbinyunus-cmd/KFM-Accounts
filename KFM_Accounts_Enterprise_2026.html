@@ -3737,7 +3737,7 @@ const say=m=>{try{toast(m)}catch(e){}};
 const isAdminPage=false;
 
 /* ------------------------------------------------------------------ state */
-const S={uid:null,user:null,admin:false,sub:null,cfg:{},profile:null,pays:[],gotAdmin:false,gotSub:false,err:false,off:[],m:'bkash',y:1,plan:'basic'};
+const S={uid:null,user:null,admin:false,sub:null,cfg:{},profile:null,pays:[],gotAdmin:false,gotSub:false,err:false,off:[],m:'bkash',y:1,plan:'basic',step:'plans'};
 const PLAN_IDS=['starter','basic','pro','ultra'];
 const PLAN_NAMES={starter:'Starter',basic:'Basic',pro:'Pro',ultra:'Ultra'};
 const PLAN_FEATURES={starter:['Dashboard & overview','Daily entries and cash book','Journal, ledger and trial balance'],basic:['Everything in Starter','Debtors and creditors','Sales, purchases and expense registers','Income, receipts, vouchers and statements'],pro:['Everything in Basic','Inventory and point of sale','Payroll, fixed assets and VAT','Budgets, bank reconciliation and cash flow','Adjusting, closing and audit tools'],ultra:['Everything in Pro','Operator and team tools','Business data hub and web page','Full textbook formats and advanced reports','All current KFM features']};
@@ -3750,7 +3750,7 @@ const PAGE_TIER={};
 function activeTierRank(){if(S.admin||S.sub&&S.sub.plan==='trial')return 4;if(access()!=='active')return 0;const i=PLAN_IDS.indexOf(S.sub&&S.sub.plan);return i>=0?i+1:4}
 function tierPageAllowed(page){if(page==='account'||page==='settings'||S.admin)return true;if(S.sub&&S.sub.plan==='trial'){const ta=S.cfg&&S.cfg.trial&&S.cfg.trial.access;if(Array.isArray(ta))return ta.includes(page)}const sub=S.sub&&S.sub.plan,cfg=(S.cfg&&S.cfg.plans||{})[sub];if(cfg&&Array.isArray(cfg.access))return cfg.access.includes(page);return activeTierRank()>=(PAGE_TIER[page]||4)}
 function syncTierLocks(){D.querySelectorAll('[data-page]').forEach(el=>{const locked=!tierPageAllowed(el.dataset.page);el.classList.toggle('tier-locked',locked);if(locked){const sub=S.sub&&S.sub.plan,need=PLAN_NAMES[PLAN_IDS.findIndex(id=>{const p=(S.cfg&&S.cfg.plans||{})[id];return id!==sub&&p&&Array.isArray(p.access)&&p.access.includes(el.dataset.page)})]||'a plan that includes this feature';el.title=L('This feature is disabled for your plan','এই ফিচারটি আপনার প্ল্যানে বন্ধ আছে')}else if(el.dataset.tierTitle)el.title=el.dataset.tierTitle})}
-const _tierShowPage=window.showPage;window.showPage=function(page){if(!tierPageAllowed(page)){const min=PAGE_TIER[page]||4,need=PLAN_NAMES[PLAN_IDS[min-1]]||'Ultra';try{openAccount('accSub')}catch(e){}try{toast(L('This feature is disabled for your current plan.','এই ফিচারটি আপনার বর্তমান প্ল্যানে বন্ধ আছে।'))}catch(e){}syncTierLocks();return}const result=_tierShowPage.apply(this,arguments);syncTierLocks();return result};
+const _tierShowPage=window.showPage;window.showPage=function(page){if(!tierPageAllowed(page)){const min=PAGE_TIER[page]||4,need=PLAN_NAMES[PLAN_IDS[min-1]]||'Ultra';try{openAccount('accSub')}catch(e){}try{toast(S.sub&&S.sub.plan==='trial'?L('Not included in your free trial. Please subscribe to unlock it.','এটি ফ্রি ট্রায়ালে নেই। চালু করতে সাবস্ক্রাইব করুন।'):L('This feature is disabled for your current plan.','এই ফিচারটি আপনার বর্তমান প্ল্যানে বন্ধ আছে।'))}catch(e){}syncTierLocks();return}const result=_tierShowPage.apply(this,arguments);syncTierLocks();return result};
 const cur=()=>{const c=(S.cfg&&S.cfg.currency)||'৳';return c};
 const selectedTier=()=>{const p=(S.cfg&&S.cfg.plans||{})[S.plan];if(p&&Number(p.price)>0)return p;if(S.plan==='basic')return {price:Number(S.cfg&&S.cfg.price)||20,oldPrice:0,months:12,features:'Account access'};return null};
 const planMonths=()=>Math.max(1,Number((selectedTier()||{}).months)||12);
@@ -3773,7 +3773,7 @@ const fmtD=t=>{try{return new Date(t).toLocaleDateString(bn()?'bn-BD':'en-GB',{d
 function planChip(){
   const a=access();
   if(a==='admin')return['adm',L('Admin · free','অ্যাডমিন · ফ্রি'),'ADMIN',''];
-  if(a==='active'){const d=daysLeft(),nm=PLAN_NAMES[S.sub&&S.sub.plan]||'PRO';return[d<=15?'warn':'ok',L('Active · '+nm+' · '+d+' days left','সক্রিয় · '+nm+' · '+d+' দিন বাকি'),d<=15?d+'d':nm.toUpperCase(),d<=15?'warn':'']}
+  if(a==='active'){const d=daysLeft(),nm=(S.sub&&S.sub.plan==='trial')?L('Free trial','ফ্রি ট্রায়াল'):(PLAN_NAMES[S.sub&&S.sub.plan]||'PRO');return[d<=15?'warn':'ok',L('Active · '+nm+' · '+d+' days left','সক্রিয় · '+nm+' · '+d+' দিন বাকি'),d<=15?d+'d':nm.toUpperCase(),d<=15?'warn':'']}
   if(a==='expired')return['bad',L('Expired','মেয়াদ শেষ'),'!','bad'];
   if(a==='none')return['bad',L('No subscription','সাবস্ক্রিপশন নেই'),'!','bad'];
   return['',L('Checking…','যাচাই হচ্ছে…'),'…',''];
@@ -3910,7 +3910,7 @@ function openMenu(){
 }
 function closeAll(){qa('.kmenu.open').forEach(x=>x.classList.remove('open'));qa('.kmodal-shade.open').forEach(x=>x.classList.remove('open'));closeSheet()}
 function openAccount(anchor){
-  closeAll();go('account');
+  closeAll();S.step='plans';go('account');
   if(anchor)setTimeout(()=>{const t=q('#'+anchor);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})},60);
 }
 
@@ -3945,8 +3945,61 @@ function payHTML(){
       <span class="kplan-saving">${saving?L('Save '+money(saving)+' · '+off+'% off','সাশ্রয় '+money(saving)+' · '+off+'% ছাড়'):L('Flexible access · '+term,'সহজ অ্যাক্সেস · '+term)}</span>
       ${features.length?'<span class="kplan-features">'+features.map(f=>'<small>✓ '+h(f)+'</small>').join('')+'</span>':'<span class="kplan-features"><small>'+L('Subscription access','সাবস্ক্রিপশন অ্যাক্সেস')+'</small></span>'}
       <span class="kplan-select">${S.plan===id?L('✓ Selected','✓ নির্বাচিত'):L('Choose plan →','প্ল্যান বেছে নিন →')}</span></button>`
-  bnv.onclick=e=>{const hb=e.target.closest('button[data-hub]');if(hb){openHub(hb.dataset.hub);return}const page=e.target.closest('button[data-page]');if(page){go(page.dataset.page);return}if(e.target.closest('[data-more]'))openSheet()};
-
+  });
+  const tn=PLAN_NAMES[S.plan]||'',mo=planMonths(),total=amount*S.y,unit=mo===1?L('mo','মাস'):L('yr','বছর');
+  const yrBtns=[1,2,3,5].map(y=>`<button type="button" data-y="${y}" class="${S.y===y?'on':''}"><b>${y} × ${unit}</b><strong>${money(amount*y)}</strong></button>`).join('');
+  const mBtns=METHODS.map(([k,n,lg])=>`<button type="button" data-m="${k}" class="${S.m===k?'on':''}"><span class="lg">${h(lg)}</span><span>${h(n)}</span></button>`).join('');
+  const how=(no)=>steps([L('Open your app and choose Send Money / Transfer.','অ্যাপ খুলে Send Money / Transfer বেছে নিন।'),L('Send exactly the total shown to the account above.','উপরের অ্যাকাউন্টে ঠিক মোট পরিমাণ টাকা পাঠান।'),L('Copy the Transaction ID and submit it below.','ট্রানজেকশন আইডি কপি করে নিচে জমা দিন।')]);
+  const mPanel=(k,o,rows)=>`<div class="kpanel" data-for="${k}">${rows.some(r=>o[r[1]])?rows.map(r=>row(r[0],o[r[1]],r[2])).join('')+how():none()}</div>`;
+  const panels=mPanel('bkash',bk,[[L('Number','নম্বর'),'number',1],[L('Type','ধরন'),'type']])+mPanel('nagad',ng,[[L('Number','নম্বর'),'number',1],[L('Type','ধরন'),'type']])+mPanel('rocket',rt,[[L('Number','নম্বর'),'number',1],[L('Type','ধরন'),'type']])+mPanel('bank',bkn,[[L('Bank','ব্যাংক'),'name'],[L('Account holder','অ্যাকাউন্টধারী'),'holder'],[L('Account number','অ্যাকাউন্ট নম্বর'),'number',1],[L('Branch','শাখা'),'branch'],[L('Routing','রাউটিং'),'routing',1]])+`<div class="kpanel kpay-online" data-for="sslcommerz"><b>${L('Card / wallet checkout','কার্ড / ওয়ালেট চেকআউট')}</b><p class="muted small" style="margin:6px 0 0">${L('Merchant setup required. Please pay by bKash, Nagad, Rocket or bank transfer for now.','মার্চেন্ট সেটআপ বাকি। আপাতত বিকাশ, নগদ, রকেট বা ব্যাংকে পাঠান।')}</p></div>`;
+  const hist=S.pays.length?`<div class="khist">${S.pays.map(p=>`<div class="khist-i"><b>${h(PLAN_NAMES[p.plan]||'')} · ${money(p.amount)}</b><span>${h(p.status==='approved'?L('Approved','অনুমোদিত'):p.status==='rejected'?L('Rejected','বাতিল'):L('Pending','অপেক্ষমাণ'))}</span><small>${h(p.method||'')} · ${h(p.trxId||'')}</small>${p.adminNote?`<em>${h(p.adminNote)}</em>`:''}</div>`).join('')}</div>`:'';
+  const contact=(sp.phone||sp.whatsapp||sp.email)?`<div class="kpanel" style="display:block;margin-top:12px">${row(L('Support phone','সাপোর্ট ফোন'),sp.phone,1)}${row('WhatsApp',sp.whatsapp,1)}${row('Email',sp.email,1)}</div>`:'';
+  return `<div class="kpay" data-m="${S.m}"><div class="kpay-main">
+   ${c.notice?`<p class="note">${h(c.notice)}</p>`:''}
+   ${pend?`<p class="note">${L('You have '+pend+' payment(s) waiting for admin approval.',pend+'টি পেমেন্ট অ্যাডমিনের অনুমোদনের অপেক্ষায়।')}</p>`:''}
+${S.step==='pay'?`<button type="button" class="btn" data-step="plans">← ${L('Change plan','প্ল্যান বদলান')}</button>
+   <div class="kpay-method-field"><b>${L('Payment method','পেমেন্ট মাধ্যম')}</b><div class="kmeth">${mBtns}</div></div>
+   ${panels}
+   <form class="kpayform" autocomplete="off" style="margin-top:12px">
+    <div class="kfield"><label>${L('Transaction ID','ট্রানজেকশন আইডি')}</label><input name="trx" required maxlength="40" autocapitalize="characters" placeholder="e.g. 9AB3XYZ12"></div>
+    <div class="kfield"><label>${L('Sender number (optional)','প্রেরকের নম্বর (ঐচ্ছিক)')}</label><input name="sender" maxlength="60" inputmode="tel"></div>
+    <div class="kfield"><label>${L('Note (optional)','নোট (ঐচ্ছিক)')}</label><input name="note" maxlength="300"></div>
+    <p class="kerr"></p><button class="btn primary" type="submit">${L('Submit payment','পেমেন্ট জমা দিন')}</button></form>
+`:`   <div class="kpay-offer"><span class="kpay-offer-icon">✦</span><div><b>${L('Choose your plan','আপনার প্ল্যান বেছে নিন')}</b><small>${L('Pick a plan and term, pay, then send the Transaction ID. Admin approves it.','প্ল্যান ও মেয়াদ বেছে পেমেন্ট করুন, তারপর ট্রানজেকশন আইডি দিন।')}</small></div></div>
+   <div class="kplan-grid">${cards.join('')}</div>
+   <label class="kpay-term-l"><b>${L('Term','মেয়াদ')}</b></label><div class="kyears">${yrBtns}</div>
+<button type="button" class="btn primary" data-step="pay" style="margin-top:14px" ${selected?'':'disabled'}>${L('Continue to payment →','পেমেন্টে যান →')}</button>`}
+   ${hist}${contact}
+  </div>
+  <aside class="kpay-summary"><h3>${L('Order summary','অর্ডার সারসংক্ষেপ')}</h3>
+   <div class="kpay-summary-plan"><small>${L('Selected plan','নির্বাচিত প্ল্যান')}</small><b>${h(tn)}</b></div>
+   <div class="kpay-summary-row"><span>${L('Price','মূল্য')}</span><span>${money(amount)} / ${mo===1?L('month','মাস'):L('year','বছর')}</span></div>
+   <div class="kpay-summary-row"><span>${L('Terms','মেয়াদ')}</span><span>× ${S.y}</span></div>
+   <div class="kpay-summary-total"><span>${L('Total','মোট')}</span><b class="ktot">${money(total)}</b></div>
+   <span class="kpay-summary-note">${L('Access starts after the admin verifies your payment.','অ্যাডমিন যাচাই করলে সাবস্ক্রিপশন চালু হবে।')}</span></aside></div>`;
+}
+(()=>{const st=D.createElement('style');st.textContent='.kpay[data-m="rocket"] .kpanel[data-for="rocket"]{display:block}';D.head.appendChild(st)})();
+function paySig(){return JSON.stringify([access(),S.sub,S.plan,S.step,S.m,S.y,S.pays,(S.cfg||{}).plans,(S.cfg||{}).price,(S.cfg||{}).bkash,(S.cfg||{}).nagad,(S.cfg||{}).rocket,(S.cfg||{}).bank,(S.cfg||{}).support,(S.cfg||{}).notice,(S.cfg||{}).currency,bn()])}
+function renderAccount(){
+  ensureAccountPage();const el=q('#account');if(!el)return;
+  const sig=paySig();if(el.dataset.sig===sig&&el.innerHTML)return;el.dataset.sig=sig;
+  const a=access(),c=planChip(),trial=!!(S.sub&&S.sub.plan==='trial'),e=S.sub&&Number(S.sub.expiresAt);
+  const status=`<div class="panel" id="accStatus"><div class="panel-head"><h3>${L('Plan status','প্ল্যানের অবস্থা')}</h3><span class="kchip ${c[0]}">${h(c[1])}</span></div>`+
+   (a==='admin'?`<p class="muted">${L('Admin accounts are free and have every feature.','অ্যাডমিন অ্যাকাউন্ট ফ্রি এবং সব ফিচার পায়।')}</p>`:
+   `<div class="kstat"><div><small>${L('Plan','প্ল্যান')}</small><b>${trial?L('Free trial','ফ্রি ট্রায়াল'):h(PLAN_NAMES[S.sub&&S.sub.plan]||'—')}</b></div><div><small>${L('Valid until','মেয়াদ')}</small><b>${e?fmtD(e):'—'}</b></div><div><small>${L('Days left','বাকি দিন')}</small><b>${a==='active'?daysLeft():0}</b></div></div>`+
+   (trial&&a==='active'?`<p class="muted small">${L('Your free trial includes only the features the admin enabled. Subscribe below to unlock everything in your plan.','ফ্রি ট্রায়ালে শুধু অ্যাডমিনের চালু করা ফিচার পাবেন। সব ফিচারের জন্য নিচে সাবস্ক্রাইব করুন।')}</p>`:''))+`</div>`;
+  el.innerHTML=`<div class="pagehead"><div><h2>${L('My account','আমার অ্যাকাউন্ট')}</h2><p>${L('Subscription and payment','সাবস্ক্রিপশন ও পেমেন্ট')}</p></div></div>${status}`+(a==='admin'?'':`<div class="panel" id="accSub"><div class="panel-head"><h3>${L('Subscribe / renew','সাবস্ক্রাইব / নবায়ন')}</h3></div>${payHTML()}</div>`);
+}
+function renderPaywall(){
+  let pw=q('#kfmPaywall');const show=!!S.user&&locked();
+  if(!pw){if(!show)return;pw=D.createElement('div');pw.id='kfmPaywall';D.body.appendChild(pw)}
+  pw.classList.toggle('open',show);if(!show)return;
+  const sig=paySig();if(pw.dataset.sig===sig&&pw.innerHTML)return;pw.dataset.sig=sig;
+  const ended=!!(S.sub&&S.sub.plan==='trial'),e=S.sub&&Number(S.sub.expiresAt);
+  pw.innerHTML=`<div class="kpw"><div class="kpw-top"><b>KFM Accounts</b><span><button type="button" class="btn" data-act="signout">${L('Sign out','সাইন আউট')}</button></span></div>
+   <span class="kchip bad">${ended?L('Free trial ended','ফ্রি ট্রায়াল শেষ'):(e?L('Subscription expired','সাবস্ক্রিপশনের মেয়াদ শেষ'):L('Subscription needed','সাবস্ক্রিপশন দরকার'))}</span>
+   <h2>${ended?L('Your free trial has ended','আপনার ফ্রি ট্রায়াল শেষ'):L('Subscribe to continue','চালিয়ে যেতে সাবস্ক্রাইব করুন')}</h2>
+   <p>${L('Your data is safe. Choose a plan and pay to keep using KFM Accounts.','আপনার তথ্য নিরাপদ। চালিয়ে যেতে প্ল্যান বেছে পেমেন্ট করুন।')}</p>${payHTML()}</div>`;
 }
 function sheetHTML(){
   const c=planChip();
@@ -4056,6 +4109,7 @@ D.addEventListener('click',e=>{
   const lb=t.closest('#kfmLangBtn');if(lb){openLang();return}
   const cp=t.closest('[data-copy]');if(cp){const v=cp.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).catch(()=>{const i=D.createElement('input');i.value=v;D.body.appendChild(i);i.select();try{D.execCommand('copy')}catch(x){}i.remove()});say(L('Copied','কপি হয়েছে'));return}
   const go_=t.closest('[data-go]');if(go_){go(go_.dataset.go);return}
+  const stp=t.closest('[data-step]');if(stp&&!stp.disabled){S.step=stp.dataset.step==='pay'?'pay':'plans';refresh();const pwx=q('#kfmPaywall.open');if(pwx)pwx.scrollTop=0;else scrollTo(0,0);return}
   const plan=t.closest('.kplan-option[data-plan]');if(plan&&!plan.disabled){S.plan=plan.dataset.plan;refresh();return}
   const y=t.closest('.kyears button');if(y){S.y=Number(y.dataset.y);qa('.kpay').forEach(p=>{qa('.kyears button',p).forEach(b=>b.classList.toggle('on',b===y||b.dataset.y===String(S.y)));const tt=q('.ktot',p);if(tt)tt.textContent=money(price()*S.y)});return}
   const m=t.closest('.kmeth button');if(m){S.m=m.dataset.m;qa('.kpay').forEach(p=>{p.dataset.m=S.m;qa('.kmeth button',p).forEach(b=>b.classList.toggle('on',b.dataset.m===S.m))});return}
@@ -4103,7 +4157,7 @@ D.addEventListener('submit',async e=>{
     if(S.pays.some(p=>p.trxId===trx)){err.textContent=L('This transaction ID was already submitted.','এই ট্রানজেকশন আইডি আগেই জমা দেওয়া হয়েছে।');return}
     btn.disabled=true;
     try{
-      const pk=fb.db.ref('payments/'+S.uid).push().key;await fb.db.ref().update({['trx/'+trx]:S.uid,['payments/'+S.uid+'/'+pk]:{method:S.m,plan:S.plan,months:planMonths(),amount:price(),years:Math.max(1,Math.ceil(planMonths()/12)),trxId:trx,sender:(d.sender||'').trim(),note:(d.note||'').trim(),email:(S.user&&S.user.email)||'',status:'pending',createdAt:firebase.database.ServerValue.TIMESTAMP}});
+      const pk=fb.db.ref('payments/'+S.uid).push().key;await fb.db.ref().update({['trx/'+trx]:S.uid,['payments/'+S.uid+'/'+pk]:{method:S.m,plan:S.plan,months:planMonths()*S.y,amount:price()*S.y,years:Math.max(1,Math.ceil(planMonths()*S.y/12)),trxId:trx,sender:(d.sender||'').trim(),note:(d.note||'').trim(),email:(S.user&&S.user.email)||'',status:'pending',createdAt:firebase.database.ServerValue.TIMESTAMP}});
       f.reset();say(L('Payment submitted. The admin will verify it soon.','পেমেন্ট জমা হয়েছে। অ্যাডমিন শীঘ্রই যাচাই করবেন।'));
     }catch(x){err.textContent=L('Could not submit. Check your connection and try again.','জমা হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।')}
     finally{btn.disabled=false}
@@ -5563,7 +5617,7 @@ function paint(){
   if(st==='trial'&&db)db.insertAdjacentHTML('afterbegin',trialCard());
   ['k23acct','k23acct2'].forEach(id=>{const slot=$(id);if(slot&&st==='trial')slot.insertAdjacentHTML('afterbegin',trialCard('k23-tcard'))});
   if(st==='trial'||st==='trialEnded')patchPaywall();
-  const h=$('k23hub');if(h&&$('settings')&&!$('settings').classList.contains('k23-in'))refreshHubMeta()
+  const h=$('k23hub');if(h)refreshHubMeta()
  }catch(e){console.error(e)}}
 /* friendlier text on the lock-out screen when the trial has ended */
 function patchPaywall(){
