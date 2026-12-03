@@ -1,76 +1,24 @@
 {
- "id": "./?app=kfm-accounts",
- "name": "KFM Accounts",
- "short_name": "KFM",
- "description": "Double-entry accounting with textbook formats",
- "start_url": "./",
- "scope": "./",
- "display": "standalone",
- "orientation": "any",
- "background_color": "#faf6ea",
- "theme_color": "#17140c",
- "icons": [
-  {
-   "src": "icon-v3-192.png",
-   "sizes": "192x192",
-   "type": "image/png",
-   "purpose": "any"
-  },
-  {
-   "src": "icon-v3-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "any"
-  },
-  {
-   "src": "icon-v3-maskable-192.png",
-   "sizes": "192x192",
-   "type": "image/png",
-   "purpose": "maskable"
-  },
-  {
-   "src": "icon-v3-maskable-512.png",
-   "sizes": "512x512",
-   "type": "image/png",
-   "purpose": "maskable"
-  }
- ],
- "lang": "en",
- "categories": [
-  "finance",
-  "business",
-  "productivity"
- ],
- "shortcuts": [
-  {
-   "name": "Dashboard",
-   "url": "./?p=dashboard",
-   "icons": [
+  "name": "KFM Accounts",
+  "short_name": "KFM Accounts",
+  "description": "Simple bookkeeping, cash flow, inventory and reports.",
+  "id": "./index.html",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#0c1828",
+  "theme_color": "#12273c",
+  "orientation": "any",
+  "icons": [
     {
-     "src": "icon-v3-96.png",
-     "sizes": "96x96"
+      "src": "./kfm-user-logo.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
-   ]
-  },
-  {
-   "name": "Cash book",
-   "url": "./?p=cashbook",
-   "icons": [
-    {
-     "src": "icon-v3-96.png",
-     "sizes": "96x96"
-    }
-   ]
-  },
-  {
-   "name": "Settings",
-   "url": "./?p=settings",
-   "icons": [
-    {
-     "src": "icon-v3-96.png",
-     "sizes": "96x96"
-    }
-   ]
-  }
- ]
+  ]
 }

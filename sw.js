@@ -1,5 +1,5 @@
-const V='kfm-v43-upgrade-design-20261129';
-const FILES=['./','index.html','admin.html','manifest.webmanifest','favicon.png','icon-v3-48.png','icon-v3-96.png','icon-v3-180.png','icon-v3-192.png','icon-v3-512.png','icon-v3-maskable-192.png','icon-v3-maskable-512.png'];
+const V='kfm-v59-user-logo-20261203';
+const FILES=['./','index.html','KFM_Accounts_Enterprise_2026.html','manifest.webmanifest','kfm-user-logo.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(FILES).catch(()=>{})))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
