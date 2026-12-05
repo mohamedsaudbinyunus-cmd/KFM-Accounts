@@ -1293,7 +1293,7 @@ html[data-theme="light"] #kfmGlass .tk b{color:rgba(26,26,26,1.00)!important}
     </div>
    </div>
 
-   <div class="ap-or"><span id="lgOrT">or use email</span></div>
+   <div class="ap-or"><span id="lgOrT">or continue with</span></div>
 
    <form id="authForm" novalidate>
     <div class="ap-group">
@@ -3911,7 +3911,7 @@ const PAGE_TIER={};
 function activeTierRank(){if(S.admin||S.sub&&S.sub.plan==='trial')return 4;if(access()!=='active')return 0;const i=PLAN_IDS.indexOf(S.sub&&S.sub.plan);return i>=0?i+1:4}
 const LEGACY_MANAGED=new Set(['dashboard','entry','cashbook','cashjournal','journal','ledger','accounts','trialbalance','balance','reports','chartofaccounts','debtors','creditors','sales','purchases','expenseregister','income','receipts','vouchers','partystatements','statements','gl','caprev','subledger','inventory','pos','payroll','vat','fixedassets','budget','bankrec','cashflow','adjusting','closings','audittrail','contra','reversing','ledgerclasses','operators','cycle','tbjournal','tbledger']);
 function listAllows(o,page){if(!o||!Array.isArray(o.access))return null;if(o.access.includes(page))return true;if(Number(o.accessV)>=2||LEGACY_MANAGED.has(page))return false;return null}
-function tierPageAllowed(page){page=({kemp:'payroll',kstudio:'txhub',krec:'recurring',kana:'insights',kinv:'sales',ktask:'reminders',ktool:'tools'})[page]||page;if(page==='account'||page==='settings'||S.admin)return true;const rank=()=>activeTierRank()>=(PAGE_TIER[page]||4);if(S.sub&&S.sub.plan==='trial'){const r=listAllows(S.cfg&&S.cfg.trial,page);if(r!==null)return r;if(S.cfg&&Array.isArray(S.cfg.trial&&S.cfg.trial.access))return rank();return rank()}const sub=S.sub&&S.sub.plan,r=listAllows((S.cfg&&S.cfg.plans||{})[sub],page);if(r!==null)return r;return rank()}
+function tierPageAllowed(page){page=({kemp:'payroll',kstudio:'txhub',krec:'recurring',kana:'insights',kinv:'sales',ktask:'reminders',ktool:'tools',xhub:'insights',xcal:'insights',xpl:'insights',xratio:'insights',xfore:'budget',xage:'debtors',xstock:'inventory',xcount:'cashbook',xloan:'recurring',xquote:'sales',xzakat:'tools',xnotes:'reminders',xcheck:'reports',xyear:'reports',xbreak:'tools',xteam:'account',xmembers:'account'})[page]||page;if(page==='account'||page==='settings'||S.admin||window.kfmSeat)return true;const rank=()=>activeTierRank()>=(PAGE_TIER[page]||4);if(S.sub&&S.sub.plan==='trial'){const r=listAllows(S.cfg&&S.cfg.trial,page);if(r!==null)return r;if(S.cfg&&Array.isArray(S.cfg.trial&&S.cfg.trial.access))return rank();return rank()}const sub=S.sub&&S.sub.plan,r=listAllows((S.cfg&&S.cfg.plans||{})[sub],page);if(r!==null)return r;return rank()}
 function syncTierLocks(){D.querySelectorAll('[data-page]').forEach(el=>{const locked=!tierPageAllowed(el.dataset.page);el.classList.toggle('tier-locked',locked);if(locked){const sub=S.sub&&S.sub.plan,need=PLAN_NAMES[PLAN_IDS.findIndex(id=>{const p=(S.cfg&&S.cfg.plans||{})[id];return id!==sub&&p&&Array.isArray(p.access)&&p.access.includes(el.dataset.page)})]||'a plan that includes this feature';el.title=L('This feature is disabled for your plan','এই ফিচারটি আপনার প্ল্যানে বন্ধ আছে')}else if(el.dataset.tierTitle)el.title=el.dataset.tierTitle})}
 const _tierShowPage=window.showPage;window.showPage=function(page){if(!tierPageAllowed(page)){const min=PAGE_TIER[page]||4,need=PLAN_NAMES[PLAN_IDS[min-1]]||'Ultra';try{openAccount('accSub')}catch(e){}try{toast(S.sub&&S.sub.plan==='trial'?L('Not included in your free trial. Please subscribe to unlock it.','এটি ফ্রি ট্রায়ালে নেই। চালু করতে সাবস্ক্রাইব করুন।'):L('This feature is disabled for your current plan.','এই ফিচারটি আপনার বর্তমান প্ল্যানে বন্ধ আছে।'))}catch(e){}syncTierLocks();return}const result=_tierShowPage.apply(this,arguments);syncTierLocks();return result};
 const cur=()=>{const c=(S.cfg&&S.cfg.currency)||'৳';return c};
@@ -3923,6 +3923,7 @@ const DAY=86400000;
 function access(){
   if(!S.user)return 'out';
   if(S.admin)return 'admin';
+  if(window.kfmSeat)return 'active';
   if(S.err&&!S.cache)return 'unknown';
   if(!S.gotAdmin||!S.gotSub){return S.cache?cacheAccess():'loading'}
   const e=S.sub&&Number(S.sub.expiresAt);
@@ -3930,10 +3931,12 @@ function access(){
   return e?'expired':'none';
 }
 function cacheAccess(){const c=S.cache;if(!c)return 'loading';if(c.admin)return 'admin';return c.exp&&c.exp>Date.now()?'active':(c.exp?'expired':'none')}
+window.kfmPlanRefresh=()=>{try{refresh()}catch(e){}};
 const locked=()=>{const a=access();return a==='expired'||a==='none'};
 function daysLeft(){const e=S.sub&&Number(S.sub.expiresAt);return e?Math.ceil((e-Date.now())/DAY):0}
 const fmtD=t=>{try{return new Date(t).toLocaleDateString(bn()?'bn-BD':'en-GB',{day:'2-digit',month:'short',year:'numeric'})}catch(e){return ''}};
 function planChip(){
+  if(window.kfmSeat&&!S.admin)return['ok',L('Team member','দলের সদস্য'),'TEAM',''];
   const a=access();
   if(a==='admin')return['adm',L('Admin · free','অ্যাডমিন · ফ্রি'),'ADMIN',''];
   if(a==='active'){const d=daysLeft(),nm=(S.sub&&S.sub.plan==='trial')?L('Free trial','ফ্রি ট্রায়াল'):(PLAN_NAMES[S.sub&&S.sub.plan]||'PRO');return[d<=15?'warn':'ok',L('Active · '+nm+' · '+d+' days left','সক্রিয় · '+nm+' · '+d+' দিন বাকি'),d<=15?d+'d':nm.toUpperCase(),d<=15?'warn':'']}
@@ -4391,7 +4394,7 @@ body .bottomnav{background:rgba(250,248,241,.56)!important;border-color:rgba(255
 .kphoto-row>.kprof-av,.kacc-id .kprof-av{box-shadow:0 0 0 3px var(--surface,#fff),0 0 0 4.5px var(--brand,#b8860b)}
 #kfmProfBtn .kprof-av{box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
 </style>
-<script id="kfm-apple-login-js">(function(){const T={en:{title:'Sign in to KFM Accounts',sub:'Use your Apple Account, Google or email.',subUp:'Create your KFM Accounts account.',apple:'Continue with Apple',or:'or use email',rem:'Keep me signed in',up:'Create one',ph:'name@example.com',legal:'Your books are private to your account and protected by Firebase sign-in.'},bn:{title:'KFM Accounts-এ সাইন ইন করুন',sub:'Apple, Google বা ইমেইল ব্যবহার করুন।',subUp:'নতুন অ্যাকাউন্ট তৈরি করুন।',apple:'Apple দিয়ে চালিয়ে যান',or:'অথবা ইমেইল দিয়ে',rem:'সাইন ইন করা রাখুন',up:'তৈরি করুন',ph:'name@example.com',legal:'আপনার হিসাব শুধু আপনার অ্যাকাউন্টে থাকে এবং Firebase সাইন-ইন দ্বারা সুরক্ষিত।'}};
+<script id="kfm-apple-login-js">(function(){const T={en:{title:'Sign in to KFM Accounts',sub:'Use your Apple Account, Google or email.',subUp:'Create your KFM Accounts account.',apple:'Continue with Apple',or:'or continue with',rem:'Keep me signed in',up:'Create one',ph:'name@example.com',legal:'Your books are private to your account and protected by Firebase sign-in.'},bn:{title:'KFM Accounts-এ সাইন ইন করুন',sub:'Apple, Google বা ইমেইল ব্যবহার করুন।',subUp:'নতুন অ্যাকাউন্ট তৈরি করুন।',apple:'Apple দিয়ে চালিয়ে যান',or:'অথবা অন্যভাবে',rem:'সাইন ইন করা রাখুন',up:'তৈরি করুন',ph:'name@example.com',legal:'আপনার হিসাব শুধু আপনার অ্যাকাউন্টে থাকে এবং Firebase সাইন-ইন দ্বারা সুরক্ষিত।'}};
 const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
 const prev=authTexts;authTexts=function(){prev();const bn=settings&&settings.lang==='bn',t=T[bn?'bn':'en'],up=authMode==='up';set('authTitle',t.title);set('authSubtitle',up?t.subUp:t.sub);set('lgAppleT',t.apple);set('lgOrT',t.or);set('lgRememberT',t.rem);set('authTabUp',t.up);const em=document.getElementById('authEmail');if(em)em.placeholder=t.ph;const pw=document.getElementById('authPassword');if(pw)pw.placeholder=bn?'পাসওয়ার্ড':'Password';const lg=document.querySelector('#authGate .ap-legal');if(lg)lg.textContent=t.legal};
 authTexts();let was=false;try{was=localStorage.getItem('kfm_was_in')==='1'}catch(e){}const _ug=updateAuthGate;updateAuthGate=function(u){try{if(u&&!u.guest)localStorage.setItem('kfm_was_in','1');else if(!u&&authReady)localStorage.setItem('kfm_was_in','0')}catch(e){}return _ug(u)};const show=()=>{window.__apT=1;try{if(!fbUser)updateAuthGate(null)}catch(e){}};if(!was)show();else setTimeout(show,4000)})();</script>
@@ -5751,7 +5754,7 @@ const exp=()=>TR.sub?Number(TR.sub.expiresAt)||0:0;
 const isTrialRec=()=>!!(TR.sub&&TR.sub.plan==='trial');
 const daysLeft=()=>Math.max(0,Math.ceil((exp()-Date.now())/DAY));
 function state(){
- if(!TR.uid)return 'out';if(TR.admin)return 'admin';
+ if(!TR.uid)return 'out';if(TR.admin||window.kfmSeat)return 'admin';
  if(!TR.got||!TR.gotA)return 'load';if(!TR.sub)return 'none';
  if(exp()>Date.now())return isTrialRec()?'trial':'pro';
  return isTrialRec()?'trialEnded':'expired'}
@@ -7673,4 +7676,562 @@ html:root[data-theme][data-theme] .page .panel.kd-stat:nth-child(4n+4){border-to
 html:root[data-theme] #saBar{background:linear-gradient(90deg,#22d3ee,#818cf8,#e879f9)!important;box-shadow:0 0 10px rgba(129,140,248,.6)!important}
 }
 </style>
+<script id="kfm-suite-js">
+/* ===== KFM advanced suite: 15 extra pages. Reads the books; posts only when the user confirms. ===== */
+(function(){
+'use strict';
+if(window.__kfmSuite)return;window.__kfmSuite=1;
+const D=document,G=id=>D.getElementById(id);
+const bn=()=>{try{return settings.lang==='bn'}catch(e){return false}};
+const T=(en,b)=>bn()?b:en;
+const E=s=>esc(s),M=n=>money(Math.abs(n)<.005?0:n),R=n=>Math.round((Number(n)||0)*100)/100,N=n=>Number(n)||0;
+const CASH=['ca','ba','bk','ng','sv'];
+const uid=()=>'xs'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const list=k=>extra[k]=extra[k]||[];
+const ym=d=>String(d||'').slice(0,7);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addM=(k,n)=>{const d=new Date(+k.slice(0,4),+k.slice(5,7)-1+n,1);return iso(d).slice(0,7)};
+const plusMonth=(date,n)=>{const d=new Date(date+'T00:00:00'),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return iso(d)};
+const mName=(k,long)=>new Date(k+'-01T00:00:00').toLocaleDateString(bn()?'bn-BD':'en-GB',long?{month:'long',year:'numeric'}:{month:'short',year:'2-digit'});
+const sum=(a,f)=>R(a.reduce((s,x)=>s+N(f(x)),0));
+const bal=k=>R(total(k));
+const cashNow=()=>sum(CASH,bal);
+const rev=e=>e.note==='Revenue'?N((e.v||{}).eq):0;
+const exp=e=>e.note==='Expenses'?-N((e.v||{}).eq):0;
+const month=k=>{const a=entries.filter(e=>ym(e.date)===k),i=sum(a,rev),o=sum(a,exp);return{k,i,o,p:R(i-o),n:a.length}};
+/* average of the last n complete months that have activity; falls back to this month */
+function average(n){const now=ym(today());let a=[];for(let j=1;j<=n;j++){const m=month(addM(now,-j));if(m.i||m.o)a.push(m)}if(!a.length)a=[month(now)];return{i:R(sum(a,x=>x.i)/a.length),o:R(sum(a,x=>x.o)/a.length),months:a.length}}
+const aname=k=>{const a=ALL.find(x=>x[0]===k);return a?a[1]:k};
+const opt=(v,l,s)=>`<option value="${E(v)}"${String(v)===String(s)?' selected':''}>${E(l)}</option>`;
+const cashOpts=s=>CASH.map(k=>opt(k,aname(k),s||'ca')).join('');
+const field=(l,h)=>`<div class="field"><label>${l}</label>${h}</div>`;
+const inp=(name,type,val,more)=>`<input name="${name}" type="${type||'text'}" value="${E(val==null?'':val)}" ${type==='number'?'step="any" inputmode="decimal"':''} ${more||''}>`;
+const stat=(l,v,sub,tone)=>`<div class="panel kd-stat ${tone||''}"><small>${l}</small><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+const stats=a=>`<div class="kd-grid">${a.join('')}</div>`;
+const head=(t,s,act)=>`<div class="pagehead"><div><h2>${t}</h2><p>${s}</p></div><div class="page-actions no-print">${act||''}</div></div>`;
+const none=t=>`<p class="muted xs-empty">${t}</p>`;
+const btn=(a,l,id,cls)=>`<button type="button" class="btn small ${cls||''}" data-a="${a}" data-id="${E(id==null?'':id)}">${l}</button>`;
+const tbl=(h,rows,blank)=>rows.length?`<div class="table-wrap"><table><thead><tr>${h.map(x=>`<th${x[0]==='#'?' class="num"':''}>${x.replace(/^#/,'')}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:none(blank||T('Nothing to show yet.','দেখানোর মতো কিছু নেই।'));
+const data=f=>Object.fromEntries(new FormData(f));
+const done=msg=>{save();if(msg)toast(msg)};
+const bad=(en,b)=>{toast(T(en,b));return false};
+const post=(date,desc,note,v,meta)=>kfmPost(kfmEntry(date,desc,note,v,'suite',meta||{}),T('Posted to the ledger.','খতিয়ানে পোস্ট হয়েছে।'));
+const wa=(phone,text)=>{let n='';try{n=phone?waNum(phone):''}catch(e){}window.open('https://wa.me/'+String(n).replace(/\D/g,'')+'?text='+encodeURIComponent(text),'_blank','noopener')};
+function printDoc(title,body){const w=window.open('','_blank','width=860,height=900');if(!w){toast(T('Allow pop-ups to print.','প্রিন্টের জন্য পপ-আপ অনুমতি দিন।'));return}
+ w.document.write(`<!doctype html><meta charset="utf-8"><title>${E(title)}</title><style>body{font:14px system-ui,"Noto Sans Bengali",sans-serif;max-width:720px;margin:28px auto;padding:0 16px;color:#111}h2{margin:0;color:#3730a3}table{width:100%;border-collapse:collapse;margin:14px 0}td,th{border:1px solid #bbb;padding:7px;text-align:left}th{background:#eef1fb}.num{text-align:right}</style><h2>${E(settings.title||'KFM Accounts')}</h2><h3>${E(title)}</h3>${body}`);w.document.close();setTimeout(()=>w.print(),250)}
+function csv(name,rows){const q=v=>{let s=String(v==null?'':v);if(/^[=+@]/.test(s)||/^-[^\d.]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};download(name,'﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8')}
+function bars(items){const max=Math.max(1,...items.map(x=>Math.max(x.a,x.b)));return`<div class="xs-scroll"><div class="xs-bars">${items.map(x=>`<div><div><i style="height:${Math.max(0,x.a)/max*100}%" title="${E(M(x.a))}"></i><i class="out" style="height:${Math.max(0,x.b)/max*100}%" title="${E(M(x.b))}"></i></div><small>${E(x.l)}</small></div>`).join('')}</div></div><small class="muted"><span class="kd-key"></span>${T('Income','আয়')} <span class="kd-key out"></span>${T('Expense','ব্যয়')}</small>`}
+const on=(el,type,fn)=>{if(el)el['on'+type]=fn};
+const acts=(p,fn)=>on(p,'click',ev=>{const b=ev.target.closest('[data-a]');if(b&&p.contains(b))fn(b.dataset.a,b.dataset.id,b)});
+const form=(id,fn)=>{const f=G(id);on(f,'submit',ev=>{ev.preventDefault();fn(data(f),f)})};
+
+/* ---------- shared analysis ---------- */
+function parties(t){return pList(t).map(p=>{p.amount=pBal(p);return p}).filter(p=>p.amount>.004)}
+function issues(){const out=[],seen=new Map(),t=today();
+ entries.forEach(e=>{const{dr,cr}=jLines(e),d=sum(dr,x=>x[1]),c=sum(cr,x=>x[1]),name=`${e.date||'?'} · ${e.desc||'—'}`;
+  if(Math.abs(d-c)>.01)out.push(['bad',T('Debit and credit do not match','ডেবিট ও ক্রেডিট মেলে না'),`${name} (${M(d)} / ${M(c)})`,'journal']);
+  if(!e.date)out.push(['bad',T('Entry without a date','তারিখ ছাড়া দাখিলা'),name,'journal']);else if(e.date>t)out.push(['warn',T('Date is in the future','ভবিষ্যতের তারিখ'),name,'journal']);
+  if(!String(e.desc||'').trim())out.push(['warn',T('Entry without a description','বিবরণ ছাড়া দাখিলা'),name,'journal']);
+  const key=JSON.stringify([e.date,e.desc,e.v]);if(seen.has(key))out.push(['warn',T('Possible duplicate','সম্ভাব্য ডুপ্লিকেট'),name,'journal']);else seen.set(key,1)});
+ CASH.forEach(k=>{if(bal(k)<-.004)out.push(['bad',T('Balance below zero','ব্যালেন্স শূন্যের নিচে'),`${aname(k)}: ${M(bal(k))}`,'ledger'])});
+ ['debtor','creditor'].forEach(t2=>{const book=bal(t2==='debtor'?'db':'cd'),lst=sum(parties(t2),p=>p.amount);if(Math.abs(book-lst)>.01)out.push(['warn',t2==='debtor'?T('Debtor list differs from the ledger','দেনাদার তালিকা খতিয়ানের সাথে মেলে না'):T('Creditor list differs from the ledger','পাওনাদার তালিকা খতিয়ানের সাথে মেলে না'),`${T('List','তালিকা')} ${M(lst)} · ${T('Ledger','খতিয়ান')} ${M(book)}`,t2+'s'])});
+ return out}
+const lowStock=()=>(extra.products||[]).filter(p=>N(p.qty)<=N(p.low));
+
+/* ---------- 1. Command centre ---------- */
+function pHub(p){const m=month(ym(today())),av=average(3),cash=cashNow(),over=parties('debtor').filter(x=>pDays(x)>0),low=lowStock(),iss=issues(),
+ loans=list('xloans').map(l=>({l,next:l.rows.find(r=>!r.paid)})).filter(x=>x.next&&x.next.due<=plusMonth(today(),1)),run=av.o>0?Math.max(0,cash)/av.o:null;
+ const al=[];if(over.length)al.push(['bad','⏰',`${T('Overdue customers','সময় পার হওয়া দেনাদার')}: ${over.length} · ${M(sum(over,x=>x.amount))}`,'xage']);
+ if(low.length)al.push(['warn','📦',`${T('Products low on stock','স্টক কম পণ্য')}: ${low.length}`,'xstock']);
+ loans.forEach(x=>al.push([x.next.due<today()?'bad':'warn','🏦',`${x.l.name}: ${M(x.next.pay)} · ${fmtDate(x.next.due)}`,'xloan']));
+ if(iss.length)al.push(['warn','🩺',`${T('Things to check in your books','খাতায় যাচাই করার বিষয়')}: ${iss.length}`,'xcheck']);
+ p.innerHTML=head(T('Command centre','কমান্ড সেন্টার'),T('Your whole business on one screen','এক পর্দায় পুরো ব্যবসা'))+
+ stats([stat(T('Cash & bank','নগদ ও ব্যাংক'),M(cash),run==null?'':`≈ ${run.toFixed(1)} ${T('months of expenses','মাসের খরচ')}`),stat(T('Profit this month','এ মাসের লাভ'),M(m.p),`${M(m.i)} − ${M(m.o)}`),stat(T('To collect','পাওনা আদায়'),M(sum(parties('debtor'),x=>x.amount))),stat(T('To pay','পরিশোধ বাকি'),M(sum(parties('creditor'),x=>x.amount)))])+
+ `<div class="panel"><h3>${T('Needs attention','মনোযোগ দরকার')}</h3>${al.length?al.map(a=>`<button type="button" class="xs-alert ${a[0]}" data-a="go" data-id="${a[3]}"><i>${a[1]}</i><span>${E(a[2])}</span><b>›</b></button>`).join(''):none('✓ '+T('All clear. Nothing urgent.','সব ঠিক আছে।'))}</div>
+ <div class="xs-tiles">${PAGES.slice(1).map(x=>`<button type="button" class="xs-tile" data-a="go" data-id="${x[0]}"><i>${x[1]}</i><b>${T(x[2],x[3])}</b><small>${T(x[5],x[6])}</small></button>`).join('')}</div>`;
+ acts(p,(a,id)=>go(id));try{syncTierLocks()}catch(e){}}
+
+/* ---------- 2. Money calendar ---------- */
+let calM='',calD='';
+function pCal(p){calM=calM||ym(today());const y=+calM.slice(0,4),mo=+calM.slice(5,7),days=new Date(y,mo,0).getDate(),lead=new Date(y,mo-1,1).getDay(),by={};
+ entries.forEach(e=>{if(ym(e.date)===calM)(by[e.date]=by[e.date]||[]).push(e)});
+ const mt=month(calM),max=Math.max(1,...Object.values(by).map(a=>sum(a,exp))),names=bn()?['রবি','সোম','মঙ্গল','বুধ','বৃহ','শুক্র','শনি']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ let cells=names.map(n=>`<span class="xs-dow">${n}</span>`).join('')+'<span></span>'.repeat(lead);
+ for(let d=1;d<=days;d++){const k=calM+'-'+String(d).padStart(2,'0'),a=by[k]||[],i=sum(a,rev),o=sum(a,exp);
+  cells+=`<button type="button" class="xs-day${k===today()?' now':''}${k===calD?' sel':''}" data-a="day" data-id="${k}" style="--heat:${Math.round(o/max*26)}%" aria-label="${E(fmtDate(k))}"><b>${d}</b>${i?`<em class="in">+${Math.round(i).toLocaleString('en-IN')}</em>`:''}${o?`<em class="out">−${Math.round(o).toLocaleString('en-IN')}</em>`:''}${a.length&&!i&&!o?'<em>•</em>':''}</button>`}
+ const sel=calD&&ym(calD)===calM?(by[calD]||[]):null;
+ p.innerHTML=head(T('Money calendar','অর্থ ক্যালেন্ডার'),T('Daily income and expense. Darker days spent more.','প্রতিদিনের আয়-ব্যয়। গাঢ় দিনে খরচ বেশি।'))+
+ stats([stat(T('Income','আয়'),M(mt.i)),stat(T('Expense','ব্যয়'),M(mt.o)),stat(T('Profit','লাভ'),M(mt.p)),stat(T('Entries','দাখিলা'),mt.n)])+
+ `<div class="panel"><div class="xs-nav">${btn('prev','‹')}<h3>${mName(calM,true)}</h3>${btn('next','›')}</div><div class="xs-cal">${cells}</div></div>`+
+ (sel?`<div class="panel"><h3>${fmtDate(calD)}</h3>${tbl([T('Particulars','বিবরণ'),'#'+T('Amount','টাকা')],sel.map(e=>`<tr><td>${E(e.desc)}</td><td class="num">${M(sum(jLines(e).dr,x=>x[1]))}</td></tr>`))}</div>`:'');
+ acts(p,(a,id)=>{if(a==='day')calD=id;else{calM=addM(calM,a==='prev'?-1:1);calD=''}pCal(p)})}
+
+/* ---------- 3. Profit compare ---------- */
+function pPL(p){const now=ym(today()),a=[];for(let j=11;j>=0;j--)a.push(month(addM(now,-j)));
+ const cur=a[11],prev=a[10],ly=month(addM(now,-12)),ch=(x,y)=>y?`${x>=y?'▲':'▼'} ${Math.abs((x-y)/Math.abs(y)*100).toFixed(0)}%`:'—';
+ p.innerHTML=head(T('Profit compare','লাভের তুলনা'),T('The last 12 months side by side','গত ১২ মাস পাশাপাশি'),btn('csv','⬇ CSV'))+
+ stats([stat(T('Profit this month','এ মাসের লাভ'),M(cur.p),`${ch(cur.p,prev.p)} ${T('vs last month','গত মাসের তুলনায়')}`),stat(T('Same month last year','গত বছরের একই মাস'),M(ly.p),ch(cur.p,ly.p)),stat(T('12-month profit','১২ মাসের লাভ'),M(sum(a,x=>x.p))),stat(T('Best month','সেরা মাস'),a.some(x=>x.n)?mName(a.filter(x=>x.n).sort((x,y)=>y.p-x.p)[0].k):'—')])+
+ `<div class="panel">${bars(a.map(x=>({l:mName(x.k),a:x.i,b:x.o})))}</div><div class="panel">${tbl([T('Month','মাস'),'#'+T('Income','আয়'),'#'+T('Expense','ব্যয়'),'#'+T('Profit','লাভ'),'#'+T('Margin','মার্জিন')],a.slice().reverse().map(x=>`<tr><td>${mName(x.k,true)}</td><td class="num">${M(x.i)}</td><td class="num">${M(x.o)}</td><td class="num ${x.p<0?'xs-neg':''}">${M(x.p)}</td><td class="num">${x.i?(x.p/x.i*100).toFixed(1)+'%':'—'}</td></tr>`))}</div>`;
+ acts(p,()=>csv('kfm-profit-12-months.csv',[['Month','Income','Expense','Profit'],...a.map(x=>[x.k,x.i,x.o,x.p])]))}
+
+/* ---------- 4. Financial ratios ---------- */
+function pRatio(p){const A=sum(ASSET,a=>bal(a[0])),L=sum(LIABILITY,a=>bal(a[0])),cur=sum(['ca','ba','bk','ng','sv','db','in','pe'],bal),cl=R(L-bal('ln')),av=average(6),inc=entries.reduce((s,e)=>s+rev(e),0),ex=entries.reduce((s,e)=>s+exp(e),0),eq=R(A-L);
+ const card=(name,val,good,why)=>`<div class="panel xs-ratio"><small>${name}</small><b>${val}</b><span class="xs-tag ${good==null?'':good?'ok':'warn'}">${good==null?T('No data','তথ্য নেই'):good?T('Healthy','ভালো'):T('Watch','নজর দিন')}</span><p class="muted">${why}</p></div>`;
+ const x=(n,d)=>d>0?n/d:null,f=v=>v==null?'—':v.toFixed(2),pc=v=>v==null?'—':(v*100).toFixed(1)+'%';
+ const c=x(cur,cl),q=x(cur-bal('in')-bal('pe'),cl),de=x(L,eq),mg=x(inc-ex,inc),ra=x(inc-ex,A),run=x(Math.max(0,cashNow()),av.o);
+ p.innerHTML=head(T('Financial ratios','আর্থিক অনুপাত'),T('Worked out from your ledger. The healthy ranges are general rules of thumb.','আপনার খতিয়ান থেকে হিসাব করা। সীমাগুলো সাধারণ ধারণা মাত্র।'))+
+ `<div class="kd-grid xs-ratios">${card(T('Current ratio','চলতি অনুপাত'),f(c),c==null?null:c>=1.5,T('Short-term assets for each ৳1 of short-term debt. 1.5 or more is comfortable.','প্রতি ১ টাকা স্বল্পমেয়াদি দেনার বিপরীতে চলতি সম্পদ। ১.৫ বা বেশি ভালো।'))}
+ ${card(T('Quick ratio','ত্বরিত অনুপাত'),f(q),q==null?null:q>=1,T('Same, without stock and prepayments. 1 or more is good.','মজুত ও অগ্রিম বাদে। ১ বা বেশি ভালো।'))}
+ ${card(T('Debt to equity','দেনা-মূলধন অনুপাত'),f(de),de==null?null:de<=1,T('Debt compared with your own money. Under 1 is safer.','নিজের টাকার তুলনায় দেনা। ১-এর নিচে নিরাপদ।'))}
+ ${card(T('Net profit margin','নিট লাভের হার'),pc(mg),mg==null?null:mg>=.1,T('Profit kept from every ৳100 of income, all time.','প্রতি ১০০ টাকা আয়ে যত লাভ থাকে।'))}
+ ${card(T('Return on assets','সম্পদের ওপর আয়'),pc(ra),ra==null?null:ra>0,T('All-time profit compared with what you own now.','বর্তমান সম্পদের তুলনায় মোট লাভ।'))}
+ ${card(T('Cash runway','নগদে কত মাস চলবে'),run==null?'—':run.toFixed(1),run==null?null:run>=3,T('Months your cash covers average expenses. Aim for 3 or more.','গড় খরচে নগদ কত মাস চলবে। ৩ মাস বা বেশি ভালো।'))}</div>`}
+
+/* ---------- 5. Cash forecast ---------- */
+const fc={inc:0,exp:0,one:0,n:6};
+function pFore(p){const av=average(3);
+ p.innerHTML=head(T('Cash forecast','নগদ পূর্বাভাস'),`${T('Based on your average of','গড় ভিত্তি:')} ${av.months} ${T('month(s). An estimate, not a promise.','মাস। এটি অনুমান মাত্র।')}`)+
+ `<form class="panel" id="xsFc"><h3>${T('What if…','যদি এমন হয়…')}</h3><div class="kd-form">${field(T('Income change %','আয় পরিবর্তন %'),inp('inc','number',fc.inc))}${field(T('Expense change %','ব্যয় পরিবর্তন %'),inp('exp','number',fc.exp))}${field(T('One-time cost next month','আগামী মাসে এককালীন খরচ'),inp('one','number',fc.one))}${field(T('Months ahead','কত মাস'),`<select name="n">${[3,6,12].map(n=>opt(n,n,fc.n)).join('')}</select>`)}</div></form><div id="xsFcOut"></div>`;
+ const draw=()=>{const d=data(G('xsFc'));fc.inc=N(d.inc);fc.exp=N(d.exp);fc.one=N(d.one);fc.n=N(d.n)||6;
+  const i=R(av.i*(1+fc.inc/100)),o=R(av.o*(1+fc.exp/100));let c=cashNow();const rows=[];for(let j=1;j<=fc.n;j++){c=R(c+i-o-(j===1?fc.one:0));rows.push({k:addM(ym(today()),j),i,o:R(o+(j===1?fc.one:0)),c})}
+  const short=rows.find(r=>r.c<0);
+  G('xsFcOut').innerHTML=stats([stat(T('Cash today','আজ নগদ'),M(cashNow())),stat(T('Monthly net','মাসিক নিট'),M(R(i-o))),stat(`${T('Cash after','পরে নগদ')} ${fc.n} ${T('months','মাস')}`,M(c)),stat(T('Warning','সতর্কতা'),short?mName(short.k):'✓',short?T('cash may run out','নগদ শেষ হতে পারে'):T('cash stays positive','নগদ ধনাত্মক থাকবে'))])+
+  `<div class="panel" style="margin-top:14px">${tbl([T('Month','মাস'),'#'+T('Money in','জমা'),'#'+T('Money out','খরচ'),'#'+T('Closing cash','শেষ নগদ')],rows.map(r=>`<tr><td>${mName(r.k,true)}</td><td class="num">${M(r.i)}</td><td class="num">${M(r.o)}</td><td class="num ${r.c<0?'xs-neg':''}"><b>${M(r.c)}</b></td></tr>`))}</div>`};
+ on(G('xsFc'),'input',draw);on(G('xsFc'),'submit',e=>e.preventDefault());draw()}
+
+/* ---------- 6. Collection centre ---------- */
+function pAge(p){const L=parties('debtor').sort((a,b)=>pDays(b)-pDays(a)||b.amount-a.amount),prom=extra.xpromise=extra.xpromise||{};
+ const bucket=(a,b)=>sum(L.filter(x=>pDays(x)>=a&&pDays(x)<=b),x=>x.amount);
+ p.innerHTML=head(T('Collection centre','আদায় কেন্দ্র'),T('Who owes you, how late, and one-tap reminders','কে কত দেবে, কত দেরি, এক ট্যাপে তাগাদা'),btn('csv','⬇ CSV'))+
+ stats([stat(T('Not yet due','সময় হয়নি'),M(bucket(0,0))),stat(T('1–30 days late','১–৩০ দিন দেরি'),M(bucket(1,30))),stat(T('31–60 days late','৩১–৬০ দিন দেরি'),M(bucket(31,60))),stat(T('Over 60 days','৬০ দিনের বেশি'),M(bucket(61,1e9)))])+
+ `<div class="panel">${L.length?L.map(x=>`<div class="kd-item xs-line"><div><b>${E(x.name)}</b><small>${M(x.amount)}${x.due?' · '+T('due','তারিখ')+' '+fmtDate(x.due):''}${pDays(x)?` · <span class="xs-neg">${pDays(x)} ${T('days late','দিন দেরি')}</span>`:''}</small></div><label class="xs-prom"><small>${T('Promised date','প্রতিশ্রুত তারিখ')}</small><input type="date" data-prom="${E(x.id)}" value="${E(prom[x.id]||'')}"></label>${btn('wa','💬 '+T('Remind','তাগাদা'),x.id,'primary')}</div>`).join(''):none(T('No one owes you money right now.','এখন কারো কাছে পাওনা নেই।'))}</div><div class="panel"><small class="muted">${T('To add customers or record a payment, use the Debtors page.','দেনাদার যোগ বা আদায় লিখতে দেনাদার পাতা ব্যবহার করুন।')}</small> ${btn('open',T('Open Debtors','দেনাদার খুলুন'))}</div>`;
+ p.querySelectorAll('[data-prom]').forEach(el=>el.onchange=()=>{prom[el.dataset.prom]=el.value;done(T('Saved.','সংরক্ষিত।'))});
+ acts(p,(a,id)=>{if(a==='open')return go('debtors');if(a==='csv')return csv('kfm-receivables.csv',[['Name','Phone','Balance','Due','Days late','Promised'],...L.map(x=>[x.name,x.phone,x.amount,x.due,pDays(x),prom[x.id]])]);
+  const x=L.find(y=>String(y.id)===id);if(x)wa(x.phone,T(`Hello ${x.name}, a gentle reminder: ${M(x.amount)} is outstanding${x.due?' (due '+fmtDate(x.due)+')':''}. Thank you. — ${settings.title||'KFM Accounts'}`,`প্রিয় ${x.name}, আপনার কাছে ${M(x.amount)} বাকি আছে${x.due?' (তারিখ '+fmtDate(x.due)+')':''}। অনুগ্রহ করে পরিশোধ করুন। ধন্যবাদ — ${settings.title||'KFM Accounts'}`))})}
+
+/* ---------- 7. Stock alerts ---------- */
+function pStock(p){const L=extra.products||[],low=lowStock(),cost=sum(L,x=>N(x.qty)*N(x.cost)),sale=sum(L,x=>N(x.qty)*N(x.price));
+ const need=x=>Math.max(1,Math.ceil(Math.max(N(x.low)*2,1)-N(x.qty)));
+ p.innerHTML=head(T('Stock alerts','স্টক সতর্কতা'),T('Stock value, profit potential and what to reorder','মজুতের মূল্য, সম্ভাব্য লাভ ও কী কিনতে হবে'))+
+ stats([stat(T('Stock at cost','ক্রয়মূল্যে মজুত'),M(cost)),stat(T('At selling price','বিক্রয়মূল্যে'),M(sale)),stat(T('Possible profit','সম্ভাব্য লাভ'),M(R(sale-cost))),stat(T('Low stock','কম স্টক'),low.length)])+
+ `<div class="panel"><div class="panel-head"><h3>${T('Reorder list','পুনঃঅর্ডার তালিকা')}</h3><span>${low.length?btn('print','⎙ '+T('Print','প্রিন্ট'))+' '+btn('wa','💬 WhatsApp'):''}</span></div>${tbl([T('Product','পণ্য'),'#'+T('In stock','আছে'),'#'+T('Suggested order','প্রস্তাবিত অর্ডার'),'#'+T('Est. cost','আনুমানিক খরচ')],low.map(x=>`<tr><td>${E(x.name)}</td><td class="num">${N(x.qty)}</td><td class="num">${need(x)}</td><td class="num">${M(need(x)*N(x.cost))}</td></tr>`),L.length?T('All products are above their alert level.','সব পণ্য পর্যাপ্ত আছে।'):T('Add products on the Inventory page first.','আগে মজুত পাতায় পণ্য যোগ করুন।'))}</div>
+ <div class="panel"><h3>${T('Most money tied up','সবচেয়ে বেশি টাকা আটকে')}</h3>${L.slice().sort((a,b)=>N(b.qty)*N(b.cost)-N(a.qty)*N(a.cost)).slice(0,8).map(x=>`<div class="kd-line"><span>${E(x.name)}</span><b>${M(N(x.qty)*N(x.cost))}</b></div><div class="kd-meter"><i style="width:${cost?N(x.qty)*N(x.cost)/cost*100:0}%"></i></div>`).join('')||none('—')}</div>`;
+ acts(p,a=>{if(a==='print')printDoc(T('Reorder list','পুনঃঅর্ডার তালিকা'),`<table><tr><th>${T('Product','পণ্য')}</th><th class="num">${T('Order qty','পরিমাণ')}</th></tr>${low.map(x=>`<tr><td>${E(x.name)}</td><td class="num">${need(x)}</td></tr>`).join('')}</table>`);else wa('',T('Order list:','অর্ডার তালিকা:')+'\n'+low.map(x=>`• ${x.name} × ${need(x)}`).join('\n'))})}
+
+/* ---------- 8. Daily cash count ---------- */
+const NOTES=[1000,500,200,100,50,20,10,5,2,1];
+function pCount(p){const book=bal('ca'),H=list('xcounts');
+ p.innerHTML=head(T('Daily cash count','দৈনিক নগদ গণনা'),T('Count the drawer and compare with your Cash account','ক্যাশ বাক্স গুনে হিসাবের সাথে মেলান'))+
+ `<form class="panel" id="xsCnt"><div class="xs-notes">${NOTES.map(n=>field(`${settings.currency||'৳'}${n} ×`,inp('n'+n,'number','','min="0"'))).join('')}</div><div id="xsCntOut"></div><div class="kd-row"><button class="btn primary">${T('Save count','গণনা সংরক্ষণ')}</button></div></form>
+ <div class="panel"><h3>${T('History','ইতিহাস')}</h3>${tbl([T('Date','তারিখ'),'#'+T('Counted','গণনা'),'#'+T('Book','খাতা'),'#'+T('Difference','পার্থক্য'),''],H.slice().reverse().slice(0,30).map(x=>`<tr><td>${fmtDate(x.date)}</td><td class="num">${M(x.counted)}</td><td class="num">${M(x.book)}</td><td class="num ${x.diff<0?'xs-neg':''}">${M(x.diff)}</td><td>${x.posted?'<span class="xs-tag ok">'+T('Adjusted','সমন্বিত')+'</span>':Math.abs(x.diff)>.004?btn('post',T('Post difference','পার্থক্য পোস্ট'),x.id):''} ${btn('del','🗑',x.id)}</td></tr>`))}</div>`;
+ const f=G('xsCnt'),counted=()=>NOTES.reduce((s,n)=>s+n*Math.max(0,Math.floor(N(f.elements['n'+n].value))),0);
+ const show=()=>{const c=counted(),d=R(c-book);G('xsCntOut').innerHTML=stats([stat(T('Counted','গণনা'),M(c)),stat(T('Book balance','খাতার ব্যালেন্স'),M(book)),stat(T('Difference','পার্থক্য'),M(d),d>0?T('extra cash','বেশি আছে'):d<0?T('short','কম আছে'):T('matches','মিলেছে'))])};
+ on(f,'input',show);show();
+ form('xsCnt',()=>{const c=counted();if(!c&&!confirm(T('Save a count of zero?','শূন্য গণনা সংরক্ষণ করবেন?')))return;H.push({id:uid(),date:today(),counted:c,book,diff:R(c-book)});done(T('Count saved.','গণনা সংরক্ষিত।'));pCount(p)});
+ acts(p,(a,id)=>{const x=H.find(y=>y.id===id);if(!x)return;
+  if(a==='del'){if(!confirm(T('Delete this count? Posted ledger entries stay.','এই গণনা মুছবেন? পোস্ট করা দাখিলা থাকবে।')))return;extra.xcounts=H.filter(y=>y!==x);done()}
+  else if(a==='post'){if(x.posted||!confirm(`${T('Post an adjustment of','সমন্বয় পোস্ট করবেন')} ${M(x.diff)}?`))return;x.posted=true;if(!post(x.date,x.diff<0?T('Cash shortage','নগদ ঘাটতি'):T('Cash overage','নগদ উদ্বৃত্ত'),x.diff<0?'Expenses':'Revenue',{ca:x.diff,eq:x.diff}))x.posted=false}
+  pCount(p)})}
+
+/* ---------- 9. Loans & EMI ---------- */
+let loanOpen='';
+function schedule(amount,rate,n,start){const r=rate/1200,emi=R(r?amount*r/(1-Math.pow(1+r,-n)):amount/n);let left=amount;const rows=[];
+ for(let j=0;j<n;j++){const interest=R(left*r),principal=j===n-1?R(left):R(Math.min(left,emi-interest));left=R(left-principal);rows.push({due:plusMonth(start,j),pay:R(principal+interest),principal,interest,left,paid:''})}return rows}
+function pLoan(p){const L=list('xloans'),open=L.flatMap(l=>l.rows.filter(r=>!r.paid));
+ p.innerHTML=head(T('Loans & instalments','ঋণ ও কিস্তি'),T('Schedules for money you borrowed','আপনার নেওয়া ঋণের কিস্তি সূচি'))+
+ stats([stat(T('Principal left','বাকি আসল'),M(sum(open,r=>r.principal))),stat(T('Interest still to pay','বাকি সুদ'),M(sum(open,r=>r.interest))),stat(T('Late instalments','বকেয়া কিস্তি'),open.filter(r=>r.due<today()).length)])+
+ `<form class="panel" id="xsLoan"><h3>${T('Add a loan','ঋণ যোগ করুন')}</h3><div class="kd-form">${field(T('Lender / name','ঋণদাতা'),inp('name','text','','required'))}${field(T('Amount','টাকা'),inp('amount','number','','min="1" required'))}${field(T('Yearly interest %','বার্ষিক সুদ %'),inp('rate','number',0,'min="0"'))}${field(T('Months','মাস'),inp('n','number',12,'min="1" max="360" required'))}${field(T('First instalment','প্রথম কিস্তি'),inp('start','date',plusMonth(today(),1),'required'))}${field(T('Record money received?','প্রাপ্ত টাকা হিসাবে তুলবেন?'),`<select name="into"><option value="">${T('No, already in books','না, খাতায় আছে')}</option>${CASH.map(k=>opt(k,T('Yes, into ','হ্যাঁ, ')+aname(k),'')).join('')}</select>`)}</div><button class="btn primary">${T('Create schedule','সূচি তৈরি')}</button></form>`+
+ L.map(l=>{const nx=l.rows.find(r=>!r.paid),n=l.rows.filter(r=>r.paid).length;return`<div class="panel"><div class="panel-head"><div><h3>${E(l.name)}</h3><small class="muted">${M(l.amount)} · ${l.rate}% · ${n}/${l.rows.length} ${T('paid','পরিশোধিত')}</small></div><span>${btn('view',loanOpen===l.id?T('Hide','লুকান'):T('Schedule','সূচি'),l.id)} ${btn('del','🗑',l.id)}</span></div><div class="kd-meter"><i style="width:${n/l.rows.length*100}%"></i></div>
+ ${nx?`<div class="kd-row"><span>${T('Next','পরবর্তী')}: <b>${M(nx.pay)}</b> · ${fmtDate(nx.due)}${nx.due<today()?` <span class="xs-tag warn">${T('Late','বকেয়া')}</span>`:''}</span><select data-from="${l.id}" style="width:auto">${cashOpts('ca')}</select>${btn('pay',T('Pay & post','পরিশোধ ও পোস্ট'),l.id,'primary')}</div>`:`<p class="xs-tag ok">${T('Fully paid','সম্পূর্ণ পরিশোধিত')}</p>`}
+ ${loanOpen===l.id?tbl(['#',T('Due','তারিখ'),'#'+T('Instalment','কিস্তি'),'#'+T('Principal','আসল'),'#'+T('Interest','সুদ'),'#'+T('Left','বাকি'),''],l.rows.map((r,j)=>`<tr><td class="num">${j+1}</td><td>${fmtDate(r.due)}</td><td class="num">${M(r.pay)}</td><td class="num">${M(r.principal)}</td><td class="num">${M(r.interest)}</td><td class="num">${M(r.left)}</td><td>${r.paid?'✓':''}</td></tr>`)):''}</div>`}).join('');
+ form('xsLoan',d=>{const amount=R(d.amount),n=Math.min(360,Math.max(1,Math.round(N(d.n)))),rate=Math.max(0,N(d.rate));if(!d.name.trim()||!(amount>0))return bad('Enter a name and amount.','নাম ও টাকা দিন।');
+  const l={id:uid(),name:d.name.trim(),amount,rate,rows:schedule(amount,rate,n,d.start)};L.push(l);loanOpen=l.id;
+  if(d.into){if(!post(today(),T('Loan received from ','ঋণ গ্রহণ: ')+l.name,'General',{[d.into]:amount,ln:amount}))L.pop()}else done(T('Loan added.','ঋণ যোগ হয়েছে।'));pLoan(p)});
+ acts(p,(a,id)=>{const l=L.find(y=>y.id===id);if(!l)return;
+  if(a==='view')loanOpen=loanOpen===id?'':id;
+  else if(a==='del'){if(!confirm(T('Delete this schedule? Posted ledger entries stay.','সূচি মুছবেন? পোস্ট করা দাখিলা থাকবে।')))return;extra.xloans=L.filter(y=>y!==l);done()}
+  else if(a==='pay'){const r=l.rows.find(y=>!y.paid),from=p.querySelector(`[data-from="${id}"]`).value;if(!r)return;
+   if(bal(from)<r.pay&&!confirm(T('That account does not have enough balance. Continue?','ওই হিসাবে যথেষ্ট টাকা নেই। চালিয়ে যাবেন?')))return;
+   if(!confirm(`${T('Post payment of','পরিশোধ পোস্ট করবেন')} ${M(r.pay)}?`))return;
+   const v={[from]:-r.pay,ln:-r.principal};if(r.interest)v.eq=-r.interest;r.paid=today();if(!post(today(),T('Loan instalment: ','ঋণের কিস্তি: ')+l.name,r.interest?'Expenses':'General',v))r.paid=''}
+  pLoan(p)})}
+
+/* ---------- 10. Quotations ---------- */
+let qLines=[{d:'',q:1,r:''}],qHead={client:'',phone:'',disc:'',valid:''};
+const qTotal=x=>R(Math.max(0,sum(x.items,i=>N(i.q)*N(i.r))-N(x.disc)));
+function qHtml(x){return`<p><b>${E(x.no)}</b> · ${E(fmtDate(x.date))}${x.valid?' · '+T('Valid until','বৈধ')+' '+E(fmtDate(x.valid)):''}<br>${T('To','প্রাপক')}: ${E(x.client)} ${E(x.phone||'')}</p><table><tr><th>${T('Item','পণ্য')}</th><th class="num">${T('Qty','পরিমাণ')}</th><th class="num">${T('Rate','দর')}</th><th class="num">${T('Amount','টাকা')}</th></tr>${x.items.map(i=>`<tr><td>${E(i.d)}</td><td class="num">${N(i.q)}</td><td class="num">${M(N(i.r))}</td><td class="num">${M(N(i.q)*N(i.r))}</td></tr>`).join('')}${N(x.disc)?`<tr><td colspan="3">${T('Discount','ছাড়')}</td><td class="num">−${M(N(x.disc))}</td></tr>`:''}<tr><th colspan="3">${T('Total','মোট')}</th><th class="num">${M(qTotal(x))}</th></tr></table>`}
+function pQuote(p){const L=list('xquotes');
+ p.innerHTML=head(T('Quotations','কোটেশন'),T('Price offers to print or send. Nothing is posted to your books.','প্রিন্ট বা পাঠানোর মূল্য প্রস্তাব। খাতায় কিছু পোস্ট হয় না।'))+
+ `<form class="panel" id="xsQ"><div class="kd-form">${field(T('Customer','ক্রেতা'),inp('client','text',qHead.client,'required'))}${field(T('Phone','ফোন'),inp('phone','tel',qHead.phone))}${field(T('Valid until','বৈধতা'),inp('valid','date',qHead.valid))}${field(T('Discount','ছাড়'),inp('disc','number',qHead.disc,'min="0"'))}</div>
+ ${qLines.map((l,i)=>`<div class="xs-qline"><input aria-label="${T('Item','পণ্য')}" placeholder="${T('Item','পণ্য')}" data-q="${i}" data-k="d" value="${E(l.d)}"><input aria-label="${T('Qty','পরিমাণ')}" type="number" min="0" step="any" data-q="${i}" data-k="q" value="${E(l.q)}"><input aria-label="${T('Rate','দর')}" placeholder="${T('Rate','দর')}" type="number" min="0" step="any" data-q="${i}" data-k="r" value="${E(l.r)}">${btn('rm','✕',i)}</div>`).join('')}
+ <div class="kd-row">${btn('more','＋ '+T('Add line','লাইন যোগ'))}<button class="btn primary">${T('Save quotation','কোটেশন সংরক্ষণ')}</button><b id="xsQt"></b></div></form>
+ <div class="panel">${tbl(['#',T('Customer','ক্রেতা'),'#'+T('Total','মোট'),T('Status','অবস্থা'),''],L.slice().reverse().map(x=>`<tr><td>${E(x.no)}</td><td>${E(x.client)}<br><small class="muted">${fmtDate(x.date)}</small></td><td class="num">${M(qTotal(x))}</td><td><select data-st="${x.id}">${[['open',T('Open','খোলা')],['won',T('Accepted','গৃহীত')],['lost',T('Rejected','বাতিল')]].map(s=>opt(s[0],s[1],x.status)).join('')}</select></td><td>${btn('print','⎙',x.id)} ${btn('wa','💬',x.id)} ${btn('del','🗑',x.id)}</td></tr>`),T('No quotations yet.','এখনো কোটেশন নেই।'))}</div>`;
+ const f=G('xsQ'),live=()=>{G('xsQt').textContent=`${T('Total','মোট')}: ${M(qTotal({items:qLines,disc:f.disc.value}))}`};
+ on(f,'input',ev=>{const el=ev.target;if(el.dataset.q!=null)qLines[el.dataset.q][el.dataset.k]=el.value;else if(el.name)qHead[el.name]=el.value;live()});live();
+ p.querySelectorAll('[data-st]').forEach(el=>el.onchange=()=>{const x=L.find(y=>y.id===el.dataset.st);if(x){x.status=el.value;done(T('Saved.','সংরক্ষিত।'))}});
+ form('xsQ',d=>{const items=qLines.filter(l=>String(l.d).trim()&&N(l.q)>0).map(l=>({d:l.d.trim(),q:N(l.q),r:R(l.r)}));if(!d.client.trim()||!items.length)return bad('Add a customer and at least one item.','ক্রেতা ও অন্তত একটি পণ্য দিন।');
+  const n=L.reduce((m,x)=>Math.max(m,N(String(x.no).replace(/\D/g,''))),0)+1;L.push({id:uid(),no:'QT-'+String(n).padStart(4,'0'),date:today(),client:d.client.trim(),phone:d.phone.trim(),valid:d.valid,disc:R(d.disc),items,status:'open'});qLines=[{d:'',q:1,r:''}];qHead={client:'',phone:'',disc:'',valid:''};done(T('Quotation saved.','কোটেশন সংরক্ষিত।'));pQuote(p)});
+ acts(p,(a,id)=>{if(a==='more'){qLines.push({d:'',q:1,r:''});return pQuote(p)}if(a==='rm'){qLines.splice(N(id),1);if(!qLines.length)qLines=[{d:'',q:1,r:''}];return pQuote(p)}
+  const x=L.find(y=>y.id===id);if(!x)return;
+  if(a==='print')printDoc(T('Quotation','কোটেশন'),qHtml(x));
+  else if(a==='wa')wa(x.phone,`${T('Quotation','কোটেশন')} ${x.no} — ${settings.title||'KFM Accounts'}\n${x.items.map(i=>`• ${i.d}: ${i.q} × ${M(i.r)}`).join('\n')}${N(x.disc)?`\n${T('Discount','ছাড়')}: ${M(x.disc)}`:''}\n${T('Total','মোট')}: ${M(qTotal(x))}`);
+  else if(a==='del'&&confirm(T('Delete this quotation?','কোটেশন মুছবেন?'))){extra.xquotes=L.filter(y=>y!==x);done();pQuote(p)}})}
+
+/* ---------- 11. Zakat ---------- */
+function pZakat(p){const z=extra.xzakat=extra.xzakat||{std:'silver',price:'',debts:true,off:[]};
+ const A=[['ca'],['ba'],['bk'],['ng'],['sv'],['db'],['in']].map(a=>[a[0],aname(a[0]),Math.max(0,bal(a[0]))]),debts=sum(['cd','rl','tp','upay','ip'],k=>Math.max(0,bal(k)));
+ p.innerHTML=head(T('Zakat calculator','যাকাত ক্যালকুলেটর'),T('An estimate from your balances. Please confirm the details with a qualified scholar.','আপনার ব্যালেন্স থেকে আনুমানিক হিসাব। বিস্তারিত একজন আলেমের কাছে নিশ্চিত করুন।'))+
+ `<form class="panel" id="xsZ"><h3>${T('Include these','যেগুলো ধরবেন')}</h3>${A.map(a=>`<label class="xs-check"><input type="checkbox" name="inc" value="${a[0]}"${z.off.includes(a[0])?'':' checked'}><span>${E(a[1])}</span><b>${M(a[2])}</b></label>`).join('')}<label class="xs-check"><input type="checkbox" name="debts"${z.debts?' checked':''}><span>${T('Subtract short-term debts','স্বল্পমেয়াদি দেনা বাদ দিন')}</span><b>−${M(debts)}</b></label>
+ <div class="kd-form">${field(T('Nisab standard','নিসাবের মান'),`<select name="std">${opt('silver',T('Silver (612.36 g)','রূপা (৬১২.৩৬ গ্রাম)'),z.std)}${opt('gold',T('Gold (87.48 g)','স্বর্ণ (৮৭.৪৮ গ্রাম)'),z.std)}</select>`)}${field(T('Today’s price per gram','আজকের প্রতি গ্রামের দাম'),inp('price','number',z.price,'min="0"'))}</div></form><div id="xsZo"></div>`;
+ const f=G('xsZ'),calc=()=>{const inc=[...f.querySelectorAll('[name=inc]')],zo=inc.filter(x=>!x.checked).map(x=>x.value),w=R(Math.max(0,sum(A.filter(a=>!zo.includes(a[0])),a=>a[2])-(f.debts.checked?debts:0))),nisab=R(N(f.price.value)*(f.std.value==='gold'?87.48:612.36));
+  G('xsZo').innerHTML=stats([stat(T('Zakatable wealth','যাকাতযোগ্য সম্পদ'),M(w)),stat(T('Nisab','নিসাব'),nisab?M(nisab):'—',nisab?'':T('enter the price above','উপরে দাম দিন')),stat(T('Zakat due (2.5%)','যাকাত (২.৫%)'),nisab?M(w>=nisab?R(w*.025):0):'—',nisab&&w<nisab?T('below nisab','নিসাবের নিচে'):'')])};
+ on(f,'input',calc);on(f,'change',()=>{z.std=f.std.value;z.price=f.price.value;z.debts=f.debts.checked;z.off=[...f.querySelectorAll('[name=inc]')].filter(x=>!x.checked).map(x=>x.value);save();});on(f,'submit',e=>e.preventDefault());calc()}
+
+/* ---------- 12. Notebook ---------- */
+let noteQ='',noteEdit='';
+function pNotes(p){const L=list('xnotes'),cur=L.find(x=>x.id===noteEdit)||{};
+ p.innerHTML=head(T('Notebook','নোটবুক'),T('Keep business notes beside your books','হিসাবের পাশে ব্যবসার নোট'))+
+ `<form class="panel" id="xsN">${field(T('Title','শিরোনাম'),inp('title','text',cur.title))}${field(T('Note','নোট'),`<textarea name="body" rows="4">${E(cur.body||'')}</textarea>`)}<div class="kd-row"><button class="btn primary">${noteEdit?T('Update note','হালনাগাদ'):T('Add note','নোট যোগ')}</button>${noteEdit?btn('cancel',T('Cancel','বাতিল')):''}</div></form>
+ <input class="search" id="xsNq" type="search" placeholder="${T('Search notes…','নোট খুঁজুন…')}" value="${E(noteQ)}"><div class="kd-grid" id="xsNl"></div>`;
+ const draw=()=>{const q=noteQ.toLowerCase(),a=L.filter(x=>(x.title+' '+x.body).toLowerCase().includes(q)).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.at-a.at);G('xsNl').innerHTML=a.map(x=>`<div class="panel xs-note ${x.pin?'pin':''}"><b>${E(x.title||'—')}</b><p>${E(x.body)}</p><div class="kd-row">${btn('pin',x.pin?'📌':'📍',x.id)}${btn('edit','✎',x.id)}${btn('del','🗑',x.id)}</div></div>`).join('')||none(T('No notes.','কোনো নোট নেই।'))};draw();
+ on(G('xsNq'),'input',ev=>{noteQ=ev.target.value;draw()});
+ form('xsN',d=>{if(!d.title.trim()&&!d.body.trim())return bad('Write something first.','আগে কিছু লিখুন।');if(noteEdit&&cur.id)Object.assign(cur,{title:d.title.trim(),body:d.body.trim(),at:Date.now()});else L.push({id:uid(),title:d.title.trim(),body:d.body.trim(),at:Date.now()});noteEdit='';done(T('Saved.','সংরক্ষিত।'));pNotes(p)});
+ acts(p,(a,id)=>{const x=L.find(y=>y.id===id);if(a==='cancel')noteEdit='';else if(!x)return;else if(a==='pin'){x.pin=!x.pin;done()}else if(a==='edit')noteEdit=id;else if(a==='del'){if(!confirm(T('Delete this note?','নোট মুছবেন?')))return;extra.xnotes=L.filter(y=>y!==x);if(noteEdit===id)noteEdit='';done()}pNotes(p)})}
+
+/* ---------- 13. Data health ---------- */
+function pCheck(p){const a=issues(),b=a.filter(x=>x[0]==='bad').length,score=Math.max(0,100-b*10-(a.length-b)*3);
+ p.innerHTML=head(T('Books health check','হিসাব যাচাই'),T('Scans for mistakes. It never changes anything.','ভুল খোঁজে। কিছুই পরিবর্তন করে না।'),btn('backup','💾 '+T('Back up now','ব্যাকআপ নিন')))+
+ stats([stat(T('Score','স্কোর'),score+'/100'),stat(T('Serious','গুরুতর'),b),stat(T('To review','যাচাই করুন'),a.length-b),stat(T('Entries checked','যাচাইকৃত দাখিলা'),entries.length)])+
+ `<div class="panel">${a.length?a.slice(0,100).map(x=>`<button type="button" class="xs-alert ${x[0]}" data-a="go" data-id="${x[3]}"><i>${x[0]==='bad'?'⛔':'⚠️'}</i><span><b>${E(x[1])}</b><small>${E(x[2])}</small></span><b>›</b></button>`).join(''):none('✓ '+T('No problems found.','কোনো সমস্যা পাওয়া যায়নি।'))}</div>`;
+ acts(p,(act,id)=>act==='backup'?backup():go(id))}
+
+/* ---------- 14. Year report ---------- */
+let yr='';
+function pYear(p){const years=[...new Set(entries.map(e=>String(e.date||'').slice(0,4)).filter(Boolean).concat(today().slice(0,4)))].sort().reverse();yr=years.includes(yr)?yr:today().slice(0,4);
+ const M12=Array.from({length:12},(_,i)=>month(yr+'-'+String(i+1).padStart(2,'0'))),i=sum(M12,x=>x.i),o=sum(M12,x=>x.o),by={};
+ entries.filter(e=>String(e.date).startsWith(yr)&&e.note==='Expenses').forEach(e=>{const k=e.cat||String(e.desc).replace(/^\[[^\]]*\]\s*/,'').split(' · ')[0];by[k]=R((by[k]||0)+exp(e))});
+ const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,10),end=yr+'-12-31',at=k=>sum(entries.filter(e=>e.date<=end),e=>(e.v||{})[k]),A=sum(ASSET,a=>at(a[0])),L=sum(LIABILITY,a=>at(a[0]));
+ const rows=M12.map(x=>`<tr><td>${mName(x.k,true)}</td><td class="num">${M(x.i)}</td><td class="num">${M(x.o)}</td><td class="num">${M(x.p)}</td></tr>`),h=[T('Month','মাস'),'#'+T('Income','আয়'),'#'+T('Expense','ব্যয়'),'#'+T('Profit','লাভ')];
+ p.innerHTML=head(T('Year report','বার্ষিক প্রতিবেদন'),T('One year of your business, ready to print','এক বছরের ব্যবসা, প্রিন্টের জন্য প্রস্তুত'),`<select id="xsYr" style="width:auto">${years.map(y=>opt(y,y,yr)).join('')}</select> ${btn('print','⎙ '+T('Print / PDF','প্রিন্ট / PDF'))}`)+
+ stats([stat(T('Income','আয়'),M(i)),stat(T('Expense','ব্যয়'),M(o)),stat(T('Net profit','নিট লাভ'),M(R(i-o))),stat(T('Net worth at year end','বছর শেষে নিট সম্পদ'),M(R(A-L)),`${M(A)} − ${M(L)}`)])+
+ `<div class="panel">${bars(M12.map(x=>({l:mName(x.k),a:x.i,b:x.o})))}</div><div class="kd-grid"><div class="panel xs-wide"><h3>${T('Month by month','মাসভিত্তিক')}</h3>${tbl(h,rows)}</div><div class="panel"><h3>${T('Biggest expenses','সবচেয়ে বড় খরচ')}</h3>${top.map(t=>`<div class="kd-line"><span>${E(t[0])}</span><b>${M(t[1])}</b></div><div class="kd-meter"><i style="width:${o?Math.max(0,t[1])/o*100:0}%"></i></div>`).join('')||none('—')}</div></div>`;
+ on(G('xsYr'),'change',ev=>{yr=ev.target.value;pYear(p)});
+ acts(p,()=>printDoc(`${T('Annual report','বার্ষিক প্রতিবেদন')} ${yr}`,`<p>${T('Income','আয়')}: ${M(i)} · ${T('Expense','ব্যয়')}: ${M(o)} · <b>${T('Profit','লাভ')}: ${M(R(i-o))}</b><br>${T('Assets','সম্পদ')}: ${M(A)} · ${T('Liabilities','দায়')}: ${M(L)} · ${T('Net worth','নিট সম্পদ')}: ${M(R(A-L))}</p>${tbl(h,rows)}<h3>${T('Biggest expenses','সবচেয়ে বড় খরচ')}</h3><table>${top.map(t=>`<tr><td>${E(t[0])}</td><td class="num">${M(t[1])}</td></tr>`).join('')}</table>`))}
+
+/* ---------- 15. Break-even & pricing ---------- */
+const be={fixed:null,margin:30,cost:100,target:25};
+function pBreak(p){if(be.fixed==null)be.fixed=average(3).o;
+ p.innerHTML=head(T('Break-even & pricing','ব্রেক-ইভেন ও মূল্য নির্ধারণ'),T('How much to sell, and what price to charge. Nothing changes in your books.','কত বিক্রি দরকার ও কী দাম রাখবেন।'))+
+ `<form class="kd-grid two" id="xsB"><div class="panel"><h3>${T('Break-even sales','ব্রেক-ইভেন বিক্রয়')}</h3><div class="kd-form">${field(T('Monthly fixed costs','মাসিক স্থির খরচ'),inp('fixed','number',be.fixed,'min="0"'))}${field(T('Gross margin %','মোট লাভের হার %'),inp('margin','number',be.margin,'min="0" max="100"'))}</div><small class="muted">${T('Starts with your average monthly expense. Remove the cost of goods for a truer figure.','শুরুতে গড় মাসিক খরচ। সঠিক ফলের জন্য পণ্যের ক্রয়মূল্য বাদ দিন।')}</small><b class="xs-big" id="xsB1"></b></div>
+ <div class="panel"><h3>${T('Selling price','বিক্রয়মূল্য')}</h3><div class="kd-form">${field(T('Cost of one item','একটির ক্রয়মূল্য'),inp('cost','number',be.cost,'min="0"'))}${field(T('Margin you want %','কাঙ্ক্ষিত মার্জিন %'),inp('target','number',be.target,'min="0" max="99"'))}</div><b class="xs-big" id="xsB2"></b></div></form>`;
+ const f=G('xsB'),calc=()=>{['fixed','margin','cost','target'].forEach(k=>be[k]=Math.max(0,N(f.elements[k].value)));
+  const s=be.margin>0?R(be.fixed/(be.margin/100)):null;G('xsB1').innerHTML=s==null?'—':`${M(s)} <small>/ ${T('month','মাস')} · ${M(R(s/30))} / ${T('day','দিন')}</small>`;
+  const price=be.target<100?R(be.cost/(1-be.target/100)):null;G('xsB2').innerHTML=price==null?'—':`${M(price)} <small>${T('profit','লাভ')} ${M(R(price-be.cost))} ${T('each','প্রতিটি')}</small>`};
+ on(f,'input',calc);on(f,'submit',e=>e.preventDefault());calc()}
+
+/* ---------- wiring ---------- */
+/* id, icon, en, bn, render, hint en, hint bn */
+const PAGES=[['xhub','◎','Command centre','কমান্ড সেন্টার',pHub,'',''],
+['xcal','📅','Money calendar','অর্থ ক্যালেন্ডার',pCal,'Day by day','দিনভিত্তিক'],
+['xpl','📊','Profit compare','লাভের তুলনা',pPL,'12 months','১২ মাস'],
+['xratio','⚖','Financial ratios','আর্থিক অনুপাত',pRatio,'Business strength','ব্যবসার সক্ষমতা'],
+['xfore','🔮','Cash forecast','নগদ পূর্বাভাস',pFore,'What-if planning','পরিকল্পনা'],
+['xage','💬','Collection centre','আদায় কেন্দ্র',pAge,'Reminders','তাগাদা'],
+['xstock','📦','Stock alerts','স্টক সতর্কতা',pStock,'Reorder list','অর্ডার তালিকা'],
+['xcount','💵','Daily cash count','নগদ গণনা',pCount,'Match the drawer','ক্যাশ মেলান'],
+['xloan','🏦','Loans & instalments','ঋণ ও কিস্তি',pLoan,'EMI schedules','কিস্তি সূচি'],
+['xquote','📝','Quotations','কোটেশন',pQuote,'Print & send','প্রিন্ট ও পাঠান'],
+['xzakat','🌙','Zakat calculator','যাকাত হিসাব',pZakat,'From your balances','ব্যালেন্স থেকে'],
+['xnotes','📒','Notebook','নোটবুক',pNotes,'Business notes','ব্যবসার নোট'],
+['xcheck','🩺','Books health check','হিসাব যাচাই',pCheck,'Find mistakes','ভুল খুঁজুন'],
+['xyear','🏆','Year report','বার্ষিক প্রতিবেদন',pYear,'Print / PDF','প্রিন্ট / PDF'],
+['xbreak','🎯','Break-even & pricing','ব্রেক-ইভেন ও দাম',pBreak,'Set better prices','সঠিক দাম']];
+const CSS=`.xs-alert{display:flex;width:100%;gap:12px;align-items:center;text-align:left;font:inherit;color:var(--text);background:var(--surface2,transparent);border:1px solid var(--line);border-left:4px solid #d97706;border-radius:14px;padding:11px 14px;margin-top:8px;cursor:pointer}.xs-alert.bad{border-left-color:#dc2626}.xs-alert i{font-style:normal;font-size:20px}.xs-alert span{flex:1;min-width:0;overflow-wrap:anywhere}.xs-alert small{display:block;color:var(--muted)}
+.xs-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.xs-tile{font:inherit;text-align:left;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;cursor:pointer;box-shadow:var(--shadow);transition:transform .18s,border-color .18s}.xs-tile:hover{transform:translateY(-3px);border-color:var(--brand)}.xs-tile i{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;font-style:normal;font-size:23px;background:linear-gradient(135deg,#4f46e5,#0f766e);color:#fff;margin-bottom:10px}.xs-tile b,.xs-tile small{display:block}.xs-tile small{color:var(--muted)}.xs-tile.tier-locked{opacity:.65}
+.xs-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.xs-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.xs-dow{text-align:center;font-size:11px;font-weight:700;color:var(--muted)}.xs-day{font:inherit;color:var(--text);min-height:66px;min-width:0;padding:4px;border:1px solid var(--line);border-radius:11px;background:color-mix(in srgb,#ef4444 var(--heat),var(--surface));display:flex;flex-direction:column;align-items:flex-start;cursor:pointer;overflow:hidden}.xs-day.now{border:2px solid var(--brand)}.xs-day.sel{outline:3px solid var(--brand)}.xs-day em{font-style:normal;font-size:10.5px;line-height:1.35;white-space:nowrap}.xs-day em.in{color:#047857}.xs-day em.out{color:#b91c1c}[data-theme=dark] .xs-day em.in{color:#34d399}[data-theme=dark] .xs-day em.out{color:#fca5a5}
+.xs-scroll{overflow-x:auto}.xs-bars{display:flex;gap:6px;min-width:520px;margin:6px 0}.xs-bars>div{flex:1;text-align:center}.xs-bars>div>div{height:170px;display:flex;align-items:flex-end;justify-content:center;gap:3px}.xs-bars i{width:42%;max-width:22px;border-radius:6px 6px 0 0;background:#0f766e}.xs-bars i.out{background:#f87171}.xs-bars small{font-size:10.5px;color:var(--muted);white-space:nowrap}
+.xs-ratios{grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}.xs-ratio b,.xs-big{display:block;font-size:30px;margin:6px 0;overflow-wrap:anywhere}.xs-big small{font-size:14px;font-weight:500;color:var(--muted)}.xs-tag{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--line)}.xs-tag.ok{background:#d1fae5;color:#065f46}.xs-tag.warn{background:#fef3c7;color:#92400e}.xs-neg{color:#dc2626!important}.xs-wide{grid-column:1/-1}
+.xs-line{border-bottom:1px solid var(--line);padding:10px 0}.xs-prom input{max-width:160px}.xs-notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-bottom:12px}.xs-qline{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;margin-top:8px}.xs-check{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.xs-check input{width:18px!important}.xs-check span{flex:1}.xs-note p{white-space:pre-wrap;overflow-wrap:anywhere}.xs-note.pin{border-color:var(--brand)!important}.kd-page textarea{width:100%}.xs-empty{padding:8px 0}
+@media(max-width:520px){.xs-cal{gap:3px}.xs-day{min-height:54px;padding:2px;border-radius:8px}.xs-day em{font-size:8.5px}.xs-qline{grid-template-columns:1fr 1fr auto}.xs-qline input:first-child{grid-column:1/-1}}`;
+let busy=false;
+function draw(id){const x=PAGES.find(q=>q[0]===id),el=G(id);if(busy||!x||!el||el.classList.contains('hide'))return;busy=true;try{x[4](el)}catch(e){console.error(e)}finally{busy=false}}
+function install(){const main=G('main'),side=G('sidebar');if(!main||!side||G('xhub'))return;
+ const st=D.createElement('style');st.id='kfm-suite-css';st.textContent=CSS;D.head.appendChild(st);
+ PAGES.forEach(x=>{const s=D.createElement('section');s.className='page hide kd-page';s.id=x[0];main.appendChild(s)});
+ const g=D.createElement('div');g.className='nav-grp';g.dataset.g='adv';
+ g.innerHTML=`<div class="nav-label"><span data-en="Advanced" data-bn="অ্যাডভান্সড">${T('Advanced','অ্যাডভান্সড')}</span></div><div class="nav-items">${PAGES.map(i=>`<button class="nav-btn" data-page="${i[0]}"><span class="ico">${i[1]}</span><span data-en="${i[2]}" data-bn="${i[3]}">${T(i[2],i[3])}</span></button>`).join('')}</div>`;
+ const first=side.querySelector('.nav-grp');if(first)first.after(g);else side.appendChild(g);
+ g.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+ const sp=window.showPage;window.showPage=function(p){const r=sp.apply(this,arguments);draw(p);return r};
+ const ra=window.renderAll;window.renderAll=function(){const r=ra.apply(this,arguments);draw(currentPage);return r};
+ try{syncTierLocks()}catch(e){}}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',install);else install();
+})();
+</script>
+<style id="kfm-login-v4">
+/* New sign-in design. Doubled id so it wins over the older sign-in themes. Delete this block to restore the old look. */
+html:root #authGate#authGate{--n-bg:#f5f6fc;--n-card:#fff;--n-text:#141a33;--n-mute:#5d6785;--n-line:#dfe3f1;--n-field:#f7f8fd;--n-acc:#4f46e5;background:var(--n-bg)!important;color:var(--n-text)!important;padding:0!important;display:block!important;overflow:auto}
+html:root[data-theme=dark] #authGate#authGate{--n-bg:#0d1022;--n-card:#161a33;--n-text:#eef0ff;--n-mute:#a8afd1;--n-line:#2e355e;--n-field:#1e2342;--n-acc:#8b93ff}
+html:root #authGate#authGate.hide{display:none!important}
+html:root #authGate#authGate::before,html:root #authGate#authGate::after,html:root #authGate#authGate .ap-bg,html:root #authGate#authGate .kl-f{display:none!important}
+html:root #authGate#authGate .ap-wrap{position:relative;width:100%!important;max-width:none!important;min-height:100%;margin:0!important;display:flex;flex-direction:column;align-items:center;padding:0 16px 24px;box-sizing:border-box;isolation:isolate}
+html:root #authGate#authGate .ap-wrap::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:290px;border-radius:0 0 36px 36px;background:radial-gradient(420px 260px at 100% 0,rgba(45,212,191,.45),transparent 70%),linear-gradient(135deg,#1e1b4b,#3730a3 55%,#0f766e)}
+html:root #authGate#authGate .ap-wrap>:is(.ap-card,.ap-foot,.ap-legal){width:100%;max-width:420px;box-sizing:border-box}
+html:root #authGate#authGate .ap-logo{width:68px!important;height:68px!important;margin:62px auto 12px!important;border-radius:20px!important;box-shadow:0 0 0 3px rgba(255,255,255,.3),0 14px 30px rgba(0,0,0,.35)!important}
+html:root #authGate#authGate :is(h1,#authTitle){color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:none!important;font-size:25px!important;margin:0!important;text-align:center}
+html:root #authGate#authGate .ap-sub{color:#d9dcff!important;margin:6px 0 18px!important;font-size:14px!important;text-align:center}
+html:root #authGate#authGate .kl-wel{display:none}
+html:root #authGate#authGate .ap-card{display:flex;flex-direction:column;background:var(--n-card)!important;border:1px solid var(--n-line)!important;border-radius:24px!important;padding:20px!important;box-shadow:0 22px 55px rgba(30,27,75,.22)!important;color:var(--n-text)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-align:left}
+html:root #authGate#authGate.ap-pending .ap-card{display:none}
+html:root #authGate#authGate #authForm{order:1}
+html:root #authGate#authGate #authStatus{order:2}
+html:root #authGate#authGate .ap-or{order:3;margin:16px 0 12px!important;color:var(--n-mute)!important;background:none!important}
+html:root #authGate#authGate .ap-or span{color:var(--n-mute)!important}
+html:root #authGate#authGate .ap-or:before,html:root #authGate#authGate .ap-or:after{background:var(--n-line)!important}
+html:root #authGate#authGate .ap-social{order:4;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+html:root #authGate#authGate .ap-pair{display:contents}
+html:root #authGate#authGate .ap-social .ap-sb{min-height:48px!important;padding:6px 8px!important;gap:8px;font-size:13px!important;font-weight:700;border-radius:13px!important;background:var(--n-field)!important;color:var(--n-text)!important;border:1px solid var(--n-line)!important;box-shadow:none!important;text-shadow:none!important}
+html:root #authGate#authGate .ap-social .ap-sb span{color:inherit!important;min-width:0}
+html:root #authGate#authGate .ap-social .ap-sb:hover{border-color:var(--n-acc)!important;transform:translateY(-1px)}
+html:root #authGate#authGate .ap-group{display:grid;gap:12px;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible;backdrop-filter:none!important}
+html:root #authGate#authGate .ap-row{min-height:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+html:root #authGate#authGate .ap-row.hide{display:none!important}
+html:root #authGate#authGate .ap-fl{color:var(--n-mute)!important;font-size:13px!important;margin:0 0 5px 2px;text-shadow:none!important}
+html:root #authGate#authGate .ap-row input{width:100%;box-sizing:border-box;min-height:50px!important;padding:0 46px 0 14px!important;font-size:16px!important;border:1.5px solid var(--n-line)!important;border-radius:13px!important;background:var(--n-field)!important;color:var(--n-text)!important;-webkit-text-fill-color:var(--n-text)!important;caret-color:var(--n-acc)}
+html:root #authGate#authGate .ap-row input:focus{border-color:var(--n-acc)!important;box-shadow:0 0 0 4px rgba(99,102,241,.2)!important}
+html:root #authGate#authGate .ap-row input:-webkit-autofill{box-shadow:0 0 0 40px var(--n-field) inset!important}
+html:root #authGate#authGate .ap-row input::placeholder{color:var(--n-mute)!important;-webkit-text-fill-color:var(--n-mute);opacity:.65}
+html:root #authGate#authGate .ap-eye{right:6px!important;bottom:7px!important;color:var(--n-mute)!important}
+html:root #authGate#authGate .ap-opts{margin:10px 2px 12px!important;flex-wrap:wrap}
+html:root #authGate#authGate .ap-chk,html:root #authGate#authGate .ap-chk span,html:root #authGate#authGate .ap-metert{color:var(--n-mute)!important;text-shadow:none!important}
+html:root #authGate#authGate .ap-chk input{accent-color:#4f46e5!important}
+html:root #authGate#authGate .ap-link{color:var(--n-acc)!important;text-shadow:none!important;font-weight:700}
+html:root #authGate#authGate .ap-go{width:100%;min-height:52px!important;background:linear-gradient(120deg,#4f46e5,#0f766e)!important;color:#fff!important;border:0!important;border-radius:14px!important;box-shadow:0 10px 24px rgba(79,70,229,.35)!important;font-size:16.5px!important}
+html:root #authGate#authGate .ap-go :is(span,svg){color:#fff!important}
+html:root #authGate#authGate .ap-status{color:#d11a5a!important;text-shadow:none!important}
+html:root #authGate#authGate .ap-foot{color:var(--n-mute)!important;margin:16px 0 0!important;text-align:center;text-shadow:none!important}
+html:root #authGate#authGate .ap-foot span{color:var(--n-mute)!important}
+html:root #authGate#authGate .ap-legal{color:var(--n-mute)!important;margin:8px 0 0!important;text-align:center;text-shadow:none!important}
+html:root #authGate#authGate .ap-trial{width:100%;max-width:420px;box-sizing:border-box;background:var(--n-card)!important;color:var(--n-text)!important;border:1px dashed var(--n-acc)!important}
+html:root #authGate#authGate .ap-lang{position:absolute;background:rgba(255,255,255,.15)!important;border:1px solid rgba(255,255,255,.35)!important}
+html:root #authGate#authGate .ap-lang button{color:#fff!important;background:transparent!important}
+html:root #authGate#authGate .ap-lang button.on{background:#fff!important;color:#3730a3!important}
+@media(min-width:900px){
+html:root #authGate#authGate .ap-wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:1fr auto auto auto auto auto 1fr;align-content:stretch;column-gap:0;padding:0}
+html:root #authGate#authGate .ap-wrap::before{right:auto;bottom:0;height:auto;width:51.22%;border-radius:0 40px 40px 0}
+html:root #authGate#authGate .ap-wrap>:is(.ap-logo,.ap-spin,h1,.ap-sub,.kl-wel){grid-column:1;justify-self:start;margin-left:clamp(32px,6vw,96px)!important;text-align:left}
+html:root #authGate#authGate .ap-logo{grid-row:2;width:92px!important;height:92px!important;margin-top:0!important;margin-bottom:24px!important}
+html:root #authGate#authGate h1{grid-row:3;font-size:clamp(32px,3.4vw,46px)!important;line-height:1.15!important;max-width:11em}
+html:root #authGate#authGate .ap-sub{grid-row:4;font-size:17px!important;margin-top:14px!important}
+html:root #authGate#authGate .kl-wel{display:block;grid-row:5;max-width:420px;margin-right:24px}
+html:root #authGate#authGate .kl-wel p{color:#fff!important;text-align:left}
+html:root #authGate#authGate .kl-wel .kl-chips{justify-content:flex-start}
+html:root #authGate#authGate .ap-wrap>:is(.ap-card,.ap-foot,.ap-legal,.ap-trial){grid-column:2;justify-self:center;width:min(420px,calc(100% - 48px))}
+html:root #authGate#authGate .ap-card{grid-row:1/5;align-self:end;margin-top:64px!important}
+html:root #authGate#authGate .ap-trial{grid-row:5}
+html:root #authGate#authGate .ap-foot{grid-row:6;align-self:start}
+html:root #authGate#authGate .ap-legal{grid-row:7;align-self:start;padding-bottom:20px}
+html:root #authGate#authGate :is(h1,#authTitle){text-align:left!important}
+html:root #authGate#authGate .ap-lang{background:var(--n-card)!important;border-color:var(--n-line)!important}
+html:root #authGate#authGate .ap-lang button{color:var(--n-mute)!important}
+html:root #authGate#authGate .ap-lang button.on{background:#4f46e5!important;color:#fff!important}
+html:root #authGate#authGate .ap-wrap>:is(h1,#authTitle){margin-left:clamp(32px,6vw,96px)!important;margin-right:24px!important}
+html:root #authGate#authGate .ap-wrap>:is(h1,#authTitle){font-size:clamp(32px,3.4vw,46px)!important;max-width:11em}
+}
+</style>
+<script id="kfm-team-js">
+/* ===== Team book: members work directly in the admin's books, inside their role's limits ===== */
+(function(){
+'use strict';
+if(window.__kfmTeam)return;window.__kfmTeam=1;
+const D=document,G=id=>D.getElementById(id);
+const bn=()=>{try{return settings.lang==='bn'}catch(e){return false}},T=(en,b)=>bn()?b:en;
+/* the permission table shown in the admin panel: add, edit/delete, close period, export & reports, manage users */
+const PERM={owner:[1,1,1,1,1],manager:[1,1,1,1,0],accountant:[1,1,0,1,0],auditor:[0,0,0,1,0],cashier:[1,0,0,0,0],operator:[1,0,0,0,0],viewer:[0,0,0,1,0]};
+const NAME={owner:'Owner',manager:'Manager',accountant:'Accountant',auditor:'Auditor',cashier:'Cashier',operator:'Operator',viewer:'Viewer'};
+const IX={add:0,edit:1,close:2,export:3,manage:4};
+const REPORTS='reports,statements,trialbalance,balance,cashflow,caprev,partystatements,tbreports,tbeq,audittrail,xpl,xratio,xfore,xyear'.split(',');
+const SENDS=r=>PERM[r]&&(PERM[r][0]||PERM[r][1]);
+const S={uid:null,role:undefined,info:undefined,mode:null,book:null,base:null,synced:false,pushing:false,stash:undefined,err:'',off:[],offBook:null,offData:null,roles:{}};
+const live=()=>{try{return !!(S.mode&&S.uid&&fbUser&&fbUser.uid===S.uid&&activeScopeUid===S.uid)}catch(e){return false}};
+const own=()=>S.mode==='seat'&&live()&&!!PERM[S.role];
+const can=k=>!own()||!!PERM[S.role][IX[k]];
+const stable=v=>Array.isArray(v)?'['+v.map(stable).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}':JSON.stringify(v===undefined?null:v);
+const parse=s=>{try{return JSON.parse(s)}catch(e){return null}};
+const copy=v=>JSON.parse(JSON.stringify(v));
+const ref=p=>fb.db.ref(p);
+const KINDS={debtors:1,creditors:1,products:1,staff:1,kinvoices:1,xquotes:1,xloans:1,receipts:1,vouchers:1,memos:1,tasks:1,recurring:1};
+
+/* ---------- three-way merge: what this device last saw, what it has now, what the server has ---------- */
+const NAMED={debtors:1,creditors:1,products:1};
+const idOf=(kind,x)=>{if(!x||typeof x!=='object')return stable(x);if(NAMED[kind]&&x.name)return'n'+String(x.name).trim().toLowerCase();return x.id!=null?'i'+x.id:x.key!=null?'k'+x.key:stable(x)};
+function index(kind,list){const m=new Map(),seen={};(list||[]).forEach(x=>{const k=idOf(kind,x),n=seen[k]=(seen[k]||0)+1;m.set(n>1?k+'#'+n:k,x)});return m}
+function fields(b,l,r){const o={};new Set(Object.keys(r).concat(Object.keys(l))).forEach(k=>{const v=stable(l[k])===stable(b[k])?r[k]:l[k];if(v!==undefined)o[k]=v});return o}
+function mergeItem(kind,b,l,r){
+ if(kind==='debtors'||kind==='creditors'){const o=fields(b||{},l,r);o.txns=mergeList('txn',(b&&b.txns)||[],l.txns||[],r.txns||[]);o.amount=pBal(o);return o}
+ if(kind==='products'&&b){const o=fields(b,l,r);o.qty=Math.round((Number(r.qty||0)+Number(l.qty||0)-Number(b.qty||0))*1000)/1000;return o}
+ return r}
+function mergeList(kind,b,l,r){const B=index(kind,b),L=index(kind,l),R=index(kind,r),out=[];
+ new Set([...R.keys(),...L.keys()]).forEach(k=>{const x=B.get(k),y=L.get(k),z=R.get(k);
+  if(y!==undefined&&z!==undefined){if(stable(y)===stable(z)||(x!==undefined&&stable(y)===stable(x)))out.push(z);else if(x!==undefined&&stable(z)===stable(x))out.push(y);else out.push(mergeItem(kind,x,y,z))}
+  /* only on one side: new there stays, otherwise the other side deleted it */
+  else if(x===undefined)out.push(y!==undefined?y:z)});
+ return out}
+const isList=v=>Array.isArray(v)&&v.every(x=>x&&typeof x==='object');
+function merge3(b,l,r,canEdit){const bx=b.extra||{},lx=l.extra||{},rx=r.extra||{},extraOut={};
+ new Set([...Object.keys(rx),...Object.keys(lx)]).forEach(k=>{const x=bx[k],y=lx[k],z=rx[k];let v;
+  if(k==='log'){const m=new Map();[...(z||[]),...(y||[])].forEach(i=>m.set(stable(i),i));v=[...m.values()].sort((a,c)=>(a.t||0)-(c.t||0)).slice(-500)}
+  else if(isList(y===undefined?[]:y)&&isList(z===undefined?[]:z))v=mergeList(k,x||[],y||[],z||[]);
+  else if(z===undefined)v=y;
+  else if(x===undefined||!canEdit||stable(y)===stable(x))v=z;
+  else v=y===undefined?z:y;
+  if(v!==undefined)extraOut[k]=v});
+ return{entries:mergeList('entry',b.entries,l.entries,r.entries),extra:extraOut}}
+
+/* ---------- the shared book ---------- */
+const EMPTY=()=>({entries:[],extra:{}});
+const blank=()=>({debtors:[],creditors:[],products:[],receipts:[],vouchers:[]});
+const bkey=uid=>'kfm_tbase_'+uid,skey=uid=>'kfm_seat_'+uid;
+const mine=()=>copy({entries,extra});
+function fromServer(val){if(!val)return null;const en=JSON.parse(val.entries||'[]'),ex=JSON.parse(val.extra||'{}'),gone=new Set(val.deleted||[]);return{entries:en.filter(e=>!gone.has(e.id)),extra:ex}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(entries));localStorage.setItem(EXTRA,JSON.stringify(extra));localStorage.setItem(bkey(S.uid),JSON.stringify({book:S.book,base:S.base}))}catch(e){toast(T('Browser storage is full.','ব্রাউজারের জায়গা শেষ।'))}}
+function show(m){const was=stable(mine());if(stable(m)===was)return false;entries=m.entries;extra=Object.assign(S.mode==='seat'?blank():{},m.extra);try{applyCustomAccounts()}catch(e){}try{snapPrev()}catch(e){}return true}
+function onBook(val){if(!live())return;if(S.pushing){S.stash=val;return}
+ let rem;try{rem=fromServer(val)}catch(e){return}   /* never overwrite a book that cannot be read */
+ const base=rem?S.base:EMPTY(),r=rem||EMPTY(),m=merge3(base,mine(),r,can('edit'));
+ S.base=copy(r);S.synced=true;S.err='';const changed=show(m);persist();
+ try{syncMsg=(S.mode==='seat'?'Team book':'Shared with team')+' · synced '+new Date().toLocaleTimeString()}catch(e){}
+ if(changed)try{renderAll()}catch(e){console.error(e)}
+ if(stable(m)!==stable(r))later();refreshPage()}
+function push(){if(!live()||!S.synced||(S.mode==='seat'&&!SENDS(S.role)))return;if(S.pushing){later();return}
+ const sent=mine(),base=copy(S.base),book=S.book,uid=S.uid,edit=can('edit');
+ if(stable(merge3(base,sent,base,edit))===stable(base))return;
+ S.pushing=true;S.stash=undefined;
+ const done=(err,ok,snap)=>{if(S.uid!==uid||S.book!==book)return;S.pushing=false;
+  if(err||!ok){S.err=(err&&err.message)||'not saved';toast(T('Could not save to the team book. Check the connection and database rules.','দলের হিসাবে সেভ হয়নি। সংযোগ ও ডাটাবেস রুলস দেখুন।'));if(S.stash!==undefined)onBook(S.stash);refreshPage();return}
+  if(!live())return;const r=fromServer(snap.val())||EMPTY(),typed=stable(mine())!==stable(sent),m=merge3(sent,mine(),r,edit);
+  S.base=copy(r);S.err='';const changed=show(m);persist();if(changed)try{renderAll()}catch(e){}if(typed)later();refreshPage()};
+ try{ref('kfm/'+book).transaction(cur=>{let rem;try{rem=fromServer(cur)}catch(e){return}
+   const m=merge3(rem?base:EMPTY(),sent,rem||EMPTY(),edit),have=new Set(m.entries.map(e=>e.id)),gone=new Set((cur&&cur.deleted)||[]);
+   if(rem)base.entries.forEach(e=>{if(!have.has(e.id))gone.add(e.id)});
+   return{entries:JSON.stringify(m.entries),extra:JSON.stringify(m.extra),updatedAt:Date.now(),deleted:[...gone].filter(id=>!have.has(id))}},done,false)}
+ catch(e){done(e)}}
+let timer;const later=()=>{clearTimeout(timer);timer=setTimeout(push,700)};
+
+function watchBook(){if(S.offData)S.offData();const r=ref('kfm/'+S.book),f=r.on('value',s=>onBook(s.val()),e=>{S.err=e.message;toast(T('Cannot open the team book. Publish the new database rules.','দলের হিসাব খোলা যাচ্ছে না। নতুন ডাটাবেস রুলস Publish করুন।'));refreshPage()});S.offData=()=>{r.off('value',f);S.offData=null}}
+function useTeamKeys(){const id=S.uid+'_team';KEY=scopedKey('kfm_entries_v1',id);EXTRA=scopedKey('kfm_pro_extra_v1',id);BASEK=scopedKey('kfm_base',id);TSK=scopedKey('kfm_local_ts',id)}
+function enter(mode,book){clearTimeout(pushT);S.mode=mode;S.book=book;S.synced=false;S.pushing=false;
+ const kept=parse(localStorage.getItem(bkey(S.uid)));
+ if(mode==='seat'){window.kfmSeat=true;useTeamKeys();const same=kept&&kept.book===book;
+  /* the member's own books stay where they are; only the team copy is loaded */
+  entries=(same&&parse(localStorage.getItem(KEY)))||[];extra=Object.assign(blank(),(same&&parse(localStorage.getItem(EXTRA)))||{});lastDel=[];baseIds=new Set();
+  S.base=same?kept.base:EMPTY();try{localStorage.setItem(skey(S.uid),JSON.stringify({book,role:S.role}))}catch(e){}
+  persist();try{applyCustomAccounts()}catch(e){}try{snapPrev()}catch(e){}try{renderAll()}catch(e){}
+  toast(T('You are now working in the admin’s books.','আপনি এখন অ্যাডমিনের হিসাবে কাজ করছেন।'))}
+ else S.base=kept&&kept.book===book?kept.base:{entries:copy(entries.filter(e=>baseIds.has(e.id))),extra:{}};
+ try{window.kfmPlanRefresh&&window.kfmPlanRefresh()}catch(e){}watchBook();showNav();setTimeout(guardPage,0)}
+/* leaving the team: remove the copy of the admin's books from this device and start clean */
+function leave(){clearTimeout(timer);clearTimeout(pushT);if(S.offData)S.offData();S.mode=null;
+ try{useTeamKeys();[KEY,EXTRA,BASEK,TSK,skey(S.uid),bkey(S.uid)].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}
+function decide(){if(!S.uid||S.info===undefined||S.role===undefined||activeScopeUid!==S.uid)return;
+ const book=S.info&&S.info.uid,want=!book?null:book===S.uid?'host':PERM[S.role]?'seat':null;
+ if(S.mode==='seat'){if(want!=='seat'||book!==S.book)leave();else{try{localStorage.setItem(skey(S.uid),JSON.stringify({book,role:S.role}))}catch(e){}if(!S.offData)watchBook()}return}
+ if(S.mode==='host'&&want!=='host'){if(S.offData)S.offData();S.mode=null;clearTimeout(timer)}
+ if(want&&S.mode!==want)enter(want,book);showNav()}
+
+/* ---------- connect ---------- */
+function stop(){S.off.forEach(f=>f());if(S.offData)S.offData();if(S.offBook)S.offBook();clearTimeout(timer);window.kfmSeat=false;Object.assign(S,{off:[],role:undefined,info:undefined,mode:null,book:null,base:null,synced:false,pushing:false,err:'',roles:{}})}
+function listen(path,cb){const r=ref(path),f=r.on('value',s=>{cb(s.val());showNav();refreshPage()},()=>{});S.off.push(()=>r.off('value',f))}
+function listenBook(){if(S.offBook)S.offBook();const r=ref('teamBook'),f=r.on('value',s=>{S.info=s.val();decide();showNav();refreshPage()},()=>{});S.offBook=()=>{r.off('value',f);S.offBook=null}}
+function connect(){let uid=null;try{uid=fb&&fbUser&&!(typeof guestOn==='function'&&guestOn())?fbUser.uid:null}catch(e){}
+ if(uid===S.uid){if(uid)decide();return}stop();S.uid=uid;showNav();if(!uid||activeScopeUid!==uid){S.uid=null;return}
+ /* a member who was already in the team opens the team book at once, also offline */
+ const c=parse(localStorage.getItem(skey(uid)));if(c&&PERM[c.role]){S.role=c.role;S.info={uid:c.book};enter('seat',c.book)}
+ let managing=false;
+ listenBook();
+ listen('roles/'+uid,role=>{const had=S.role;S.role=role;
+  if(role!=='owner')managing=false;else if(!managing){managing=true;listen('roles',v=>S.roles=v||{})}
+  if(role&&role!==had)listenBook();
+  if(!role&&S.mode==='seat'){leave();return}decide();setTimeout(guardPage,0)})}
+
+/* ---------- role permissions ---------- */
+const deny={add:['Your role cannot add entries.','আপনার রোলে এন্ট্রি যোগ করার অনুমতি নেই।'],edit:['Your role cannot edit or delete.','আপনার রোলে পরিবর্তন বা মোছার অনুমতি নেই।'],close:['Your role cannot close a period.','আপনার রোলে হিসাব বন্ধ (Close period) করার অনুমতি নেই।'],export:['Your role cannot export or open reports.','আপনার রোলে রিপোর্ট বা এক্সপোর্টের অনুমতি নেই।']};
+const say=k=>{const m=T(...deny[k]);toast(m);setTimeout(()=>toast(m),60)};
+const kid=x=>x&&typeof x==='object'?(x.id!=null?'i'+x.id:x.key!=null?'k'+x.key:stable(x)):stable(x);
+const same=(a,b)=>stable(a)===stable(b);
+const without=(o,keys)=>{const c=Object.assign({},o);keys.forEach(k=>delete c[k]);return c};
+/* changes that happen as a side effect of adding an entry, allowed for add-only roles */
+function sideEffect(kind,a,b){
+ if(kind==='debtors'||kind==='creditors'){const now=new Map((b.txns||[]).map(t=>[kid(t),t]));return(a.txns||[]).every(t=>same(t,now.get(kid(t))))&&same(without(a,['txns','amount']),without(b,['txns','amount']))}
+ if(kind==='products')return same(without(a,['qty']),without(b,['qty']));
+ if(kind==='recurring')return same(without(a,['next','last']),without(b,['next','last']));
+ return false}
+const isClosing=x=>!!x&&(x.module==='closing'||/^Closing/.test(x.note||''));
+/* returns the list with every change the role may not make undone */
+function checkList(kind,prev,now,hit){const old=new Map(prev.map(x=>[kid(x),x])),have=new Set(now.map(kid)),out=[];
+ now.forEach(x=>{const o=old.get(kid(x));
+  if(!o){const closing=kind==='closings'||(kind==='entry'&&isClosing(x));
+   if(closing&&!can('close'))hit.close=1;else if(!can('add'))hit.add=1;else out.push(x)}
+  else if(same(o,x)||can('edit')||(can('add')&&sideEffect(kind,o,x)))out.push(x);
+  else{hit.edit=1;out.push(o)}});
+ if(!can('edit'))prev.forEach((o,i)=>{if(!have.has(kid(o))&&o&&(o.id!=null||o.key!=null)){hit.edit=1;out.splice(Math.min(i,out.length),0,o)}});
+ return out}
+function guard(){if(!own()||(can('add')&&can('edit')&&can('close')))return;
+ const was=parse(localStorage.getItem(KEY)),wx=parse(localStorage.getItem(EXTRA))||{};if(!Array.isArray(was))return;
+ const hit={},fixed=checkList('entry',was,entries,hit);
+ if(Object.keys(hit).length){const back=new Set(fixed.map(e=>e.id));lastDel=lastDel.filter(id=>!back.has(id));entries=fixed}
+ Object.keys(KINDS).concat('accounts','closings').forEach(k=>{if(k==='entry'||!Array.isArray(extra[k])&&!Array.isArray(wx[k]))return;
+  const h={},list=checkList(k,wx[k]||[],extra[k]||[],h);if(Object.keys(h).length){extra[k]=list;Object.assign(hit,h)}});
+ const first=['close','edit','add'].find(k=>hit[k]);if(first)say(first)}
+const blockedPage=p=>(!can('export')&&REPORTS.includes(p))||(!can('add')&&(p==='entry'||p==='pos'))||(!can('close')&&p==='closings');
+function guardPage(){let p;try{p=currentPage}catch(e){return}if(p&&blockedPage(p))showPage('dashboard')}
+function paint(){const o=own(),c=D.body.classList;c.toggle('role-noadd',o&&!can('add'));c.toggle('role-noexport',o&&!can('export'));c.toggle('role-noclose',o&&!can('close'))}
+function wrapActions(){
+ const print=window.print.bind(window);window.print=()=>can('export')?print():say('export');
+ const click=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download&&!can('export'))return say('export');return click.apply(this,arguments)};
+ D.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button,a');if(!t)return;
+  const k=t.id==='kfmPostClosing'&&!can('close')?'close':t.matches('a[download]')&&!can('export')?'export':'';
+  if(k){e.preventDefault();e.stopImmediatePropagation();say(k)}},true);
+ const css=D.createElement('style');css.textContent=REPORTS.map(p=>`body.role-noexport [data-page="${p}"],body.role-noexport [data-goto="${p}"]`).join(',')+',body.role-noexport [data-print],body.role-noadd [data-page="entry"],body.role-noadd [data-goto="entry"],body.role-noadd [data-page="pos"],body.role-noclose [data-page="closings"],body.role-noclose [data-goto="closings"]{display:none!important}';D.head.appendChild(css)}
+
+/* ---------- pages ---------- */
+const shown=id=>{const p=G(id);return p&&!p.classList.contains('hide')?p:null};
+const allowed=()=>[['add','Add entries','এন্ট্রি যোগ'],['edit','Edit / delete','পরিবর্তন / মোছা'],['close','Close period','হিসাব বন্ধ'],['export','Export & reports','রিপোর্ট ও এক্সপোর্ট'],['manage','Manage users','ইউজার পরিচালনা']].map(a=>(can(a[0])?'✓ ':'✕ ')+T(a[1],a[2])).join(' &nbsp; ');
+function membersPage(p){if(S.role!=='owner'){p.innerHTML='';return}
+ const names={};entries.forEach(e=>{if(e.teamBy)names[e.teamBy.uid]=e.teamBy.name});
+ const L=Object.entries(S.roles).filter(([u,r])=>u!==S.uid&&r!=='owner'&&r!=='admin'&&NAME[r]);
+ p.innerHTML=`<div class="pagehead"><div><h2>${T('Team members','দলের সদস্য')}</h2><p>${T('Change a member’s role. New members are added by the admin.','সদস্যের রোল বদলান। নতুন সদস্য যোগ করেন অ্যাডমিন।')}</p></div></div>
+ <div class="panel">${L.length?L.map(([u,r])=>`<div class="kd-item xs-line"><div><b>${esc(names[u]||T('No entries yet','এখনো এন্ট্রি নেই'))}</b><small>ID: ${esc(u)}</small></div><select data-mr="${esc(u)}" style="width:auto">${Object.keys(NAME).filter(k=>k!=='owner').map(k=>`<option value="${k}"${k===r?' selected':''}>${NAME[k]}</option>`).join('')}</select></div>`).join(''):`<p class="muted">${T('No other members yet.','এখনো অন্য কোনো সদস্য নেই।')}</p>`}</div>`;
+ p.querySelectorAll('select[data-mr]').forEach(el=>el.onchange=()=>{const u=el.dataset.mr,v=el.value;el.blur();ref('roles/'+u).set(v).then(()=>toast(T('Role saved','রোল সেভ হয়েছে'))).catch(e=>{toast(T('Could not save. Check the database rules.','সেভ হয়নি। ডাটাবেস রুলস দেখুন।'));refreshPage()})})}
+function refreshPage(){const m=shown('xmembers');if(m&&!(D.activeElement&&D.activeElement.matches('select[data-mr]')))membersPage(m);
+ const p=shown('xteam');if(!p)return;
+ const head=`<div class="pagehead"><div><h2>${T('Team book','দলের হিসাব')}</h2><p>${S.mode==='seat'?T('You are working in the admin’s books.','আপনি অ্যাডমিনের হিসাবে কাজ করছেন।'):S.mode==='host'?T('Your books are shared with your team.','আপনার হিসাব দলের সাথে শেয়ার করা আছে।'):T('The admin has not shared a team book yet.','অ্যাডমিন এখনো দলের হিসাব শেয়ার করেননি।')}</p></div></div>`;
+ const L=entries.filter(e=>e.teamBy).sort((a,b)=>(b.teamBy.at||0)-(a.teamBy.at||0));
+ p.innerHTML=head+(S.mode==='seat'&&PERM[S.role]?`<div class="panel"><b>${T('Your role','আপনার রোল')}: ${esc(NAME[S.role])}</b><p class="muted">${allowed()}</p></div>`:'')+(S.err?`<div class="panel xs-neg">${esc(S.err)}</div>`:'')+
+ `<div class="panel"><div class="panel-head"><h3>${T('Added by the team','দলের যোগ করা এন্ট্রি')}</h3><span class="pill">${L.length}</span></div>${L.length?L.slice(0,200).map(e=>`<div class="kd-item xs-line"><div><b>${esc(e.desc||'')}</b><small>${esc(e.teamBy.name)} (${esc(NAME[e.teamBy.role]||e.teamBy.role)}) · ${new Date(e.teamBy.at).toLocaleString(bn()?'bn-BD':'en-GB')}</small></div><b>${money(Object.values(e.v||{}).reduce((s,v)=>s+Math.abs(v),0)/2)}</b></div>`).join(''):`<p class="muted">${T('Nothing here yet.','এখনো কিছু নেই।')}</p>`}</div>`}
+const NAV=[['xteam','👥','Team book','দলের হিসাব',()=>PERM[S.role]||S.mode==='host'],['xmembers','🔑','Team members','দলের সদস্য',()=>S.mode==='seat'&&S.role==='owner']];
+function showNav(){paint();const g=D.querySelector('.nav-grp[data-g="team"]');if(!g)return;let any=false;
+ NAV.forEach(n=>{const b=g.querySelector(`[data-page="${n[0]}"]`),on=!!n[4]();any=any||on;if(b)b.style.display=on?'':'none'});g.style.display=any?'':'none'}
+
+/* mark who added a new entry, so the admin can see it */
+function tag(){if(S.mode!=='seat'||!live())return;const was=new Set((parse(localStorage.getItem(KEY))||[]).map(e=>e.id));
+ let n='';try{n=fbUser.displayName||fbUser.email||''}catch(e){}
+ entries.forEach(e=>{if(!was.has(e.id)&&!e.teamBy)e.teamBy={uid:S.uid,name:String(n).slice(0,80),role:S.role,at:Date.now()}})}
+function install(){const main=G('main'),side=G('sidebar');if(!main||!side||G('xteam'))return;
+ NAV.forEach(n=>{const s=D.createElement('section');s.className='page hide kd-page';s.id=n[0];main.appendChild(s)});
+ const g=D.createElement('div');g.className='nav-grp';g.dataset.g='team';
+ g.innerHTML=`<div class="nav-label"><span data-en="Team" data-bn="টিম">${T('Team','টিম')}</span></div><div class="nav-items">${NAV.map(n=>`<button class="nav-btn" data-page="${n[0]}"><span class="ico">${n[1]}</span><span data-en="${n[2]}" data-bn="${n[3]}">${T(n[2],n[3])}</span></button>`).join('')}</div>`;
+ const first=side.querySelector('.nav-grp');if(first)first.after(g);else side.appendChild(g);
+ g.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+ const sp=window.showPage;window.showPage=function(p){if(blockedPage(p)){say(p==='closings'?'close':p==='entry'||p==='pos'?'add':'export');p='dashboard'}const r=sp.call(this,p);if(NAV.some(n=>n[0]===p))refreshPage();return r};
+ const sv=window.save;window.save=function(){try{guard();tag()}catch(e){console.error(e)}return sv.apply(this,arguments)};
+ const pc=window.pushCloud;window.pushCloud=function(){if(live())return push();if(S.mode)return;return pc.apply(this,arguments)};
+ const or=window.onRemote;window.onRemote=function(){if(S.mode)return;return or.apply(this,arguments)};
+ const sf=window.startFreshAccount;window.startFreshAccount=function(){if(S.mode==='seat')return;return sf.apply(this,arguments)};
+ const as=window.activateAccountScope;window.activateAccountScope=function(){const r=as.apply(this,arguments);try{connect()}catch(e){console.error(e)}return r};
+ wrapActions();showNav();setInterval(()=>{connect();paint()},3000);connect();
+ window.kfmTeam={connect,push,merge3,state:S}}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',install);else install();
+})();
+</script>
 </body></html>

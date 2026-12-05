@@ -206,6 +206,42 @@ body{background:radial-gradient(900px 420px at 94% -5%,#39d7bd15,transparent 68%
 </style>
 
 <style id="tier-access-controls">.tier-access{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:color-mix(in srgb,var(--tier-color,var(--acc)) 4%,var(--surface))}.tier-access-head{display:grid;gap:3px;margin-bottom:10px}.tier-access-head b{font-size:12px}.tier-access-head small{color:var(--muted);font-size:10px;line-height:1.4}.tier-access-group{margin:9px 0;padding:8px;border:1px solid var(--line);border-radius:10px}.tier-access-group legend{padding:0 4px;color:var(--tier-color,var(--acc));font-size:10px;font-weight:800}.tier-access-group>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tier-access-option{display:flex!important;align-items:flex-start;gap:6px;min-width:0;color:var(--text);font-size:10px!important;line-height:1.25}.tier-access-option input{width:15px;height:15px;flex:0 0 15px;margin:0;accent-color:var(--tier-color,var(--acc))}@media(max-width:640px){.tier-admin-grid{grid-template-columns:1fr!important}.tier-access-group>div{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+<style id="kfm-admin-login-v4">
+/* Sign-in design matching the main app. Delete this block to restore the old look. */
+html:root #gate.gate{--n-bg:#f5f6fc;--n-card:#fff;--n-text:#141a33;--n-mute:#5d6785;--n-line:#dfe3f1;--n-field:#f7f8fd;--n-acc:#4f46e5;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;min-height:100dvh;padding:0!important;overflow:visible;background:var(--n-bg)!important;color:var(--n-text)}
+html:root[data-theme=dark] #gate.gate{--n-bg:#0d1022;--n-card:#161a33;--n-text:#eef0ff;--n-mute:#a8afd1;--n-line:#2e355e;--n-field:#1e2342;--n-acc:#8b93ff}
+html:root #gate.gate.hide{display:none!important}
+html:root #gate.gate::before,html:root #gate .gbg,html:root #gate .gf{display:none}
+html:root #gate .gwrap{display:flex;flex-direction:column;width:100%;max-width:none;gap:0;align-items:center}
+html:root #gate .gside{width:100%;box-sizing:border-box;text-align:center;color:#fff;padding:34px 20px 62px;border-radius:0 0 36px 36px;background:radial-gradient(420px 260px at 100% 0,rgba(45,212,191,.45),transparent 70%),linear-gradient(135deg,#1e1b4b,#3730a3 55%,#0f766e)}
+html:root #gate .gmark{width:68px;height:68px;margin:0 auto 12px;border-radius:20px;animation:none;box-shadow:0 0 0 3px rgba(255,255,255,.3),0 14px 30px rgba(0,0,0,.35)}
+html:root #gate .gside h1{font-size:27px;color:#fff;margin:0}
+html:root #gate .gside h1 em{background:none;color:#7cf0d8;-webkit-text-fill-color:#7cf0d8}
+html:root #gate .gside p{color:#d9dcff;font-size:14px;margin:8px auto 0}
+html:root #gate .gside ul{display:none}
+html:root #gate .gcard{width:calc(100% - 32px);max-width:420px;box-sizing:border-box;margin:-36px 0 28px;padding:24px;background:var(--n-card);border:1px solid var(--n-line);border-radius:24px;box-shadow:0 22px 55px rgba(30,27,75,.22);backdrop-filter:none}
+html:root #gate .gcard h2{color:var(--n-text)}
+html:root #gate :is(.gsub,.gfoot,.gor,.f label){color:var(--n-mute)}
+html:root #gate .gbadge{background:rgba(99,102,241,.14);color:var(--n-acc)}
+html:root #gate .gin input{min-height:50px;font-size:16px;background:var(--n-field)!important;color:var(--n-text);border:1.5px solid var(--n-line);border-radius:13px!important}
+html:root #gate .gin input:focus{border-color:var(--n-acc)!important;box-shadow:0 0 0 4px rgba(99,102,241,.2)}
+html:root #gate .gbtn{background:linear-gradient(120deg,#4f46e5,#0f766e)!important;box-shadow:0 10px 24px rgba(79,70,229,.35);border-radius:14px!important}
+html:root #gate .gbtn::after{display:none}
+html:root #gate .gin>span,html:root #gate .geye{color:var(--n-text);opacity:.7}
+html:root #gate .gg{background:var(--n-field);color:var(--n-text);border:1px solid var(--n-line)}
+html:root #gate .gg:hover{border-color:var(--n-acc)}
+@media(min-width:900px){
+html:root #gate .gwrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:100dvh;align-items:stretch}
+html:root #gate .gside{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;padding:48px clamp(32px,6vw,96px);border-radius:0 40px 40px 0}
+html:root #gate .gmark{width:92px;height:92px;margin:0 0 24px}
+html:root #gate .gside h1{font-size:clamp(32px,3.6vw,48px)}
+html:root #gate .gside p{font-size:17px;margin:14px 0 24px}
+html:root #gate .gside ul{display:grid}
+html:root #gate .gside li b{background:rgba(255,255,255,.18);color:#fff;box-shadow:none}
+html:root #gate .gcard{align-self:center;justify-self:center;margin:32px 0}
+html:root #gate .gwrap>.gside{width:100%!important;max-width:none!important;justify-self:stretch;align-self:stretch;margin:0}
+}
+</style>
 </head>
 <body>
 
@@ -417,7 +453,7 @@ function vRoles(){
  const U=users(),cnt=k=>U.filter(u=>u.role===k).length;
  $('view').innerHTML=`<div class="rg">${Object.entries(ROLES).filter(([k])=>k!=='none').map(([k,r])=>`<div class="card rc" style="--rc:${r.c}"><b>${r.n}</b><p>${r.d}</p><em>${cnt(k)}</em> <small style="color:var(--muted)">user${cnt(k)===1?'':'s'}</small></div>`).join('')}</div>
  <div class="tw card"><table class="pm"><thead><tr><th>Permission</th>${Object.entries(ROLES).filter(([k])=>k!=='none').map(([k,r])=>`<th>${r.n}</th>`).join('')}</tr></thead><tbody>${PERMS.map((p,i)=>`<tr><td>${p}</td>${Object.entries(ROLES).filter(([k])=>k!=='none').map(([k,r])=>`<td class="${r.p[i]?'y':'n'}">${r.p[i]?'✓':'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
- <div class="note" style="margin-top:14px"><b>Note:</b> roles are saved at <code>roles/&lt;uid&gt;</code> in the database. Assign them in the Users tab. The app does not enforce them until its Firebase rules and screens read this value.</div>`;
+ <div class="note" style="margin-top:14px"><b>Note:</b> roles are saved at <code>roles/&lt;uid&gt;</code> in the database. Assign them in the Users tab. Role holders work in the books shared from the Team tab, following this table. Publish the new database rules first. Add and edit limits are checked by the app; the database only blocks writing for Auditor and Viewer. Owner can change roles of existing members only. Payments & settings stay with Admin.</div>`;
 }
 function vUsers(){
   let L=users().sort((a,b)=>b.createdAt-a.createdAt);
@@ -1033,5 +1069,52 @@ html body{background:var(--bg)!important;color:var(--text)!important}
 html body .side{background:linear-gradient(185deg,#1e1b4b,#312e81 60%,#134e4a)!important}
 html body :is(.btn.pri,nav.on){background:linear-gradient(135deg,#4f46e5,#0f766e)!important;color:#fff!important}
 </style>
+<script id="kfm-team-admin-js">
+/* ===== Admin: share the books with the team and see what members added ===== */
+(function(){
+'use strict';
+const NAME={owner:'Owner',manager:'Manager',accountant:'Accountant',auditor:'Auditor',cashier:'Cashier',operator:'Operator',viewer:'Viewer'};
+const CAN={owner:'দেখা, যোগ, পরিবর্তন/মোছা, হিসাব বন্ধ, রিপোর্ট, ইউজার',manager:'দেখা, যোগ, পরিবর্তন/মোছা, হিসাব বন্ধ, রিপোর্ট',accountant:'দেখা, যোগ, পরিবর্তন/মোছা, রিপোর্ট',auditor:'দেখা, রিপোর্ট',cashier:'দেখা, যোগ',operator:'দেখা, যোগ',viewer:'দেখা, রিপোর্ট'};
+const Q={uid:null,info:null,books:null,err:'',who:'',q:'',offs:[],offBooks:null,book:null};
+const parse=s=>{try{return JSON.parse(s)}catch(e){return null}};
+const amt=e=>Object.values(e.v||{}).reduce((s,v)=>s+Math.abs(v),0)/2;
+const label=u=>{const p=ST.profiles[u]||{};return p.name||p.email||u};
+function list(){const q=Q.q.toLowerCase();return((Q.books&&Q.books.entries)||[]).filter(e=>e.teamBy&&(!Q.who||e.teamBy.uid===Q.who)&&(!q||(e.desc+' '+e.teamBy.name).toLowerCase().includes(q))).sort((a,b)=>(b.teamBy.at||0)-(a.teamBy.at||0))}
+function assets(){const b=Q.books;if(!b)return 0;const keys=['ca','ba','bk','ng','sv','db','in','pe','eqp','fur','ot'].concat(b.accounts.filter(a=>a.type==='Asset').map(a=>a.key));return b.entries.reduce((s,e)=>s+keys.reduce((t,k)=>t+Number((e.v||{})[k]||0),0),0)}
+function watchBooks(){const id=Q.info&&Q.info.uid||null;if(id===Q.book)return;if(Q.offBooks)Q.offBooks();Q.book=id;Q.books=null;Q.offBooks=null;if(!id)return;
+ const r=db.ref('kfm/'+id),f=r.on('value',s=>{const v=s.val()||{},gone=new Set(v.deleted||[]);Q.books={entries:(parse(v.entries||'[]')||[]).filter(e=>!gone.has(e.id)),accounts:(parse(v.extra||'{}')||{}).accounts||[]};if(tab==='team')render()},e=>{Q.err=e.message;if(tab==='team')render()});Q.offBooks=()=>r.off('value',f)}
+function attach(){const uid=isAdmin&&me?me.uid:null;if(uid===Q.uid)return;Q.offs.forEach(f=>f());if(Q.offBooks)Q.offBooks();Object.assign(Q,{offs:[],info:null,books:null,book:null,offBooks:null,err:'',uid});if(!uid)return;
+ const r=db.ref('teamBook'),f=r.on('value',s=>{Q.info=s.val();watchBooks();if(tab==='team')render()},e=>{Q.err=e.message;if(tab==='team')render()});Q.offs.push(()=>r.off('value',f))}
+async function share(){const mineNow=Q.info&&Q.info.uid===me.uid;
+ if(!confirm(mineNow?'দলের সাথে শেয়ার বন্ধ করবেন? সদস্যরা আর আপনার হিসাব দেখতে পাবে না।':'এই অ্যাডমিন অ্যাকাউন্টের পুরো হিসাব (সম্পদ, দেনা, লেনদেন, দেনাদার-পাওনাদার সব) রোল দেওয়া সবাই দেখতে পাবে। চালু করবেন?'))return;
+ try{await db.ref('teamBook').set(mineNow?null:{uid:me.uid});toast(mineNow?'শেয়ার বন্ধ হয়েছে':'দলের সাথে শেয়ার চালু হয়েছে ✓')}catch(e){toast('হয়নি: '+e.message)}}
+function vTeam(){const v=$('view');
+ if(Q.err){v.innerHTML=`<div class="card panel"><h3>ডাটাবেস রুলস দরকার</h3><p class="sub">${esc(Q.err)}</p><p>Firebase → Realtime Database → Rules-এ নতুন <code>database.rules.json</code> বসিয়ে Publish করুন, তারপর পেজটি রিলোড করুন।</p></div>`;return}
+ const on=!!(Q.info&&Q.info.uid),mineNow=on&&Q.info.uid===me.uid,L=list();
+ const members=Object.entries(ST.roles).filter(([u,r])=>NAME[r]);
+ const people=[...new Map(((Q.books&&Q.books.entries)||[]).filter(e=>e.teamBy).map(e=>[e.teamBy.uid,e.teamBy.name]))];
+ v.innerHTML=`<div class="card panel" style="margin-bottom:14px"><h3>${mineNow?'আপনার হিসাব দলের সাথে শেয়ার করা আছে':on?'অন্য অ্যাডমিনের হিসাব শেয়ার করা আছে: '+esc(label(Q.info.uid)):'শেয়ার বন্ধ আছে'}</h3>
+ <p class="sub">রোল দেওয়া সদস্যরা এই হিসাব দেখে। তাদের যোগ করা এন্ট্রি অনুমোদন ছাড়াই সরাসরি আপনার হিসাবে যোগ হয়। আপনি অ্যাপে মুছলে বা বদলালে তাদের কাছেও তাই হবে।</p>
+ <div class="chips">${on?`<span class="chip">মোট সম্পদ: ${money(Math.round(assets()*100)/100)}</span><span class="chip">লেনদেন: ${Q.books?Q.books.entries.length:0}</span>`:''}</div>
+ <p style="margin-top:10px"><button class="btn ${mineNow?'bad':'pri'}" id="tshare">${mineNow?'শেয়ার বন্ধ করুন':'আমার হিসাব দলের সাথে শেয়ার করুন'}</button> <a class="btn" href="index.html" target="_blank" rel="noopener">অ্যাপ খুলুন</a></p></div>
+ <div class="tw card" style="margin-bottom:14px"><table><thead><tr><th>সদস্য</th><th>রোল</th><th>কী করতে পারে</th></tr></thead><tbody>${members.map(([u,r])=>`<tr><td><b>${esc(label(u))}</b></td><td>${NAME[r]}</td><td>${CAN[r]}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">Users ট্যাবে গিয়ে রোল দিন।</td></tr>'}</tbody></table></div>
+ <div class="bar"><select id="twho"><option value="">সবাই</option>${people.map(p=>`<option value="${esc(p[0])}"${p[0]===Q.who?' selected':''}>${esc(p[1])}</option>`).join('')}</select><input id="tq" type="search" placeholder="খুঁজুন…" value="${esc(Q.q)}"><button class="btn" id="tcsv">⇩ CSV</button></div>
+ <div class="tw card"><table><thead><tr><th>কে</th><th>কী</th><th>পরিমাণ</th><th>কখন</th></tr></thead><tbody>${L.slice(0,300).map(e=>`<tr><td><b>${esc(e.teamBy.name)}</b><small>${esc(NAME[e.teamBy.role]||e.teamBy.role)}</small></td><td><b>${esc(e.desc||'')}</b><small>${esc(e.date||'')}</small></td><td>${money(amt(e))}</td><td>${fdt(e.teamBy.at)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">দলের কেউ এখনো এন্ট্রি করেননি।</td></tr>'}</tbody></table></div>`;
+ $('tshare').onclick=share;
+ $('twho').onchange=e=>{Q.who=e.target.value;e.target.blur();render()};
+ $('tq').oninput=e=>{Q.q=e.target.value;const p=e.target.selectionStart;vTeam();const i=$('tq');i.focus();i.setSelectionRange(p,p)};
+ $('tcsv').onclick=()=>csv('kfm-team-entries.csv',[['কে','রোল','তারিখ','বিবরণ','পরিমাণ','কখন']].concat(list().map(e=>[e.teamBy.name,NAME[e.teamBy.role]||e.teamBy.role,e.date,e.desc,amt(e),fdt(e.teamBy.at)])).map(r=>r.map(c=>/^[=+\-@]/.test(String(c))?"'"+c:c)))}
+
+TITLES.team=['দলের হিসাব','শেয়ার, সদস্য, আর কে কী যোগ করেছেন'];
+const side=document.querySelector('.side .nav[data-t="payments"]');if(side)side.insertAdjacentHTML('beforebegin','<button class="nav" data-t="team"><i>👥</i>দলের হিসাব</button>');
+const tabs=$('tabs'),tp=tabs&&tabs.querySelector('[data-t="payments"]');if(tp){tp.insertAdjacentHTML('beforebegin','<button data-t="team"><i>👥</i>টিম</button>');tabs.style.gridTemplateColumns='repeat('+tabs.querySelectorAll('button').length+',1fr)'}
+const _r=render;
+render=function(){attach();if(tab!=='team'){_r.apply(this,arguments);return}if(!isAdmin)return;
+ $('ttl').textContent=TITLES.team[0];$('sub').textContent=TITLES.team[1];qa('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==='team'));
+ const f=document.activeElement;if(f&&$('view').contains(f)&&/^(INPUT|SELECT)$/.test(f.tagName))return;
+ vTeam();qa('.tw table').forEach(t=>{const h=qa('th',t).map(x=>x.textContent);qa('tbody tr',t).forEach(r=>qa('td',r).forEach((c,i)=>{if(h[i])c.dataset.l=h[i]}))})};
+setInterval(attach,2000);
+})();
+</script>
 </body>
 </html>
