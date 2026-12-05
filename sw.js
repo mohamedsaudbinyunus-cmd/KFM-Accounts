@@ -1,4 +1,4 @@
-const V='kfm-v74-login-failsafe-20261205';
+const V='kfm-v75-auth-pending-fix-20261205';
 const FILES=['./','index.html','KFM_Accounts_Enterprise_2026.html','admin.html','manifest.webmanifest','classic-dark-glass.css','kfm-user-logo.png','icon-192.png','icon-512.png','icon-v3-192.png','icon-v3-512.png','icon-v3-maskable-192.png','icon-v3-maskable-512.png','favicon.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
