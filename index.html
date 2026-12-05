@@ -1371,6 +1371,24 @@ html[data-theme="light"] #kfmGlass .tk b{color:rgba(26,26,26,1.00)!important}
   <button type="button" id="lgGuest" hidden>Continue without an account</button><p id="lgGuestNote" hidden></p>
  </main>
 </div>
+<script id="kfm-auth-pending-failsafe">
+/* Never leave the sign-in screen hidden forever if Firebase or the main app script stalls. */
+(function(){
+  var gate=document.getElementById('authGate');
+  if(!gate)return;
+  setTimeout(function(){
+    if(!gate.isConnected||!gate.classList.contains('ap-pending'))return;
+    gate.classList.remove('ap-pending');
+    var spin=gate.querySelector('.ap-spin');
+    if(spin)spin.style.display='none';
+    var status=document.getElementById('authStatus');
+    if(status){
+      status.textContent='Sign-in is taking too long. Check your connection, then reload this page.';
+      status.style.color='#d97706';
+    }
+  },15000);
+})();
+</script>
 
 <script id="klLoginJs">
 (function(){var g=document.getElementById('authGate');if(!g)return;
