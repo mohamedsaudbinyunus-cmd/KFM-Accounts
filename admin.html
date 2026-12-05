@@ -694,7 +694,7 @@ function detach(){offs.forEach(f=>f());offs=[]}
 function sub(path,key,single){const r=db.ref(path);const f=r.on('value',s=>{ST[key]=s.val()||{};render()},e=>{$('view').innerHTML='<div class="card panel"><h3>Database permission error</h3><p class="sub">'+esc(e.message)+'</p><p>Publish <code>database.rules.json</code> in Firebase → Realtime Database → Rules, and make sure your account is listed under <code>admins</code>.</p></div>'});offs.push(()=>r.off('value',f))}
 function show(which){['gate','denied'].forEach(i=>$(i).classList.toggle('hide',i!==which));$('app').classList.toggle('hide',which!=='app');$('tabs').classList.toggle('hide',which!=='app')}
 function init(){
-  firebase.initializeApp(FB);auth=firebase.auth();db=firebase.database();
+  const FAPP=firebase.initializeApp(FB,'kfm-admin');auth=FAPP.auth();db=FAPP.database();
   auth.onAuthStateChanged(async u=>{
     detach();me=u;isAdmin=false;
     if(!u){show('gate');return}
@@ -1373,5 +1373,57 @@ html:root:root:root:root[data-theme=light] #kfmGlass .g{background:rgba(255,253,
 html:root:root:root:root[data-theme=light] #kfmGlass input[type=search]{background:#fffdf7!important}
 </style>
 <script id="kx-enter">(function(){var last='';var r=render;render=function(){r.apply(this,arguments);var v=document.getElementById('view');if(v&&tab!==last){last=tab;v.classList.remove('kx-enter');void v.offsetWidth;v.classList.add('kx-enter')}}})();</script>
+<style id="adm-liquid">
+@media screen{
+html:root:root:root:root:root[data-theme="dark"]{--acc:#e3b84f;--acc-ink:#17130a;--bg:#0d0c09;--surface:#1b1913;--surface2:#24211a;--text:#f5f0e3;--muted:#b7ae99;--line:rgba(255,255,255,.14);--side:#14120d;--side-text:#eae3d2}
+html:root:root:root:root:root[data-theme="light"]{--acc:#a77b18;--acc-ink:#fff;--bg:#efe6d0;--surface:#fffdf8;--surface2:#f2eee3;--text:#211f19;--muted:#736d5f;--line:rgba(255,255,255,.7);--side:#14120d;--side-text:#2a2416}
+html:root:root:root:root:root[data-theme]:has(#app:not(.hide)){background-attachment:fixed!important;background-repeat:no-repeat!important;background-color:#0d0c09!important;
+ background-image:radial-gradient(60vmax 46vmax at 8% -6%,rgba(227,184,79,.30),transparent 62%),radial-gradient(52vmax 44vmax at 100% 22%,rgba(176,112,32,.26),transparent 60%),radial-gradient(70vmax 50vmax at 40% 112%,rgba(214,168,60,.22),transparent 65%),linear-gradient(165deg,#1a160d 0%,#0d0c09 48%,#14100a 100%)!important}
+html:root:root:root:root:root[data-theme="light"]:has(#app:not(.hide)){background-color:#efe6d0!important;
+ background-image:radial-gradient(60vmax 46vmax at 8% -6%,rgba(231,184,71,.42),transparent 62%),radial-gradient(52vmax 44vmax at 100% 22%,rgba(214,150,70,.28),transparent 60%),radial-gradient(70vmax 50vmax at 40% 112%,rgba(205,160,60,.30),transparent 65%),linear-gradient(165deg,#f8f1de 0%,#efe4c8 52%,#f5ecd6 100%)!important}
+html:root:root:root:root:root[data-theme] body:has(#app:not(.hide)){background:transparent!important}
+html:root:root:root:root:root[data-theme]:has(#app:not(.hide))::before,html:root:root:root:root:root[data-theme]:has(#app:not(.hide))::after{content:""!important;position:fixed!important;z-index:-1!important;pointer-events:none!important;border-radius:50%!important;filter:blur(58px)!important;will-change:transform!important;opacity:.8!important}
+html:root:root:root:root:root[data-theme]:has(#app:not(.hide))::before{width:46vmax!important;height:46vmax!important;left:-10vmax!important;top:18vh!important;background:radial-gradient(circle at 35% 35%,rgba(255,214,102,.6),rgba(214,150,40,.28) 55%,transparent 72%)!important;animation:admLq1 22s ease-in-out infinite alternate!important}
+html:root:root:root:root:root[data-theme]:has(#app:not(.hide))::after{width:40vmax!important;height:40vmax!important;right:-8vmax!important;bottom:-6vmax!important;background:radial-gradient(circle at 60% 40%,rgba(255,170,70,.5),rgba(190,110,30,.26) 55%,transparent 72%)!important;animation:admLq2 27s ease-in-out infinite alternate!important}
+@keyframes admLq1{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(14vw,-10vh,0) scale(1.18)}100%{transform:translate3d(6vw,16vh,0) scale(.92)}}
+@keyframes admLq2{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-16vw,8vh,0) scale(1.15)}100%{transform:translate3d(-6vw,-14vh,0) scale(.9)}}
+/* glass surfaces */
+html:root:root:root:root:root[data-theme="light"] body:has(#app:not(.hide)) :is(.card,.kpi,.panel,.who){background:linear-gradient(145deg,rgba(255,255,255,.62),rgba(255,255,255,.26))!important;border:1px solid rgba(255,255,255,.7)!important;border-radius:22px!important;backdrop-filter:blur(22px) saturate(185%)!important;-webkit-backdrop-filter:blur(22px) saturate(185%)!important;box-shadow:0 14px 38px rgba(80,55,10,.16),inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 0 26px rgba(255,255,255,.22)!important}
+html:root:root:root:root:root[data-theme="dark"] body:has(#app:not(.hide)) :is(.card,.kpi,.panel,.who){background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.04))!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:22px!important;backdrop-filter:blur(24px) saturate(170%)!important;-webkit-backdrop-filter:blur(24px) saturate(170%)!important;box-shadow:0 16px 42px rgba(0,0,0,.45),inset 0 1.5px 0 rgba(255,255,255,.26),inset 0 0 28px rgba(255,255,255,.05)!important}
+body:has(#app:not(.hide)) .who{border-radius:99px!important}
+html:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) .btn:not(.pri){background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.08))!important;border:1px solid rgba(255,255,255,.3)!important;border-radius:14px!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 12px rgba(0,0,0,.12)!important}
+html:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) .btn.pri{background:linear-gradient(135deg,#e8c25a,#b8860b)!important;color:#17130a!important;border-color:rgba(255,255,255,.4)!important;border-radius:14px!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 -6px 12px rgba(120,80,0,.25),0 8px 20px rgba(184,134,11,.35)!important}
+html:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) :is(.f input,.f select,.f textarea,input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]){background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.25)!important;border-radius:13px!important}
+html:root:root:root:root:root[data-theme="light"] body:has(#app:not(.hide)) :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]){background:rgba(255,255,255,.45)!important}
+html:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) :is(.shell,.main,#view){background:transparent!important}
+/* floating liquid sidebar (desktop) */
+@media(min-width:861px){
+ html:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) .shell{grid-template-columns:260px minmax(0,1fr)!important;gap:0!important}
+ html:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) .side{margin:14px 0 14px 14px!important;height:calc(100dvh - 28px)!important;border-radius:26px!important;border:1px solid rgba(255,255,255,.18)!important;background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.04)),rgba(30,27,20,.5)!important;backdrop-filter:blur(30px) saturate(200%)!important;-webkit-backdrop-filter:blur(30px) saturate(200%)!important;box-shadow:0 20px 56px rgba(0,0,0,.5),inset 0 1.5px 0 rgba(255,255,255,.22),inset 0 0 30px rgba(255,255,255,.05)!important;color:#eae3d2!important}
+ html:root:root:root:root:root[data-theme="light"] body:has(#app:not(.hide)) .side{background:linear-gradient(160deg,rgba(255,255,255,.66),rgba(255,255,255,.3))!important;border-color:rgba(255,255,255,.75)!important;box-shadow:0 20px 56px rgba(60,40,5,.2),inset 0 1.5px 0 rgba(255,255,255,.9)!important;color:#2a2416!important}
+ html:root:root:root:root:root[data-theme="light"] body:has(#app:not(.hide)) .side .logo{color:#211f19!important}
+}
+html:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) .nav{border:1px solid transparent!important;border-radius:15px!important}
+html:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) .nav:hover{background:rgba(255,255,255,.1)!important}
+html:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) .nav.on{background:rgba(227,184,79,.2)!important;border-color:rgba(227,184,79,.45)!important;color:inherit!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)!important}
+html:root:root:root:root:root[data-theme="dark"] body:has(#app:not(.hide)) .nav.on{color:#f5e2a8!important}
+html:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) .nav.on i{color:#e3b84f!important}
+html:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) .who span{background:linear-gradient(135deg,#e8c25a,#b8860b)!important}
+/* phone tab bar */
+@media(max-width:860px){
+ html:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) .tabs{background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05)),rgba(24,21,14,.55)!important;border:1px solid rgba(255,255,255,.2)!important;backdrop-filter:blur(26px) saturate(190%)!important;-webkit-backdrop-filter:blur(26px) saturate(190%)!important;box-shadow:0 14px 36px rgba(0,0,0,.5),inset 0 1.5px 0 rgba(255,255,255,.25)!important}
+ html:root:root:root:root:root[data-theme="light"] body:has(#app:not(.hide)) .tabs{background:linear-gradient(160deg,rgba(255,255,255,.7),rgba(255,255,255,.35))!important;border-color:rgba(255,255,255,.75)!important;box-shadow:0 14px 36px rgba(60,40,5,.25),inset 0 1.5px 0 rgba(255,255,255,.9)!important}
+ html:root:root:root:root:root[data-theme="light"] body:has(#app:not(.hide)) .tabs button{color:#2a2416!important}
+ html:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) .tabs button.on{background:rgba(227,184,79,.22)!important;color:inherit!important}
+}
+html:root:root:root:root:root[data-theme="light"] body:has(#app:not(.hide)) .side .nav{color:#2a2416!important}
+html:root:root:root:root:root[data-theme="light"] body:has(#app:not(.hide)) .side .nav i{color:#8a6410!important}
+html:root:root:root:root:root[data-theme="light"] body:has(#app:not(.hide)) .side .nav:hover{background:rgba(167,123,24,.12)!important}
+html:root:root:root:root:root[data-theme="light"] body:has(#app:not(.hide)) .side .logo b{color:#211f19!important}
+html:root:root:root:root:root[data-theme="light"] body:has(#app:not(.hide)) .side .logo small{color:#7c7360!important}
+button[data-ac=""]{background:linear-gradient(135deg,#e8c25a,#b8860b)!important}
+}
+@media(prefers-reduced-motion:reduce){html:root:root:root:root:root[data-theme]:has(#app:not(.hide))::before,html:root:root:root:root:root[data-theme]:has(#app:not(.hide))::after{animation:none!important}}
+</style>
 </body>
 </html>
