@@ -1,4 +1,4 @@
-const V='kfm-v72-classic-dark-glass-20261205';
+const V='kfm-v73-classic-glass-20261205';
 const FILES=['./','index.html','KFM_Accounts_Enterprise_2026.html','admin.html','manifest.webmanifest','classic-dark-glass.css','kfm-user-logo.png','icon-192.png','icon-512.png','icon-v3-192.png','icon-v3-512.png','icon-v3-maskable-192.png','icon-v3-maskable-512.png','favicon.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
@@ -7,7 +7,7 @@ async function themedPage(res){
  if(!type.includes('text/html'))return res;
  let html=await res.text();
  if(!html.includes('classic-dark-glass.css')){
-  const boot='<script id="kfm-classic-dark-default">(function(){try{var p=JSON.parse(localStorage.getItem("kfm_v10_ui")||"{}");if(!p.mode)document.documentElement.dataset.theme="dark"}catch(e){document.documentElement.dataset.theme="dark"}})();</script>';
+  const boot='<script id="kfm-classic-glass-default">(function(){try{var p=JSON.parse(localStorage.getItem("kfm_v10_ui")||"{}");if(!p.mode)document.documentElement.dataset.theme="light"}catch(e){document.documentElement.dataset.theme="light"}})();</script>';
   const link='<link rel="stylesheet" href="./classic-dark-glass.css">';
   html=html.replace(/<\/head>/i,boot+link+'</head>');
  }
