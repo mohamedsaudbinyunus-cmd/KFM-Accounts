@@ -7875,7 +7875,7 @@ var D=document,host=D.getElementById('dashboard');if(!host)return;
 var P='3m',Q='',BG={};
 function get(k,d){try{return localStorage.getItem(k)||d}catch(e){return d}}
 function set(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);return true}catch(e){return false}}
-var on=get('kfm_glass_dashboard_v2','1')==='1',theme=get('kfm_glass_bg_v2','forest');
+var on=true,theme=get('kfm_glass_bg_v2','forest');
 function T(a,b){return settings.lang==='bn'?b:a}
 function n(x){return Math.round((Number(x)||0)*100)/100}
 function amt(x){return '<span class="k22-amt">'+money(x)+'</span>'}
@@ -7936,8 +7936,6 @@ function figures(){
   var du=tbDuesData(),rg=range();
   return {cashK:cashK,months:months,du:du,cash:upto(cashK,'9999-12-31'),savings:n(total('sv')),worth:n(assetTotal()-liabilityTotal()),inc:flow('Revenue',rg[0],rg[1]),out:flow('Expenses',rg[0],rg[1])}}
 function render(){
-  var back=D.getElementById('kfmGlassBack');
-  if(!back){host.insertAdjacentHTML('afterbegin','<button type="button" id="kfmGlassBack" data-kg="view">❄ '+T('Open glass dashboard','নতুন ড্যাশবোর্ড')+'</button>')}
   var box=D.getElementById('kfmGlass');
   host.classList.toggle('kg-on',on);
   if(!on){if(box)box.remove();return}
@@ -7967,9 +7965,14 @@ function render(){
   function chip(attr,val,cur,label){return '<button type="button" data-'+attr+'="'+val+'" class="'+(val===cur?'on':'')+'" aria-pressed="'+(val===cur)+'">'+label+'</button>'}
   box.style.backgroundImage='url('+art(theme)+')';
   box.innerHTML=
-  '<section class="g"><div class="hd"><div><h2>'+hi+'</h2><small>'+esc(settings.title||'')+' · '+fmtDate(today())+'</small></div><div class="row"><button type="button" data-k22="hide">👁 '+T('Hide / show money','টাকা লুকান / দেখান')+'</button><button type="button" data-kg="view">'+T('Old view','আগের ভিউ')+'</button></div></div>'+
-   '<div class="row" style="margin-bottom:12px"><button type="button" class="pri" data-add="income">＋ '+T('Money in','টাকা পেলাম')+'</button><button type="button" class="pri" data-add="expense">− '+T('Money out','খরচ করলাম')+'</button><button type="button" data-add="lend">'+T('Gave on credit','বাকি দিলাম')+'</button><button type="button" data-goto="debtors">'+T('Collect','আদায়')+'</button><button type="button" data-goto="creditors">'+T('Pay','পরিশোধ')+'</button><button type="button" data-kg="backup">'+T('Backup','ব্যাকআপ')+'</button><button type="button" data-goto="inventory">▦ '+T('Inventory','মজুত')+'</button><button type="button" data-goto="reports">▥ '+T('Reports','রিপোর্ট')+'</button><button type="button" data-goto="budget">🎯 '+T('Budgets','বাজেট')+'</button><button type="button" data-goto="cashflow">⇅ '+T('Cash flow','নগদ প্রবাহ')+'</button><button type="button" id="kgInstall">⬇ '+T('Install app','অ্যাপ ইনস্টল')+'</button></div>'+
-   '<input type="search" id="kgQ" placeholder="'+T('Search entries by name, date or amount','নাম, তারিখ বা টাকা দিয়ে খুঁজুন')+'" aria-label="'+T('Search entries','খুঁজুন')+'"></section>'+
+  (function(){
+    function q(attr,ico,en,bn,cls){return '<button type="button" class="kh-q'+(cls?' '+cls:'')+'" '+attr+'><i aria-hidden="true">'+ico+'</i><span>'+T(en,bn)+'</span></button>'}
+    return '<section class="g kh"><div class="kh-top"><div class="kh-hi"><small>'+esc(settings.title||'')+' · '+fmtDate(today())+'</small><h2>'+hi+'</h2></div><button type="button" class="kh-eye" data-k22="hide" aria-label="'+T('Hide / show money','টাকা লুকান / দেখান')+'" title="'+T('Hide / show money','টাকা লুকান / দেখান')+'">👁</button></div>'+
+    '<div class="kh-bal"><small>'+T('Money in hand now','এখন হাতে যত টাকা')+'</small><b>'+amt(F.cash)+'</b><div class="kh-io"><span class="in">▲ '+T('In','আয়')+' '+amt(F.inc)+'</span><span class="out">▼ '+T('Out','ব্যয়')+' '+amt(F.out)+'</span></div></div>'+
+    '<div class="kh-main">'+q('data-add="income"','＋','Money in','টাকা পেলাম','pri')+q('data-add="expense"','−','Money out','খরচ করলাম','pri alt')+'</div>'+
+    '<div class="kh-grid">'+q('data-add="lend"','🤝','On credit','বাকি দিলাম')+q('data-goto="debtors"','📥','Collect','আদায়')+q('data-goto="creditors"','📤','Pay','পরিশোধ')+q('data-goto="inventory"','📦','Stock','মজুত')+q('data-goto="reports"','📊','Reports','রিপোর্ট')+q('data-goto="budget"','🎯','Budgets','বাজেট')+q('data-goto="cashflow"','🔁','Cash flow','নগদ প্রবাহ')+q('data-kg="backup"','💾','Backup','ব্যাকআপ')+'</div>'+
+    '<div class="kh-find"><input type="search" id="kgQ" placeholder="'+T('Search name, date or amount','নাম, তারিখ বা টাকা খুঁজুন')+'" aria-label="'+T('Search entries','খুঁজুন')+'"></div>'+
+    '<button type="button" id="kgInstall" class="kh-install">⬇ '+T('Install app','অ্যাপ ইনস্টল')+'</button></section>'})()+
   stats.map(function(s){return '<section class="g stat" data-goto="'+s[0]+'" role="button" tabindex="0"><small>'+s[1]+'</small><span class="big">'+amt(s[2])+'</span><small>'+s[5]+'</small>'+spark(s[3],s[4])+'</section>'}).join('')+
   '<section class="g glass-market"><small class="glass-market-note">'+T('Learn to read cash-flow candles using your recorded entries · no live market prices.','আপনার লেনদেনের তথ্য দিয়ে ক্যান্ডেল পড়ুন · লাইভ বাজারদর নয়।')+'</small><div id="kfmGlassMarket"></div></section>'+ '<section class="g"><div class="hd"><h3>'+T('Your taka','আপনার টাকা')+'</h3><small>'+T('Balance in each place','কোথায় কত টাকা আছে')+'</small></div><div class="tk">'+F.cashK.concat(['sv']).map(function(k){var a=ASSET.filter(function(z){return z[0]===k})[0];return a?'<div><small>'+esc(settings.lang==='bn'&&typeof TBBN!=='undefined'&&TBBN[k]||a[1])+'</small><b>'+amt(total(k))+'</b></div>':''}).join('')+'<div style="background:rgba(185,222,255,.2)"><small>'+T('Total taka','মোট টাকা')+'</small><b>'+amt(n(F.cash+F.savings))+'</b></div></div></section>'+
   '<section class="g w8"><div class="hd"><div><h3>'+T('Money in and out','আয় ও ব্যয়')+'</h3><small><span style="color:#9fd1ff">■</span> '+T('In','আয়')+' &nbsp;<span style="color:#f4a58f">■</span> '+T('Out','ব্যয়')+'</small></div></div><div class="bars">'+M.map(function(m){return '<div title="'+m.label+': '+T('in ','আয় ')+money(m.inc)+', '+T('out ','ব্যয় ')+money(m.out)+'"><span class="pair"><i style="height:'+m.inc/mx*100+'%"></i><i style="height:'+m.out/mx*100+'%"></i></span><small>'+m.label+'</small></div>'}).join('')+'</div></section>'+
@@ -7981,7 +7984,7 @@ function render(){
   '<section class="g w6"><div class="hd"><h3>'+T('This month’s targets','এ মাসের লক্ষ্য')+'</h3><button type="button" data-kg="goal">'+T('Set targets','লক্ষ্য দিন')+'</button></div>'+goal(T('Income target','আয়ের লক্ষ্য'),cur.inc,Number(g.income)||0)+goal(T('Spending limit','খরচের সীমা'),cur.out,Number(g.expense)||0,true)+'</section>'+
   '<section class="g w6"><h3>'+T('What to do next','এখন কী করবেন')+'</h3><div class="list" style="margin-top:8px">'+tips.map(function(t){return '<div><span class="'+t[0]+'">'+t[1]+'</span></div>'}).join('')+'</div></section>'+
   '<section class="g"><div class="row"><small>'+T('Background','ব্যাকগ্রাউন্ড')+'</small>'+chip('bg','forest',theme,T('Frost','তুষার'))+chip('bg','night',theme,T('Night','রাত'))+chip('bg','dawn',theme,T('Dawn','ভোর'))+chip('bg','photo',theme,T('My photo','আমার ছবি'))+'<button type="button" data-frost>'+T('Frost style on all pages: on / off','সব পেজে তুষার স্টাইল: চালু / বন্ধ')+'</button>'+'<input type="file" id="kgFile" accept="image/*" hidden></div></section>';
-  var mkScore=60,mkGrade=[T('Good','ভালো'),'#7ee2ad'],mkBadge=D.querySelector('#dbMkt .mk-score');if(mkBadge){var mkMatch=mkBadge.textContent.trim().match(/(\d+)\s*\/\s*100\s*·\s*(.+)$/);if(mkMatch){mkScore=Number(mkMatch[1]);mkGrade[0]=mkMatch[2].trim()}var mkDot=mkBadge.querySelector('i');if(mkDot)mkGrade[1]=D.defaultView.getComputedStyle(mkDot).backgroundColor||mkGrade[1]}var mkSlot=box.querySelector('#kfmGlassMarket');if(mkSlot&&window.dbMarketInit)window.dbMarketInit(mkSlot,mkScore,mkGrade);var installBtn=box.querySelector('#kgInstall');if(installBtn)installBtn.onclick=function(){if(window.kfmInstall)window.kfmInstall()};var q=box.querySelector('#kgQ');q.value=Q;q.oninput=function(){Q=q.value.trim();box.querySelector('#kgAct').innerHTML=activity()};
+  var mkScore=60,mkGrade=[T('Good','ভালো'),'#7ee2ad'],mkBadge=D.querySelector('#dbMkt .mk-score');if(mkBadge){var mkMatch=mkBadge.textContent.trim().match(/(\d+)\s*\/\s*100\s*·\s*(.+)$/);if(mkMatch){mkScore=Number(mkMatch[1]);mkGrade[0]=mkMatch[2].trim()}var mkDot=mkBadge.querySelector('i');if(mkDot)mkGrade[1]=D.defaultView.getComputedStyle(mkDot).backgroundColor||mkGrade[1]}var mkSlot=box.querySelector('#kfmGlassMarket');if(mkSlot&&window.dbMarketInit)window.dbMarketInit(mkSlot,mkScore,mkGrade);var installBtn=box.querySelector('#kgInstall');if(installBtn)installBtn.onclick=function(){if(window.kfmInstall)window.kfmInstall()};var q=box.querySelector('#kgQ');q.value=Q;q.oninput=function(){Q=q.value.trim();box.querySelector('#kgAct').innerHTML=activity()};q.onkeydown=function(e){if(e.key==='Enter'){q.blur();box.querySelector('#kgAct').scrollIntoView({behavior:'smooth',block:'center'})}};
   box.querySelector('#kgFile').onchange=function(){var f=this.files[0];if(!f)return;var im=new Image(),url=URL.createObjectURL(f);
     im.onload=function(){var k=Math.min(1,1200/Math.max(im.width,im.height)),c=D.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
       if(set('kfm_glass_photo',c.toDataURL('image/jpeg',.75))){theme='photo';set('kfm_glass_bg_v2',theme);render()}else toast(T('That photo is too large to save.','ছবিটি সেভ করা গেল না।'))};
@@ -7997,8 +8000,7 @@ host.addEventListener('click',function(e){
   if(b.dataset.p){P=b.dataset.p;render();return}
   if(b.dataset.bg){if(b.dataset.bg==='photo'&&(theme==='photo'||!get('kfm_glass_photo',''))){D.getElementById('kgFile').click();return}theme=b.dataset.bg;set('kfm_glass_bg_v2',theme);render();return}
   var a=b.dataset.kg;
-  if(a==='view'){on=!on;set('kfm_glass_dashboard_v2',on?'1':'0');render()}
-  else if(a==='csv')csv();
+  if(a==='csv')csv();
   else if(a==='backup'){var k=D.getElementById('bkNow');if(k)k.click();else go('settings')}
   else if(a==='goal'){var g=extra.goals||{},i=prompt(T('Monthly income target','মাসিক আয়ের লক্ষ্য'),g.income||'');if(i===null)return;var x=prompt(T('Monthly spending limit','মাসিক খরচের সীমা'),g.expense||'');if(x===null)return;
     extra.goals=Object.assign({},g,{income:Math.max(0,Number(i)||0),expense:Math.max(0,Number(x)||0)});save()}
@@ -8007,7 +8009,7 @@ host.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e
 function safe(){try{render()}catch(err){console.error(err);host.classList.remove('kg-on');var b=D.getElementById('kfmGlass');if(b)b.remove()}}
 window.kfmGlassRefresh=safe;
 /* the app rewrites #dashboard whenever data changes; redraw after it does */
-new MutationObserver(function(){if(!D.getElementById('kfmGlassBack'))safe()}).observe(host,{childList:true});
+new MutationObserver(function(){if(!D.getElementById('kfmGlass'))safe()}).observe(host,{childList:true});
 safe();
 })();
 </script>
@@ -9434,4 +9436,109 @@ html:root:root:root:root:root[data-theme="dark"] body #sidebar.sidebar{box-shado
  +'<span class="stamp">'+T('Balanced','মিলেছে')+'</span></div>';
  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+T('Receipt','রসিদ')+' '+E(r.no||'')+'</title><style>'+css+'</style></head><body>'+body+'<scr'+'ipt>window.onload=function(){setTimeout(function(){window.print()},350)}</scr'+'ipt></body></html>';
 };</script>
+<style id="kfm-v76-final">
+/* ===== v76: phone fix, new dashboard top, glass + motion ===== */
+@media screen{
+/* new top card */
+html body #kfmGlass .kh{display:grid;gap:14px;position:relative;overflow:hidden}
+html body #kfmGlass .kh-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+html body #kfmGlass .kh-hi{min-width:0}
+html body #kfmGlass .kh-hi h2{margin:2px 0 0}
+html body #kfmGlass button.kh-eye{flex:none;width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;font-size:19px}
+html body #kfmGlass .kh-bal{position:relative;overflow:hidden;padding:18px;border-radius:22px;color:#fff7e2;background:linear-gradient(135deg,#2a2110,#5a431a 55%,#8a6a22);border:1px solid rgba(255,225,150,.45);box-shadow:0 16px 34px rgba(90,62,10,.32),inset 0 1px 0 rgba(255,240,200,.4)}
+html body #kfmGlass .kh-bal::after{content:"";position:absolute;inset:-60% -20%;background:linear-gradient(105deg,transparent 42%,rgba(255,240,200,.22) 50%,transparent 58%);transform:translateX(-70%);animation:k76sheen 6s ease-in-out infinite;pointer-events:none}
+html body #kfmGlass .kh-bal small{color:#f1ddac!important;-webkit-text-fill-color:#f1ddac}
+html body #kfmGlass .kh-bal>b{display:block;margin:4px 0 10px;font-size:clamp(30px,8vw,42px);line-height:1.1;color:#fff;-webkit-text-fill-color:#fff;overflow-wrap:anywhere}
+html body #kfmGlass .kh-bal>b *{color:#fff!important;-webkit-text-fill-color:#fff}
+html body #kfmGlass .kh-io{display:flex;flex-wrap:wrap;gap:8px}
+html body #kfmGlass .kh-io span{padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.14);font-weight:700;font-size:13px}
+html body #kfmGlass .kh-io span *{color:inherit!important;-webkit-text-fill-color:currentColor}
+html body #kfmGlass .kh-io .in{color:#a9f0c9}html body #kfmGlass .kh-io .out{color:#ffc3b2}
+html body #kfmGlass .kh-main{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html body #kfmGlass .kh-main .kh-q{min-height:54px;font-size:15px;font-weight:800;border-radius:18px}
+html body #kfmGlass .kh-main .kh-q i{font-style:normal;font-size:20px}
+html body #kfmGlass .kh-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+html body #kfmGlass .kh-grid .kh-q{flex-direction:column;gap:7px;min-width:0;min-height:82px;padding:10px 4px;border-radius:20px;font-size:12.5px;line-height:1.2;text-align:center;border:1px solid rgba(150,115,30,.18);box-shadow:0 6px 16px rgba(80,55,10,.09),inset 0 1px 0 rgba(255,255,255,.5)}
+html body #kfmGlass .kh-grid .kh-q i{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;font-style:normal;font-size:19px;background:rgba(214,168,60,.18)}
+html body #kfmGlass .kh-grid .kh-q span{max-width:100%;overflow-wrap:anywhere}
+html body #kfmGlass .kh-find input{width:100%}
+html body #kfmGlass button.kh-install{justify-self:center}
+@media(max-width:1180px){html body #kfmGlass .kh-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:360px){html body #kfmGlass .kh-grid{gap:7px}html body #kfmGlass .kh-grid .kh-q{font-size:11px}}
+/* motion */
+#kfmGlass button{transition:transform .18s cubic-bezier(.3,1.4,.5,1),box-shadow .2s,filter .2s}
+#kfmGlass button:active,.bottomnav button:active,.btn:active{transform:scale(.95)!important}
+#kfmGlass .stat{transition:transform .25s,box-shadow .25s}
+@media(hover:hover){#kfmGlass button:hover{transform:translateY(-2px);filter:brightness(1.05)}#kfmGlass .stat:hover{transform:translateY(-4px)}}
+#dashboard.k76-in #kfmGlass>.g{animation:k76up .55s cubic-bezier(.2,.8,.2,1) both}
+#dashboard.k76-in #kfmGlass>.g:nth-child(2){animation-delay:.06s}#dashboard.k76-in #kfmGlass>.g:nth-child(3){animation-delay:.1s}#dashboard.k76-in #kfmGlass>.g:nth-child(4){animation-delay:.14s}#dashboard.k76-in #kfmGlass>.g:nth-child(5){animation-delay:.18s}#dashboard.k76-in #kfmGlass>.g:nth-child(n+6){animation-delay:.24s}
+#dashboard.k76-in .kh-grid .kh-q{animation:k76pop .45s cubic-bezier(.3,1.4,.5,1) both}
+#dashboard.k76-in .kh-grid .kh-q:nth-child(2){animation-delay:.04s}#dashboard.k76-in .kh-grid .kh-q:nth-child(3){animation-delay:.08s}#dashboard.k76-in .kh-grid .kh-q:nth-child(4){animation-delay:.12s}#dashboard.k76-in .kh-grid .kh-q:nth-child(5){animation-delay:.16s}#dashboard.k76-in .kh-grid .kh-q:nth-child(6){animation-delay:.2s}#dashboard.k76-in .kh-grid .kh-q:nth-child(7){animation-delay:.24s}#dashboard.k76-in .kh-grid .kh-q:nth-child(8){animation-delay:.28s}
+main#main>.page:not(.hide):not(#dashboard){animation:k76page .38s cubic-bezier(.2,.8,.2,1) backwards}
+/* welcome / what's-new sheet stays readable */
+html:root:root:root:root:root body :is(#k23up,#k24wn,#k24fid) .k23-up{background:#fffaf0!important}
+html:root:root:root:root:root[data-theme="dark"] body :is(#k23up,#k24wn,#k24fid) .k23-up{background:#1d1a13!important}
+}
+@keyframes k76up{from{opacity:0;transform:translateY(18px)}}
+@keyframes k76pop{from{opacity:0;transform:scale(.75)}}
+@keyframes k76page{from{opacity:0;transform:translateY(12px)}}
+@keyframes k76sheen{0%,55%{transform:translateX(-70%)}85%,100%{transform:translateX(70%)}}
+@keyframes k76drawer{from{transform:translateX(-105%)}}
+@keyframes k76fade{from{opacity:0}}
+/* ===== phones and small tablets ===== */
+@media screen and (max-width:860px){
+ /* the menu is hidden until the menu button is pressed */
+ html:root:root:root:root:root:root[data-theme] body #sidebar.sidebar{display:none!important}
+ html.k-side-open:root:root:root:root:root:root[data-theme] body #sidebar.sidebar{display:flex!important;position:fixed!important;z-index:9600!important;left:8px!important;right:auto!important;top:calc(8px + env(safe-area-inset-top))!important;bottom:auto!important;align-self:stretch!important;height:calc(100vh - 16px)!important;height:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;max-height:none!important;box-sizing:border-box!important;width:min(320px,86vw)!important;animation:k76drawer .32s cubic-bezier(.2,.85,.25,1)!important;background:var(--gs-bg)!important;--gs-bg:rgba(255,250,238,.95)!important}
+ html.k-side-open:root:root:root:root:root:root[data-theme="dark"] body #sidebar.sidebar{--gs-bg:rgba(28,25,18,.96)!important}
+ body:has(.layout.hide) #sidebar,body:has(.layout.hide) #kfmSideShade{display:none!important}
+ html #sidebar .gs-scroll{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ html #sidebar .gs-scroll>.nav-grp{flex:none}
+ html.k-side-open body{overflow:hidden}
+ html.k-side-open #kfmSideShade{z-index:9500;animation:k76fade .25s}
+ html.k-side-open body .bottomnav,html.k-side-open body #k25Fab,html.k-side-open body #kfmSideFab,html.k-side-open body #saTop{visibility:hidden}
+ /* the bottom bar already has an Add button */
+ html body #k25Fab{display:none!important}
+ /* menu button no longer covers the app name */
+ html body .topbar .brand{padding-left:50px!important;min-width:0}
+ html body .topbar .brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html body .layout{display:block!important;padding-left:8px!important;padding-right:8px!important}
+ html body main#main{width:100%!important;max-width:100%!important;min-width:0!important}
+ /* no zoom-in jump when typing on iPhone */
+ html body :is(input,select,textarea){font-size:16px!important}
+ /* lighter effects so scrolling stays smooth */
+ html:root:root:root:root:root[data-theme]:has(.layout:not(.hide))::before,html:root:root:root:root:root[data-theme]:has(.layout:not(.hide))::after{animation:none!important;filter:blur(40px)}
+ html body #kfmGlass .g{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+@media screen and (max-width:860px) and (max-height:520px){
+ html #sidebar .gs-search,html #sidebar .gs-user{display:none!important}
+}
+@media(max-width:480px){html body #kfmGlass{padding:8px}html body #kfmGlass .g{padding:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+@media screen{html body #kfmGlass .kh-io .k22-amt{background:transparent!important;padding:0!important;box-shadow:none!important;border:0!important}}
+@media(max-width:360px){html body #kfmGlass .kh-main .kh-q{font-size:13px;padding:0 6px;gap:4px;white-space:nowrap}}
+@media screen and (max-width:640px){html body #tbfs .tbk-sheet{overflow-x:auto!important;-webkit-overflow-scrolling:touch;padding-left:8px!important;padding-right:8px!important}html body #tbfs .tbk-sheet table{min-width:0!important;width:100%!important;font-size:12.5px!important}html body #tbfs .tbk-sheet :is(th,td){padding:6px 5px!important;white-space:normal!important}}
+</style>
+<script id="kfm-v76-js">
+(function(){var D=document,H=D.documentElement,mq=matchMedia('(max-width:860px)');
+/* Phones: the menu must live directly under <body>, otherwise it is positioned against the tall page instead of the screen. */
+function place(){var sb=D.getElementById('sidebar'),lay=D.querySelector('.layout');if(!sb||!lay)return;
+ if(mq.matches){if(sb.parentNode!==D.body)D.body.appendChild(sb)}
+ else{if(sb.parentNode!==lay)lay.insertBefore(sb,lay.firstChild);H.classList.remove('k-side-open')}}
+place();mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place);
+function close(){H.classList.remove('k-side-open')}
+D.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+D.addEventListener('click',function(e){if(mq.matches&&e.target.closest&&e.target.closest('#sidebar .nav-btn,#bottomnav button'))setTimeout(close,140)});
+/* swipe left closes the menu */
+var x=null,y=null;
+D.addEventListener('touchstart',function(e){var t=e.touches[0];x=t.clientX;y=t.clientY},{passive:true});
+D.addEventListener('touchend',function(e){if(x===null||!H.classList.contains('k-side-open'))return;var t=e.changedTouches[0];if(x-t.clientX>60&&Math.abs(t.clientY-y)<60)close();x=null},{passive:true});
+/* entrance animation once per visit to the dashboard, not on every data refresh */
+var dash=D.getElementById('dashboard');
+if(dash){var was=false;var tick=function(){var vis=!dash.classList.contains('hide')&&dash.offsetParent!==null;
+ if(vis&&!was){dash.classList.add('k76-in');setTimeout(function(){dash.classList.remove('k76-in')},1100)}was=vis};
+ new MutationObserver(tick).observe(dash,{attributes:true,attributeFilter:['class']});
+ var lay=D.querySelector('.layout');if(lay)new MutationObserver(tick).observe(lay,{attributes:true,attributeFilter:['class']});tick()}
+})();
+</script>
 </body></html>

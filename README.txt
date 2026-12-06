@@ -13,3 +13,11 @@ v75 changes
 - Receipt print (Receipts page > Print) now uses the cream ledger-paper layout: Particulars / Debit / Credit, double-rule total, green "Balanced / মিলেছে" stamp. Follows the app language (English / বাংলা).
 - admin.html now has the same gold + glass look as the app (glass sidebar, glass cards, gold buttons, drifting liquid background). Admin login page is unchanged.
 - index.html: "liquid glass" surfaces (blurred translucent cards, glossy edges, animated gold liquid background).
+
+v76 changes (6 Dec 2026)
+- Phone fix: the side menu no longer covers the screen. It opens from the menu button, scrolls, and closes by tapping outside, swiping left or choosing a page.
+- New dashboard top: balance card, large Money in / Money out buttons, 8 icon shortcuts, search.
+- "Old view" removed.
+- Entrance, page, menu and button animations; lighter blur effects on phones.
+- Statements table fits a phone screen. The floating + no longer overlaps the bottom bar on phones.
+- After uploading: close the app completely and open it again (twice if the old screen still shows).
