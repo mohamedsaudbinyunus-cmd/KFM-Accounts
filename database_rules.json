@@ -75,9 +75,6 @@
           ".validate": "newData.isString() && newData.val().length <= 120"
         }
       },
-      "$other": {
-        ".validate": false
-      },
       "trial": {
         "enabled": {
           ".validate": "newData.isBoolean()"
@@ -117,6 +114,31 @@
             ".validate": false
           }
         }
+      },
+      "bizPack": {
+        "price": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 1000000"
+        },
+        "enabled": {
+          ".validate": "newData.isBoolean()"
+        },
+        "$other": {
+          ".validate": false
+        },
+        "free": {
+          ".validate": "newData.isBoolean()"
+        },
+        "access": {
+          "$i": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          }
+        },
+        "accessV": {
+          ".validate": "newData.isNumber() && newData.val() === 2"
+        }
+      },
+      "$other": {
+        ".validate": false
       }
     },
     "profiles": {
@@ -212,10 +234,13 @@
             ".validate": "newData.isString() && newData.val().length <= 300"
           },
           "plan": {
-            ".validate": "(newData.val() === 'starter' || newData.val() === 'basic' || newData.val() === 'pro' || newData.val() === 'ultra') && (!data.exists() || newData.val() === data.val())"
+            ".validate": "(newData.val() === 'starter' || newData.val() === 'basic' || newData.val() === 'pro' || newData.val() === 'ultra' || newData.val() === 'business') && (!data.exists() || newData.val() === data.val())"
           },
           "months": {
             ".validate": "(newData.isNumber() && newData.val() >= 1 && newData.val() <= 120 && newData.val() % 1 === 0) && (!data.exists() || newData.val() === data.val())"
+          },
+          "bizName": {
+            ".validate": "(newData.isString() && newData.val().length >= 1 && newData.val().length <= 80) && (!data.exists() || newData.val() === data.val())"
           },
           "$other": {
             ".validate": false
@@ -225,8 +250,8 @@
     },
     "kfm": {
       "$uid": {
-        ".read": "((auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid) || (auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('admins').child(auth.uid).val() === true && root.child('adminAccess').child($uid).val() !== 'off')) || (auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && $uid === root.child('teamBook').child('uid').val() && root.child('admins').child($uid).val() === true && (root.child('roles').child(auth.uid).val() === 'owner' || root.child('roles').child(auth.uid).val() === 'manager' || root.child('roles').child(auth.uid).val() === 'accountant' || root.child('roles').child(auth.uid).val() === 'auditor' || root.child('roles').child(auth.uid).val() === 'cashier' || root.child('roles').child(auth.uid).val() === 'operator' || root.child('roles').child(auth.uid).val() === 'viewer'))",
-        ".write": "((auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid && (root.child('admins').child(auth.uid).val() === true || root.child('subs').child($uid).child('expiresAt').val() > now)) || (auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('admins').child(auth.uid).val() === true && root.child('adminAccess').child($uid).val() !== 'off' && root.child('adminAccess').child($uid).val() !== 'view' && newData.parent().parent().child('adminEdit').child($uid).child('t').val() === now)) || (auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && $uid === root.child('teamBook').child('uid').val() && root.child('admins').child($uid).val() === true && newData.exists() && (root.child('roles').child(auth.uid).val() === 'owner' || root.child('roles').child(auth.uid).val() === 'manager' || root.child('roles').child(auth.uid).val() === 'accountant' || root.child('roles').child(auth.uid).val() === 'cashier' || root.child('roles').child(auth.uid).val() === 'operator'))",
+        ".read": "((auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid) || (auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('admins').child(auth.uid).val() === true && root.child('adminAccess').child($uid).val() !== 'off')) || (auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && $uid === root.child('teamBook').child('uid').val() && root.child('admins').child($uid).val() === true && (root.child('roles').child(auth.uid).val() === 'owner' || root.child('roles').child(auth.uid).val() === 'manager' || root.child('roles').child(auth.uid).val() === 'accountant' || root.child('roles').child(auth.uid).val() === 'auditor' || root.child('roles').child(auth.uid).val() === 'cashier' || root.child('roles').child(auth.uid).val() === 'operator' || root.child('roles').child(auth.uid).val() === 'viewer')) || (auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('userBiz').child(auth.uid).child('owner').val() === $uid && root.child('userBiz').child(auth.uid).child('status').val() === 'active' && root.child('businesses').child($uid).child('status').val() !== 'off')",
+        ".write": "((auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid && (root.child('admins').child(auth.uid).val() === true || root.child('subs').child($uid).child('expiresAt').val() > now)) || (auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('admins').child(auth.uid).val() === true && root.child('adminAccess').child($uid).val() !== 'off' && root.child('adminAccess').child($uid).val() !== 'view' && newData.parent().parent().child('adminEdit').child($uid).child('t').val() === now)) || (auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && $uid === root.child('teamBook').child('uid').val() && root.child('admins').child($uid).val() === true && newData.exists() && (root.child('roles').child(auth.uid).val() === 'owner' || root.child('roles').child(auth.uid).val() === 'manager' || root.child('roles').child(auth.uid).val() === 'accountant' || root.child('roles').child(auth.uid).val() === 'cashier' || root.child('roles').child(auth.uid).val() === 'operator')) || (auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('userBiz').child(auth.uid).child('owner').val() === $uid && root.child('userBiz').child(auth.uid).child('status').val() === 'active' && root.child('businesses').child($uid).child('status').val() !== 'off' && newData.exists() && (root.child('userBiz').child(auth.uid).child('role').val() === 'manager' || root.child('userBiz').child(auth.uid).child('role').val() === 'accountant' || root.child('userBiz').child(auth.uid).child('role').val() === 'cashier' || root.child('userBiz').child(auth.uid).child('role').val() === 'operator') && root.child('subs').child($uid).child('expiresAt').val() > now && root.child('businesses').child($uid).child('expiresAt').val() > now)",
         "entries": {
           ".validate": "newData.isString() && newData.val().length < 8000000"
         },
@@ -335,6 +360,267 @@
       },
       "$other": {
         ".validate": false
+      }
+    },
+    "businesses": {
+      ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true || (root.child('userBiz').child(auth.uid).child('owner').val() === $uid && root.child('userBiz').child(auth.uid).child('status').val() === 'active' && root.child('businesses').child($uid).child('status').val() !== 'off'))",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('admins').child(auth.uid).val() === true || (auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid && !data.exists() && root.child('config').child('bizPack').child('free').val() === true)",
+        ".validate": "newData.hasChildren(['owner', 'name', 'code', 'expiresAt', 'status'])",
+        "owner": {
+          ".validate": "newData.val() === $uid"
+        },
+        "name": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid",
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+        },
+        "code": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid",
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Z2-9]{6}$/)"
+        },
+        "plan": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "status": {
+          ".validate": "newData.val() === 'active' || newData.val() === 'off'"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "expiresAt": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid && data.exists() && root.child('config').child('bizPack').child('free').val() === true && newData.val() > data.val()",
+          ".validate": "newData.isNumber() && newData.val() > 0 && (root.child('admins').child(auth.uid).val() === true || newData.val() <= now + 34560000000)"
+        },
+        "email": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "ownerName": {
+          ".validate": "newData.isString() && newData.val().length <= 120"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "bizCodes": {
+      "$code": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous'",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && (root.child('admins').child(auth.uid).val() === true || (root.child('businesses').child(auth.uid).exists() && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))))",
+        ".validate": "$code.matches(/^[A-Z2-9]{6}$/) && newData.isString() && newData.val().length <= 128"
+      }
+    },
+    "userBiz": {
+      "$uid": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true || data.child('owner').val() === auth.uid)",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && (root.child('admins').child(auth.uid).val() === true || (root.child('businesses').child(auth.uid).exists() && (!data.exists() || data.child('owner').val() === auth.uid) && ((newData.exists() && newData.child('owner').val() === auth.uid) || (!newData.exists() && data.child('owner').val() === auth.uid))))",
+        ".validate": "newData.hasChildren(['owner', 'role', 'status'])",
+        "owner": {
+          ".validate": "newData.isString() && newData.val().length <= 128"
+        },
+        "bizName": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "role": {
+          ".validate": "(newData.val() === 'manager' || newData.val() === 'accountant' || newData.val() === 'auditor' || newData.val() === 'cashier' || newData.val() === 'operator' || newData.val() === 'viewer')"
+        },
+        "status": {
+          ".validate": "newData.val() === 'active' || newData.val() === 'off'"
+        },
+        "access": {
+          "$i": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "bizMembers": {
+      ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('admins').child(auth.uid).val() === true",
+      "$owner": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && (auth.uid === $owner || root.child('admins').child(auth.uid).val() === true)",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && (root.child('admins').child(auth.uid).val() === true || (auth.uid === $owner && root.child('businesses').child($owner).exists()))",
+        "$uid": {
+          ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['name', 'role', 'status'])",
+          "uid": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "role": {
+            ".validate": "(newData.val() === 'manager' || newData.val() === 'accountant' || newData.val() === 'auditor' || newData.val() === 'cashier' || newData.val() === 'operator' || newData.val() === 'viewer')"
+          },
+          "status": {
+            ".validate": "newData.val() === 'active' || newData.val() === 'off'"
+          },
+          "access": {
+            "$i": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            }
+          },
+          "addedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "lastSeen": {
+            ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid && root.child('userBiz').child(auth.uid).child('owner').val() === $owner && root.child('userBiz').child(auth.uid).child('status').val() === 'active' && root.child('businesses').child($owner).child('status').val() !== 'off'",
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "bizJoin": {
+      ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('admins').child(auth.uid).val() === true",
+      "$owner": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && (auth.uid === $owner || root.child('admins').child(auth.uid).val() === true)",
+        "$uid": {
+          ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid",
+          ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('businesses').child($owner).exists() && (auth.uid === $uid || auth.uid === $owner || root.child('admins').child(auth.uid).val() === true)",
+          ".validate": "newData.hasChildren(['name', 't'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "bizTasks": {
+      ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('admins').child(auth.uid).val() === true",
+      "$owner": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && (auth.uid === $owner || root.child('admins').child(auth.uid).val() === true || (root.child('userBiz').child(auth.uid).child('owner').val() === $owner && root.child('userBiz').child(auth.uid).child('status').val() === 'active' && root.child('businesses').child($owner).child('status').val() !== 'off'))",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && (root.child('admins').child(auth.uid).val() === true || (auth.uid === $owner && root.child('businesses').child($owner).exists()))",
+        "$id": {
+          ".validate": "newData.hasChildren(['title', 'status', 'createdAt'])",
+          "title": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120"
+          },
+          "note": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          },
+          "to": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "toName": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "by": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "byName": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "prio": {
+            ".validate": "newData.val() === 'n' || newData.val() === 'h'"
+          },
+          "due": {
+            ".validate": "newData.isString() && newData.val().length <= 12"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "status": {
+            ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('bizTasks').child($owner).child($id).child('to').val() === auth.uid && root.child('userBiz').child(auth.uid).child('owner').val() === $owner && root.child('userBiz').child(auth.uid).child('status').val() === 'active' && root.child('businesses').child($owner).child('status').val() !== 'off'",
+            ".validate": "newData.val() === 'todo' || newData.val() === 'doing' || newData.val() === 'done'"
+          },
+          "doneAt": {
+            ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('bizTasks').child($owner).child($id).child('to').val() === auth.uid && root.child('userBiz').child(auth.uid).child('owner').val() === $owner && root.child('userBiz').child(auth.uid).child('status').val() === 'active' && root.child('businesses').child($owner).child('status').val() !== 'off'",
+            ".validate": "newData.isNumber()"
+          },
+          "doneNote": {
+            ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('bizTasks').child($owner).child($id).child('to').val() === auth.uid && root.child('userBiz').child(auth.uid).child('owner').val() === $owner && root.child('userBiz').child(auth.uid).child('status').val() === 'active' && root.child('businesses').child($owner).child('status').val() !== 'off'",
+            ".validate": "newData.isString() && newData.val().length <= 300"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "bizMsgs": {
+      ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('admins').child(auth.uid).val() === true",
+      "$owner": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && (auth.uid === $owner || root.child('admins').child(auth.uid).val() === true)",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && (auth.uid === $owner || root.child('admins').child(auth.uid).val() === true)",
+        "$thread": {
+          ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && ($thread === auth.uid || $thread === 'all') && root.child('userBiz').child(auth.uid).child('owner').val() === $owner && root.child('userBiz').child(auth.uid).child('status').val() === 'active' && root.child('businesses').child($owner).child('status').val() !== 'off'",
+          ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $thread && root.child('userBiz').child(auth.uid).child('owner').val() === $owner && root.child('userBiz').child(auth.uid).child('status').val() === 'active' && root.child('businesses').child($owner).child('status').val() !== 'off'",
+          "$id": {
+            ".validate": "newData.hasChildren(['from', 'role', 't']) && newData.child('from').val() === auth.uid",
+            "from": {
+              ".validate": "newData.isString() && newData.val().length <= 128"
+            },
+            "fromName": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "role": {
+              ".validate": "newData.isString() && newData.val().length <= 16"
+            },
+            "kind": {
+              ".validate": "newData.isString() && newData.val().length <= 12"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length <= 600"
+            },
+            "s": {
+              ".validate": "newData.isString() && newData.val().length <= 10"
+            },
+            "t": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "bizLog": {
+      ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('admins').child(auth.uid).val() === true",
+      "$owner": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && (auth.uid === $owner || root.child('admins').child(auth.uid).val() === true)",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('admins').child(auth.uid).val() === true",
+        "$id": {
+          ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && !data.exists() && newData.child('uid').val() === auth.uid && (auth.uid === $owner || (root.child('userBiz').child(auth.uid).child('owner').val() === $owner && root.child('userBiz').child(auth.uid).child('status').val() === 'active' && root.child('businesses').child($owner).child('status').val() !== 'off'))",
+          ".validate": "newData.hasChildren(['uid', 'a', 't'])",
+          "uid": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "role": {
+            ".validate": "newData.isString() && newData.val().length <= 16"
+          },
+          "a": {
+            ".validate": "newData.isString() && newData.val().length <= 24"
+          },
+          "d": {
+            ".validate": "newData.isString() && newData.val().length <= 160"
+          },
+          "t": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
       }
     }
   }

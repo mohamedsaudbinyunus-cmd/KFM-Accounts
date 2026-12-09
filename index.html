@@ -4680,11 +4680,11 @@ const isAdminPage=false;
 /* ------------------------------------------------------------------ state */
 const S={uid:null,user:null,admin:false,sub:null,cfg:{},profile:null,pays:[],gotAdmin:false,gotSub:false,err:false,off:[],m:'bkash',y:1,plan:'basic',step:'plans'};
 const PLAN_IDS=['starter','basic','pro','ultra'];
-const PLAN_NAMES={starter:'Starter',basic:'Basic',pro:'Pro',ultra:'Ultra'};
+const PLAN_NAMES={starter:'Starter',basic:'Basic',pro:'Pro',ultra:'Ultra',business:'Business'};
 const PLAN_FEATURES={starter:['Dashboard & overview','Daily entries and cash book','Journal, ledger and trial balance'],basic:['Everything in Starter','Debtors and creditors','Sales, purchases and expense registers','Income, receipts, vouchers and statements'],pro:['Everything in Basic','Inventory and point of sale','Payroll, fixed assets and VAT','Budgets, bank reconciliation and cash flow','Adjusting, closing and audit tools'],ultra:['Everything in Pro','Operator and team tools','Business data hub and web page','Full textbook formats and advanced reports','All current KFM features']};
 const PAGE_TIER={};
 ['dashboard','entry','cashbook','cashjournal','journal','ledger','accounts','trialbalance','balance','reports','chartofaccounts'].forEach(p=>PAGE_TIER[p]=1);
-+['account','settings'].forEach(p=>PAGE_TIER[p]=0);
++['account','settings','bizbuy','bizcenter','bizwork'].forEach(p=>PAGE_TIER[p]=0);
 ['debtors','creditors','sales','purchases','expenseregister','income','receipts','vouchers','partystatements','statements','gl','caprev','subledger'].forEach(p=>PAGE_TIER[p]=2);
 ['tbjournal','tbledger'].forEach(p=>PAGE_TIER[p]=4);
 ['inventory','pos','payroll','vat','fixedassets','budget','bankrec','cashflow','adjusting','closings','audittrail','contra','reversing','ledgerclasses','operators','cycle'].forEach(p=>PAGE_TIER[p]=3);['txhub','insights','tools','myentries'].forEach(p=>PAGE_TIER[p]=1);['expensemix','xcontacts','xrequests'].forEach(p=>PAGE_TIER[p]=2);['xhandover'].forEach(p=>PAGE_TIER[p]=1);['teamwork'].forEach(p=>PAGE_TIER[p]=3);['recurring','goals','reminders'].forEach(p=>PAGE_TIER[p]=2);['kstudio','kana','ktool'].forEach(p=>PAGE_TIER[p]=1);['krec','ktask','kinv'].forEach(p=>PAGE_TIER[p]=2);PAGE_TIER.kemp=3;
@@ -4698,7 +4698,10 @@ function roleOwn(page){const rc=roleCfg(),o=rc&&rc[window.kfmRole];if(!o||!Array
 function roleAllows(page){const rc=roleCfg(),o=rc&&rc[window.kfmRole];if(!o||!ROLE_MANAGED.has(page))return true;const list=Array.isArray(o.access)?o.access:(Number(o.accessV)>=2?[]:null);return list===null?true:list.includes(page)}
 function firstAllowedPage(){const l=['dashboard','entry','cashbook','journal','ledger'].concat([...D.querySelectorAll('[data-page]')].map(e=>e.dataset.page));return l.find(p=>tierPageAllowed(p))}
 let _roleGo=false;
-function tierPageAllowed(page){const raw=page;if(OWN_KEYS.has(raw)&&(window.kfmSeat||window.kfmRole)&&!S.admin){const r=roleOwn(raw);if(r!==null)return r}page=({kemp:'payroll',kstudio:'txhub',krec:'recurring',kana:'insights',kinv:'sales',ktask:'reminders',ktool:'tools',kfday:'cashbook',kfmap:'dashboard',xhub:'insights',xcal:'insights',xpl:'insights',xratio:'insights',xfore:'budget',xage:'debtors',xstock:'inventory',xcount:'cashbook',xloan:'recurring',xquote:'sales',xzakat:'tools',xnotes:'reminders',xcheck:'reports',xyear:'reports',xbreak:'tools',xteam:'account',xmembers:'account',kfaccess:'account'})[page]||page;if(page==='account'||page==='settings'||S.admin)return true;if(window.kfmSeat)return roleAllows(page);if(window.kfmRole&&!roleAllows(page))return false;const rank=()=>activeTierRank()>=(PAGE_TIER[page]||4);if(S.sub&&S.sub.plan==='trial'){const r=listAllows(S.cfg&&S.cfg.trial,page);if(r!==null)return r;if(S.cfg&&Array.isArray(S.cfg.trial&&S.cfg.trial.access))return rank();return rank()}const sub=S.sub&&S.sub.plan,r=listAllows((S.cfg&&S.cfg.plans||{})[sub],page);if(r!==null)return r;return rank()}
+const BIZ_FREE=new Set(['bizwork','xteam','kfaccess','account','settings']);
+const BIZ_MAP={kemp:'payroll',kstudio:'txhub',krec:'recurring',kana:'insights',kinv:'sales',ktask:'reminders',ktool:'tools',kfday:'cashbook',kfmap:'dashboard',xhub:'insights',xcal:'insights',xpl:'insights',xratio:'insights',xfore:'budget',xage:'debtors',xstock:'inventory',xcount:'cashbook',xloan:'recurring',xquote:'sales',xzakat:'tools',xnotes:'reminders',xcheck:'reports',xyear:'reports',xbreak:'tools'};
+function bizCfgAllows(page){const b=S.cfg&&S.cfg.bizPack;if(!b||Number(b.accessV)<2)return true;const k=BIZ_MAP[page]||page;if(!ROLE_MANAGED.has(k))return true;return Array.isArray(b.access)&&b.access.includes(k)}
+function tierPageAllowed(page){const raw=page;if(window.kfmBizAccess&&window.kfmSeat&&!S.admin){if(BIZ_FREE.has(raw))return true;return window.kfmBizAccess.indexOf(raw)>-1&&bizCfgAllows(raw)}if(OWN_KEYS.has(raw)&&(window.kfmSeat||window.kfmRole)&&!S.admin){const r=roleOwn(raw);if(r!==null)return r}page=({kemp:'payroll',kstudio:'txhub',krec:'recurring',kana:'insights',kinv:'sales',ktask:'reminders',ktool:'tools',kfday:'cashbook',kfmap:'dashboard',xhub:'insights',xcal:'insights',xpl:'insights',xratio:'insights',xfore:'budget',xage:'debtors',xstock:'inventory',xcount:'cashbook',xloan:'recurring',xquote:'sales',xzakat:'tools',xnotes:'reminders',xcheck:'reports',xyear:'reports',xbreak:'tools',xteam:'account',xmembers:'account',kfaccess:'account'})[page]||page;if(page==='account'||page==='settings'||page==='bizbuy'||page==='bizcenter'||S.admin)return true;try{if(window.kfmBiz&&window.kfmBiz.ownerOn&&window.kfmBiz.ownerOn()&&bizCfgAllows(page))return true}catch(e){}if(window.kfmSeat)return roleAllows(page);if(window.kfmRole&&!roleAllows(page))return false;const rank=()=>activeTierRank()>=(PAGE_TIER[page]||4);if(S.sub&&S.sub.plan==='trial'){const r=listAllows(S.cfg&&S.cfg.trial,page);if(r!==null)return r;if(S.cfg&&Array.isArray(S.cfg.trial&&S.cfg.trial.access))return rank();return rank()}const sub=S.sub&&S.sub.plan,r=listAllows((S.cfg&&S.cfg.plans||{})[sub],page);if(r!==null)return r;return rank()}
 function permReady(){return !!(window.kfmSeat||window.kfmRole||(S.gotAdmin&&S.gotSub))}
 function canAdd(){const p={auditor:1,viewer:1};return tierPageAllowed('entry')&&!(window.kfmSeat&&p[window.kfmRole])}
 function syncTierLocks(){const on=!S.admin&&permReady();
@@ -4708,7 +4711,7 @@ function syncTierLocks(){const on=!S.admin&&permReady();
  D.querySelectorAll('#kfmGlass section.g').forEach(sec=>{const b=sec.querySelector('.hd [data-goto]');if(b)set(sec,b.classList.contains('role-hidden'))});
  D.querySelectorAll('#sidebar .nav-grp,#kfmSheet .ksh-grid').forEach(g=>{const any=[...g.querySelectorAll('[data-page]')].some(x=>!x.classList.contains('role-hidden')&&x.style.display!=='none');set(g,!any);if(g.classList.contains('ksh-grid')&&g.previousElementSibling&&g.previousElementSibling.classList.contains('ksh-g'))set(g.previousElementSibling,!any)});
  if(on&&!_roleGo){try{if(currentPage&&!tierPageAllowed(currentPage)){const f=firstAllowedPage();if(f&&f!==currentPage&&(window.kfmSeat||window.kfmRole||access()==='active')){_roleGo=true;try{window.showPage(f)}finally{_roleGo=false}}}}catch(e){_roleGo=false}}}
-const _tierShowPage=window.showPage;window.kfmSync=syncTierLocks;window.showPage=function(page){if(!tierPageAllowed(page)){if((window.kfmSeat||window.kfmRole)&&!S.admin&&(roleOwn(page)===false||!roleAllows(({kemp:'payroll',kstudio:'txhub',krec:'recurring',kana:'insights',kinv:'sales',ktask:'reminders',ktool:'tools'})[page]||page))){try{toast(L('Your role cannot open this page.','আপনার রোলে এই পেজ খোলার অনুমতি নেই।'))}catch(e){}const f=firstAllowedPage();if(f&&f!==page)return window.showPage(f);return}const min=PAGE_TIER[page]||4,need=PLAN_NAMES[PLAN_IDS[min-1]]||'Ultra';try{openAccount('accSub')}catch(e){}try{toast(S.sub&&S.sub.plan==='trial'?L('Not included in your free trial. Please subscribe to unlock it.','এটি ফ্রি ট্রায়ালে নেই। চালু করতে সাবস্ক্রাইব করুন।'):L('This feature is disabled for your current plan.','এই ফিচারটি আপনার বর্তমান প্ল্যানে বন্ধ আছে।'))}catch(e){}syncTierLocks();return}const result=_tierShowPage.apply(this,arguments);syncTierLocks();return result};
+const _tierShowPage=window.showPage;window.kfmSync=syncTierLocks;window.showPage=function(page){if(!tierPageAllowed(page)){if((window.kfmSeat||window.kfmRole)&&!S.admin&&(window.kfmBizAccess||roleOwn(page)===false||!roleAllows(({kemp:'payroll',kstudio:'txhub',krec:'recurring',kana:'insights',kinv:'sales',ktask:'reminders',ktool:'tools'})[page]||page))){try{toast(L('Your role cannot open this page.','আপনার রোলে এই পেজ খোলার অনুমতি নেই।'))}catch(e){}const f=firstAllowedPage();if(f&&f!==page)return window.showPage(f);return}const min=PAGE_TIER[page]||4,need=PLAN_NAMES[PLAN_IDS[min-1]]||'Ultra';try{openAccount('accSub')}catch(e){}try{toast(S.sub&&S.sub.plan==='trial'?L('Not included in your free trial. Please subscribe to unlock it.','এটি ফ্রি ট্রায়ালে নেই। চালু করতে সাবস্ক্রাইব করুন।'):L('This feature is disabled for your current plan.','এই ফিচারটি আপনার বর্তমান প্ল্যানে বন্ধ আছে।'))}catch(e){}syncTierLocks();return}const result=_tierShowPage.apply(this,arguments);syncTierLocks();return result};
 const cur=()=>{const c=(S.cfg&&S.cfg.currency)||'৳';return c};
 const selectedTier=()=>{const p=(S.cfg&&S.cfg.plans||{})[S.plan];if(p&&Number(p.price)>0)return p;if(S.plan==='basic')return {price:Number(S.cfg&&S.cfg.price)||20,oldPrice:0,months:12,features:'Account access'};return null};
 const planMonths=()=>Math.max(1,Number((selectedTier()||{}).months)||12);
@@ -4719,6 +4722,7 @@ function access(){
   if(!S.user)return 'out';
   if(S.admin)return 'admin';
   if(window.kfmSeat)return 'active';
+  try{if(window.kfmBiz&&window.kfmBiz.ownerOn&&window.kfmBiz.ownerOn())return 'active'}catch(e){}
   if(S.err&&!S.cache)return 'unknown';
   if(!S.gotAdmin||!S.gotSub){return S.cache?cacheAccess():'loading'}
   const e=S.sub&&Number(S.sub.expiresAt);
@@ -4732,6 +4736,7 @@ function daysLeft(){const e=S.sub&&Number(S.sub.expiresAt);return e?Math.ceil((e
 const fmtD=t=>{try{return new Date(t).toLocaleDateString(bn()?'bn-BD':'en-GB',{day:'2-digit',month:'short',year:'numeric'})}catch(e){return ''}};
 function planChip(){
   if(window.kfmSeat&&!S.admin)return['ok',L('Team member','দলের সদস্য'),'TEAM',''];
+  try{if(!S.admin&&window.kfmBiz&&window.kfmBiz.ownerOn&&window.kfmBiz.ownerOn()&&!(S.sub&&Number(S.sub.expiresAt)>Date.now()))return['ok',L('Business owner','ব্যবসার মালিক'),'BIZ','']}catch(e){}
   const a=access();
   if(a==='admin')return['adm',L('Admin · free','অ্যাডমিন · ফ্রি'),'ADMIN',''];
   if(a==='active'){const d=daysLeft(),nm=(S.sub&&S.sub.plan==='trial')?L('Free trial','ফ্রি ট্রায়াল'):(PLAN_NAMES[S.sub&&S.sub.plan]||'PRO');return[d<=15?'warn':'ok',L('Active · '+nm+' · '+d+' days left','সক্রিয় · '+nm+' · '+d+' দিন বাকি'),d<=15?d+'d':nm.toUpperCase(),d<=15?'warn':'']}
@@ -4960,7 +4965,9 @@ function renderPaywall(){
   pw.innerHTML=`<div class="kpw"><div class="kpw-top"><b>KFM Accounts</b><span><button type="button" class="btn" data-act="signout">${L('Sign out','সাইন আউট')}</button></span></div>
    <span class="kchip bad">${ended?L('Free trial ended','ফ্রি ট্রায়াল শেষ'):(e?L('Subscription expired','সাবস্ক্রিপশনের মেয়াদ শেষ'):L('Subscription needed','সাবস্ক্রিপশন দরকার'))}</span>
    <h2>${ended?L('Your free trial has ended','আপনার ফ্রি ট্রায়াল শেষ'):L('Subscribe to continue','চালিয়ে যেতে সাবস্ক্রাইব করুন')}</h2>
-   <p>${L('Your data is safe. Choose a plan and pay to keep using KFM Accounts.','আপনার তথ্য নিরাপদ। চালিয়ে যেতে প্ল্যান বেছে পেমেন্ট করুন।')}</p>${payHTML()}</div>`;
+   <p>${L('Your data is safe. Choose a plan and pay to keep using KFM Accounts.','আপনার তথ্য নিরাপদ। চালিয়ে যেতে প্ল্যান বেছে পেমেন্ট করুন।')}</p>${payHTML()}
+   <div class="panel" style="margin-top:14px"><div class="panel-head"><h3>🏢 ${L('Business Pack','বিজনেস প্যাক')}</h3></div><p class="muted small">${L('Run your own business with a team: employees, tasks, inbox and every KFM page. Available to everyone, including free-trial users.','টিমসহ নিজের ব্যবসা চালান: কর্মচারী, কাজ, ইনবক্স ও KFM-এর সব পেজ। ফ্রি ট্রায়াল ব্যবহারকারীসহ সবার জন্য।')}</p><button type="button" class="btn" id="kpwBiz">🏢 ${L('Get Business Pack','বিজনেস প্যাক নিন')} · ${(()=>{try{return window.kfmBiz.free()?L('FREE','ফ্রি'):'৳'+window.kfmBiz.price()+'/'+L('year','বছর')}catch(e){return '৳100/'+L('year','বছর')}})()}</button></div></div>`;
+  const bb=q('#kpwBiz',pw);if(bb)bb.onclick=()=>{try{window.kfmOpenBusinessPack()}catch(e){say(L('Please wait a moment and try again.','একটু অপেক্ষা করে আবার চেষ্টা করুন।'))}};
 }
 function sheetHTML(){
   const c=planChip();
@@ -8884,7 +8891,7 @@ const NAME={owner:'Owner',manager:'Manager',accountant:'Accountant',auditor:'Aud
 const IX={add:0,edit:1,close:2,export:3,manage:4};
 const REPORTS='kfday,reports,statements,trialbalance,balance,cashflow,caprev,partystatements,tbreports,tbeq,audittrail,xpl,xratio,xfore,xyear'.split(',');
 const SENDS=r=>PERM[r]&&(PERM[r][0]||PERM[r][1]);
-const S={uid:null,role:undefined,info:undefined,mode:null,book:null,base:null,synced:false,pushing:false,stash:undefined,err:'',off:[],offBook:null,offData:null,roles:{}};
+const S={uid:null,role:undefined,info:undefined,mode:null,book:null,base:null,synced:false,pushing:false,stash:undefined,err:'',off:[],offBook:null,offData:null,roles:{},biz:undefined,ownBiz:undefined,teamInfo:undefined,teamRole:undefined,bizSeat:null};
 const live=()=>{try{return !!(S.mode&&S.uid&&fbUser&&fbUser.uid===S.uid&&activeScopeUid===S.uid)}catch(e){return false}};
 const own=()=>S.mode==='seat'&&live()&&!!PERM[S.role];
 const can=k=>!own()||!!PERM[S.role][IX[k]];
@@ -8957,34 +8964,51 @@ function enter(mode,book){clearTimeout(pushT);S.mode=mode;S.book=book;S.synced=f
  if(mode==='seat'){window.kfmSeat=true;useTeamKeys();const same=kept&&kept.book===book;
   /* the member's own books stay where they are; only the team copy is loaded */
   entries=(same&&parse(localStorage.getItem(KEY)))||[];extra=Object.assign(blank(),(same&&parse(localStorage.getItem(EXTRA)))||{});lastDel=[];baseIds=new Set();
-  S.base=same?kept.base:EMPTY();try{localStorage.setItem(skey(S.uid),JSON.stringify({book,role:S.role}))}catch(e){}
+  S.base=same?kept.base:EMPTY();try{localStorage.setItem(skey(S.uid),JSON.stringify({book,role:S.role,access:window.kfmBizAccess||null,biz:S.bizSeat?{bizName:S.bizSeat.bizName||''}:null}))}catch(e){}
   persist();try{applyCustomAccounts()}catch(e){}try{snapPrev()}catch(e){}try{renderAll()}catch(e){}
-  toast(T('You are now working in the admin’s books.','আপনি এখন অ্যাডমিনের হিসাবে কাজ করছেন।'))}
+  toast(S.bizSeat?T('You are now working in the business books.','আপনি এখন ব্যবসার হিসাবে কাজ করছেন।'):T('You are now working in the admin’s books.','আপনি এখন অ্যাডমিনের হিসাবে কাজ করছেন।'))}
  else S.base=kept&&kept.book===book?kept.base:{entries:copy(entries.filter(e=>baseIds.has(e.id))),extra:{}};
  try{window.kfmPlanRefresh&&window.kfmPlanRefresh()}catch(e){}try{window.kfmSync&&window.kfmSync()}catch(e){}watchBook();showNav();setTimeout(guardPage,0)}
 /* leaving the team: remove the copy of the admin's books from this device and start clean */
 function leave(){clearTimeout(timer);clearTimeout(pushT);if(S.offData)S.offData();S.mode=null;
  try{useTeamKeys();[KEY,EXTRA,BASEK,TSK,skey(S.uid),bkey(S.uid)].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}
+/* ---------- who is in which book: business seat > admin-team seat > business owner (host) > admin's own team ---------- */
+const loaded=()=>S.teamInfo!==undefined&&S.teamRole!==undefined&&S.biz!==undefined&&S.ownBiz!==undefined;
+function resolve(){if(!loaded())return false;
+ const bm=S.biz&&S.biz.status==='active'&&S.biz.owner&&PERM[S.biz.role]?S.biz:null,
+  tm=!!(S.teamRole&&PERM[S.teamRole]&&S.teamInfo&&S.teamInfo.uid&&S.teamInfo.uid!==S.uid),
+  ob=!!(S.ownBiz&&S.ownBiz.status!=='off'&&Number(S.ownBiz.expiresAt)>Date.now());
+ S.bizSeat=bm;
+ if(bm){S.info={uid:bm.owner};S.role=bm.role}
+ else if(tm){S.info=S.teamInfo;S.role=S.teamRole}
+ else if(ob&&!(S.teamInfo&&S.teamInfo.uid)){S.info={uid:S.uid};S.role=S.teamRole}
+ else{S.info=S.teamInfo;S.role=S.teamRole}
+ window.kfmRole=S.role;window.kfmBizAccess=bm?(Array.isArray(bm.access)?bm.access.slice():[]):null;
+ try{window.kfmSync&&window.kfmSync()}catch(e){}
+ return true}
 function decide(){if(!S.uid||S.info===undefined||S.role===undefined||activeScopeUid!==S.uid)return;
  const book=S.info&&S.info.uid,want=!book?null:book===S.uid?'host':PERM[S.role]?'seat':null;
- if(S.mode==='seat'){if(want!=='seat'||book!==S.book)leave();else{try{localStorage.setItem(skey(S.uid),JSON.stringify({book,role:S.role}))}catch(e){}if(!S.offData)watchBook()}return}
+ if(S.mode==='seat'){if(want!=='seat'||book!==S.book)leave();else{try{localStorage.setItem(skey(S.uid),JSON.stringify({book,role:S.role,access:window.kfmBizAccess||null,biz:S.bizSeat?{bizName:S.bizSeat.bizName||''}:null}))}catch(e){}if(!S.offData)watchBook()}return}
  if(S.mode==='host'&&want!=='host'){if(S.offData)S.offData();S.mode=null;clearTimeout(timer)}
  if(want&&S.mode!==want)enter(want,book);showNav()}
 
 /* ---------- connect ---------- */
-function stop(){S.off.forEach(f=>f());if(S.offData)S.offData();if(S.offBook)S.offBook();clearTimeout(timer);window.kfmSeat=false;window.kfmRole=undefined;Object.assign(S,{off:[],role:undefined,info:undefined,mode:null,book:null,base:null,synced:false,pushing:false,err:'',roles:{}})}
+function stop(){S.off.forEach(f=>f());if(S.offData)S.offData();if(S.offBook)S.offBook();clearTimeout(timer);window.kfmSeat=false;window.kfmRole=undefined;Object.assign(S,{off:[],role:undefined,info:undefined,mode:null,book:null,base:null,synced:false,pushing:false,err:'',roles:{},biz:undefined,ownBiz:undefined,teamInfo:undefined,teamRole:undefined,bizSeat:null});window.kfmBizAccess=null}
 function listen(path,cb){const r=ref(path),f=r.on('value',s=>{cb(s.val());showNav();refreshPage()},()=>{});S.off.push(()=>r.off('value',f))}
-function listenBook(){if(S.offBook)S.offBook();const r=ref('teamBook'),f=r.on('value',s=>{S.info=s.val();decide();showNav();refreshPage()},()=>{});S.offBook=()=>{r.off('value',f);S.offBook=null}}
+function listenBook(){if(S.offBook)S.offBook();const r=ref('teamBook'),f=r.on('value',s=>{S.teamInfo=s.val();resolve();decide();showNav();refreshPage()},()=>{});S.offBook=()=>{r.off('value',f);S.offBook=null}}
 function connect(){let uid=null;try{uid=fb&&fbUser&&!(typeof guestOn==='function'&&guestOn())?fbUser.uid:null}catch(e){}
  if(uid===S.uid){if(uid)decide();return}stop();S.uid=uid;showNav();if(!uid||activeScopeUid!==uid){S.uid=null;return}
  /* a member who was already in the team opens the team book at once, also offline */
- const c=parse(localStorage.getItem(skey(uid)));if(c&&PERM[c.role]){S.role=c.role;window.kfmRole=c.role;S.info={uid:c.book};enter('seat',c.book)}
+ const c=parse(localStorage.getItem(skey(uid)));if(c&&PERM[c.role]){S.role=c.role;window.kfmRole=c.role;S.info={uid:c.book};window.kfmBizAccess=Array.isArray(c.access)?c.access:null;if(c.biz)S.bizSeat={owner:c.book,role:c.role,access:c.access||[],bizName:c.biz.bizName||'',status:'active'};enter('seat',c.book)}
  let managing=false;
  listenBook();
- listen('roles/'+uid,role=>{const had=S.role;S.role=role;window.kfmRole=role;try{window.kfmSync&&window.kfmSync()}catch(e){}
+ listen('roles/'+uid,role=>{S.teamRole=role===undefined?null:role;const had=S.role;resolve();
   if(role!=='owner')managing=false;else if(!managing){managing=true;listen('roles',v=>S.roles=v||{})}
-  if(role&&role!==had)listenBook();
-  if(!role&&S.mode==='seat'){leave();return}decide();setTimeout(guardPage,0)})}
+  if(role&&role!==had&&!S.bizSeat)listenBook();
+  if(S.mode==='seat'&&loaded()&&!S.role){leave();return}decide();setTimeout(guardPage,0)});
+ /* Business Pack: am I an employee of a business, or the owner of one? */
+ const lb=ref('userBiz/'+uid),f1=lb.on('value',s=>{S.biz=s.val();resolve();decide();setTimeout(guardPage,0);showNav();refreshPage()},()=>{if(S.mode!=='seat'){S.biz=null;resolve();decide()}});S.off.push(()=>lb.off('value',f1));
+ const lo=ref('businesses/'+uid),f2=lo.on('value',s=>{S.ownBiz=s.val();resolve();decide();showNav();refreshPage();try{window.kfmPlanRefresh&&window.kfmPlanRefresh()}catch(e){}},()=>{if(S.mode!=='seat'){S.ownBiz=null;resolve();decide()}});S.off.push(()=>lo.off('value',f2))}
 
 /* ---------- role permissions ---------- */
 const deny={add:['Your role cannot add entries.','আপনার রোলে এন্ট্রি যোগ করার অনুমতি নেই।'],edit:['Your role cannot edit or delete.','আপনার রোলে পরিবর্তন বা মোছার অনুমতি নেই।'],close:['Your role cannot close a period.','আপনার রোলে হিসাব বন্ধ (Close period) করার অনুমতি নেই।'],export:['Your role cannot export or open reports.','আপনার রোলে রিপোর্ট বা এক্সপোর্টের অনুমতি নেই।']};
@@ -9037,7 +9061,7 @@ function membersPage(p){if(S.role!=='owner'){p.innerHTML='';return}
  p.querySelectorAll('select[data-mr]').forEach(el=>el.onchange=()=>{const u=el.dataset.mr,v=el.value;el.blur();ref('roles/'+u).set(v).then(()=>toast(T('Role saved','রোল সেভ হয়েছে'))).catch(e=>{toast(T('Could not save. Check the database rules.','সেভ হয়নি। ডাটাবেস রুলস দেখুন।'));refreshPage()})})}
 function refreshPage(){const m=shown('xmembers');if(m&&!(D.activeElement&&D.activeElement.matches('select[data-mr]')))membersPage(m);
  const p=shown('xteam');if(!p)return;
- const head=`<div class="pagehead"><div><h2>${T('Team book','দলের হিসাব')}</h2><p>${S.mode==='seat'?T('You are working in the admin’s books.','আপনি অ্যাডমিনের হিসাবে কাজ করছেন।'):S.mode==='host'?T('Your books are shared with your team.','আপনার হিসাব দলের সাথে শেয়ার করা আছে।'):T('The admin has not shared a team book yet.','অ্যাডমিন এখনো দলের হিসাব শেয়ার করেননি।')}</p></div></div>`;
+ const head=`<div class="pagehead"><div><h2>${T('Team book','দলের হিসাব')}</h2><p>${S.mode==='seat'?(S.bizSeat?T('You are working in the business books.','আপনি ব্যবসার হিসাবে কাজ করছেন।'):T('You are working in the admin’s books.','আপনি অ্যাডমিনের হিসাবে কাজ করছেন।')):S.mode==='host'?T('Your books are shared with your team.','আপনার হিসাব দলের সাথে শেয়ার করা আছে।'):T('The admin has not shared a team book yet.','অ্যাডমিন এখনো দলের হিসাব শেয়ার করেননি।')}</p></div></div>`;
  const L=entries.filter(e=>e.teamBy).sort((a,b)=>(b.teamBy.at||0)-(a.teamBy.at||0));
  p.innerHTML=head+(S.mode==='seat'&&PERM[S.role]?`<div class="panel"><b>${T('Your role','আপনার রোল')}: ${esc(NAME[S.role])}</b><p class="muted">${allowed()}</p></div>`:'')+(S.err?`<div class="panel xs-neg">${esc(S.err)}</div>`:'')+
  `<div class="panel"><div class="panel-head"><h3>${T('Added by the team','দলের যোগ করা এন্ট্রি')}</h3><span class="pill">${L.length}</span></div>${L.length?L.slice(0,200).map(e=>`<div class="kd-item xs-line"><div><b>${esc(e.desc||'')}</b><small>${esc(e.teamBy.name)} (${esc(NAME[e.teamBy.role]||e.teamBy.role)}) · ${new Date(e.teamBy.at).toLocaleString(bn()?'bn-BD':'en-GB')}</small></div><b>${money(Object.values(e.v||{}).reduce((s,v)=>s+Math.abs(v),0)/2)}</b></div>`).join(''):`<p class="muted">${T('Nothing here yet.','এখনো কিছু নেই।')}</p>`}</div>`}
@@ -9632,7 +9656,7 @@ function E(s){return esc(s==null?'':s)}
 function team(){return (window.kfmTeam&&window.kfmTeam.state)||{}}
 var PERM={owner:[1,1,1,1,1],manager:[1,1,1,1,0],accountant:[1,1,0,1,0],auditor:[0,0,0,1,0],cashier:[1,0,0,0,0],operator:[1,0,0,0,0],viewer:[0,0,0,1,0]};
 function perm(){var S=team(),r=S.mode==='seat'?S.role:null;return PERM[r]||[1,1,1,1,1]}
-function who(){var S=team(),n='';try{n=fbUser.displayName||fbUser.email||''}catch(e){}return{uid:S.uid||'',name:String(n||T('Me','আমি')).slice(0,80),role:S.mode==='seat'?S.role:'admin',at:Date.now()}}
+function who(){var S=team(),n='';try{n=fbUser.displayName||fbUser.email||''}catch(e){}return{uid:S.uid||'',name:String(n||T('Me','আমি')).slice(0,80),role:S.mode==='seat'?S.role:(S.ownBiz?'owner':'admin'),at:Date.now()}}
 function list(k){if(!Array.isArray(extra[k]))extra[k]=[];return extra[k]}
 function newId(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function store(){try{save()}catch(e){console.error(e)}}
@@ -9857,5 +9881,540 @@ html.k-noanim #kfDust,html.k22-rm #kfDust,html.k-noanim .kf-rip,html.k22-rm .kf-
 (function(){var m=document.getElementById('main');if(!m||!window.MutationObserver)return;var t=0;
 function go(){m.classList.add('kf-go');clearTimeout(t);t=setTimeout(function(){m.classList.remove('kf-go')},1100)}
 new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var e=ms[i].target;if(e.classList&&e.classList.contains('page')&&!e.classList.contains('hide')&&ms[i].oldValue&&/(^|\s)hide(\s|$)/.test(ms[i].oldValue)){go();return}}}).observe(m,{attributes:true,attributeFilter:['class'],subtree:true,attributeOldValue:true});go()})();
+</script>
+<script id="kfm-biz-js">
+/* ===== v82 Business Pack: Owner Control Center, Employee work page, Business Code login, purchase ===== */
+(function(){'use strict';
+if(window.__kfmBiz)return;window.__kfmBiz=1;
+var D=document,G=function(i){return D.getElementById(i)};
+var DAY=864e5,CODE_RE=/^[A-Z2-9]{6}$/,PK='kfm_biz_code',CA='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+function bn(){try{return settings.lang==='bn'}catch(e){return false}}
+function T(a,b){return bn()?b:a}
+function H(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function say(m){try{toast(m)}catch(e){}}
+function fbok(){try{return !!(fb&&fb.db&&fbUser)}catch(e){return false}}
+function ref(p){return fb.db.ref(p)}
+function SV(){return firebase.database.ServerValue.TIMESTAMP}
+function team(){return (window.kfmTeam&&window.kfmTeam.state)||{}}
+function me(){try{return fbUser||null}catch(e){return null}}
+function myName(){var u=me();return u?String(u.displayName||(u.email||'').split('@')[0]||'User').slice(0,80):''}
+function ini(n){n=String(n||'?').trim();return H((n[0]||'?').toUpperCase())}
+function fmtD(t){try{return new Date(t).toLocaleDateString(bn()?'bn-BD':'en-GB',{day:'2-digit',month:'short',year:'numeric'})}catch(e){return''}}
+function fmtT(t){try{return new Date(t).toLocaleString(bn()?'bn-BD':'en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return''}}
+function ago(t){if(!t)return T('never','কখনো না');var d=Date.now()-t;if(d<6e4)return T('just now','এইমাত্র');if(d<36e5)return Math.floor(d/6e4)+T(' min ago',' মিনিট আগে');if(d<864e5)return Math.floor(d/36e5)+T(' h ago',' ঘণ্টা আগে');return fmtD(t)}
+function money2(n){try{return money(n)}catch(e){return '৳'+Number(n||0).toLocaleString('en-US')}}
+function fmtCode(c){return c&&c.length===6?c.slice(0,3)+'-'+c.slice(3):(c||'')}
+function normCode(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function genCode(){var s='';try{var a=new Uint8Array(6);crypto.getRandomValues(a);for(var i=0;i<6;i++)s+=CA[a[i]%CA.length]}catch(e){for(var j=0;j<6;j++)s+=CA[Math.floor(Math.random()*CA.length)]}return s}
+function greet(){var h=new Date().getHours();return h<5?T('Good night','শুভ রাত্রি'):h<12?T('Good morning','সুপ্রভাত'):h<17?T('Good afternoon','শুভ অপরাহ্ণ'):h<21?T('Good evening','শুভ সন্ধ্যা'):T('Good night','শুভ রাত্রি')}
+
+/* ---------- roles & page catalogue ---------- */
+var ROLES=['manager','accountant','auditor','cashier','operator','viewer'];
+var RN={manager:['Manager','ম্যানেজার'],accountant:['Accountant','হিসাবরক্ষক'],auditor:['Auditor','অডিটর'],cashier:['Cashier','ক্যাশিয়ার'],operator:['Operator','অপারেটর'],viewer:['Viewer','দর্শক']};
+var RD={manager:['Add, edit, close period, reports','যোগ, পরিবর্তন, হিসাব বন্ধ, রিপোর্ট'],accountant:['Add, edit, reports','যোগ, পরিবর্তন, রিপোর্ট'],auditor:['View and reports only','শুধু দেখা ও রিপোর্ট'],cashier:['Add entries only','শুধু এন্ট্রি যোগ'],operator:['Add entries only','শুধু এন্ট্রি যোগ'],viewer:['View and reports only','শুধু দেখা ও রিপোর্ট']};
+function rn(r){return RN[r]?T(RN[r][0],RN[r][1]):(r||'')}
+var CAT=[
+ ['Home & accounting','হোম ও হিসাব',[['dashboard','Dashboard','ড্যাশবোর্ড',['kfmap']],['entry','Daily entries','দৈনিক এন্ট্রি'],['cashbook','Cash book','ক্যাশ বই',['kfday','xcount']],['cashjournal','Cash journal','ক্যাশ জার্নাল'],['journal','Journal','জাবেদা'],['ledger','Ledger','খতিয়ান'],['accounts','Accounts','অ্যাকাউন্টস'],['trialbalance','Trial balance','রেওয়ামিল'],['balance','Balance sheet','স্থিতিপত্র'],['reports','Reports','রিপোর্ট',['xcheck','xyear']],['chartofaccounts','Chart of accounts','হিসাবের তালিকা']]],
+ ['Sales & balances','বিক্রয় ও বাকি',[['debtors','Debtors','দেনাদার',['xage']],['creditors','Creditors','পাওনাদার'],['sales','Sales & invoices','বিক্রয় ও ইনভয়েস',['kinv','xquote']],['purchases','Purchases','ক্রয়'],['expenseregister','Expense register','খরচের রেজিস্টার'],['income','Income','আয়'],['receipts','Receipts','রশিদ'],['vouchers','Vouchers','ভাউচার'],['partystatements','Party statements','পার্টি স্টেটমেন্ট'],['statements','Statements','স্টেটমেন্ট'],['gl','General ledger','সাধারণ খতিয়ান'],['caprev','Capital & revenue','মূলধন ও আয়'],['subledger','Subledger','সহখতিয়ান']]],
+ ['Operations','ব্যবসা পরিচালনা',[['inventory','Inventory','ইনভেন্টরি',['xstock']],['pos','Point of sale','পয়েন্ট অফ সেল'],['payroll','Payroll','বেতন',['kemp']],['vat','VAT','ভ্যাট'],['fixedassets','Fixed assets','স্থায়ী সম্পদ'],['budget','Budgets','বাজেট',['xfore']],['bankrec','Bank reconciliation','ব্যাংক মিলান'],['cashflow','Cash flow','ক্যাশ ফ্লো'],['adjusting','Adjusting entries','সমন্বয় এন্ট্রি'],['closings','Closing entries','ক্লোজিং এন্ট্রি'],['audittrail','Audit trail','অডিট ট্রেইল'],['contra','Contra entries','কন্ট্রা এন্ট্রি'],['reversing','Reversing entries','রিভার্সিং এন্ট্রি'],['ledgerclasses','Ledger classes','খতিয়ানের শ্রেণি'],['operators','Operator tools','অপারেটর টুল'],['cycle','Accounting cycle','হিসাব চক্র']]],
+ ['Smart tools','স্মার্ট টুল',[['txhub','Transactions hub','লেনদেন হাব',['kstudio']],['insights','Insights & analysis','ইনসাইট ও বিশ্লেষণ',['xhub','xcal','xpl','xratio','kana']],['tools','Calculators','ক্যালকুলেটর',['xzakat','xbreak','ktool']],['recurring','Recurring & loans','নিয়মিত লেনদেন ও ঋণ',['xloan','krec']],['goals','Savings goals','সঞ্চয় লক্ষ্য'],['reminders','Reminders & notes','রিমাইন্ডার ও নোট',['xnotes','ktask']]]],
+ ['Team pages','টিমের পেজ',[['myentries','My entries','আমার এন্ট্রি'],['expensemix','Where money was spent','কোথায় খরচ হলো'],['teamwork','Team activity','টিমের কাজ'],['xcontacts','Customers & suppliers','গ্রাহক ও সরবরাহকারী'],['xhandover','Cash handover','ক্যাশ হস্তান্তর'],['xrequests','Expense requests','খরচের অনুরোধ']]],
+ ['Advanced','উন্নত',[['tbjournal','Textbook journal','টেক্সটবুক জার্নাল'],['tbledger','Textbook ledger','টেক্সটবুক খতিয়ান'],['tbtree','Textbook tree','টেক্সটবুক ট্রি'],['tbspecial','Special journals','বিশেষ জার্নাল'],['tbeq','Accounting equation','হিসাব সমীকরণ'],['tbfs','Textbook statements','টেক্সটবুক স্টেটমেন্ট'],['tbcap','Textbook capital','টেক্সটবুক মূলধন'],['tbreports','Textbook reports','টেক্সটবুক রিপোর্ট'],['datahub','Business data hub','বিজনেস ডেটা হাব'],['webpage','Web page','ওয়েব পেজ']]]
+];
+var ALLIDS=[];CAT.forEach(function(g){g[2].forEach(function(x){ALLIDS.push(x[0])})});
+var PRE={
+ manager:ALLIDS,
+ accountant:['dashboard','entry','cashbook','cashjournal','journal','ledger','accounts','trialbalance','balance','reports','chartofaccounts','debtors','creditors','sales','purchases','expenseregister','income','receipts','vouchers','partystatements','statements','gl','caprev','subledger','txhub','insights','tools','recurring','reminders','myentries','expensemix','teamwork','xcontacts','xhandover','xrequests'],
+ auditor:['dashboard','cashbook','cashjournal','journal','ledger','accounts','trialbalance','balance','reports','statements','partystatements','gl','audittrail','teamwork','insights'],
+ cashier:['dashboard','entry','cashbook','sales','debtors','receipts','vouchers','pos','myentries','xcontacts','xhandover'],
+ operator:['dashboard','entry','pos','inventory','myentries','expensemix','xcontacts','xhandover'],
+ viewer:['dashboard','reports','statements','balance','trialbalance']
+};
+function expand(map){var out=[];catv().forEach(function(g){g[2].forEach(function(x){if(map[x[0]]){out.push(x[0]);(x[3]||[]).forEach(function(a){out.push(a)})}})});return out}
+function presetMap(role){var m={};(PRE[role]||[]).forEach(function(i){if(okId(i))m[i]=1});return m}
+function mapFrom(list){var m={};(list||[]).forEach(function(i){m[i]=1});return m}
+
+/* ---------- live data ---------- */
+var UI={tab:'home',thread:'all',tf:'all',ef:null,tk:{prio:'n'},buy:{years:1,method:'',name:''},cfgAll:null,lm:'p'};
+var B={key:'',offs:[],cfg:{},pays:{},members:{},joins:{},tasks:{},msgs:{},logs:{},mTasks:{},mThread:{},aThread:{},ownerBiz:null,loaded:{},err:{},known:null,knownT:null,knownJ:null};
+function ownerRec(){var b=team().ownBiz;return b||null}
+function ownerOn(){var b=ownerRec();return !!(b&&b.status!=='off'&&Number(b.expiresAt)>Date.now())}
+function seatRec(){return team().bizSeat||null}
+function uid(){var u=me(),s=team();return u&&s.uid===u.uid?u.uid:null}
+function ownerBizName(){var b=ownerRec();return b&&b.name||''}
+function stopWatch(){B.offs.forEach(function(f){try{f()}catch(e){}});B.offs=[]}
+function watch(path,key,limit){
+ var r=ref(path);if(limit)r=r.limitToLast(limit);
+ var f=r.on('value',function(s){B[key]=s.val()||{};B.loaded[key]=1;changed(key)},function(){B.loaded[key]=1;B.err[key]=1;changed(key)});
+ B.offs.push(function(){r.off('value',f)})}
+function sync(){
+ var u=uid(),own=ownerRec(),seat=seatRec();
+ var key=u?(u+'|'+(own?'o':'')+(seat?'s'+seat.owner:'')):'';
+ if(key===B.key||!fbok()&&key)return;
+ stopWatch();B.key=key;B.cfg={};B.pays={};B.members={};B.joins={};B.tasks={};B.msgs={};B.logs={};B.mTasks={};B.mThread={};B.aThread={};B.ownerBiz=null;B.loaded={};B.err={};B.known=null;B.knownT=null;B.knownJ=null;
+ if(!u){nav();return}
+ watch('config/bizPack','cfg');watch('payments/'+u,'pays');
+ if(own){watch('bizMembers/'+u,'members');watch('bizJoin/'+u,'joins');watch('bizTasks/'+u,'tasks');watch('bizMsgs/'+u,'msgs');watch('bizLog/'+u,'logs',120)}
+ if(seat){var o=seat.owner;watch('bizTasks/'+o,'mTasks');watch('bizMsgs/'+o+'/'+u,'mThread');watch('bizMsgs/'+o+'/all','aThread');watch('businesses/'+o,'ownerBiz')}
+ nav();redraw(true)}
+function seenKey(){return 'kfm_bz_seen_'+(uid()||'')}
+function seenAt(){try{return Number(localStorage.getItem(seenKey()))||0}catch(e){return 0}}
+function markSeen(){try{localStorage.setItem(seenKey(),String(Date.now()))}catch(e){}updBadges()}
+function allMsgs(){var out=[],u=uid();
+ if(ownerRec()){Object.keys(B.msgs||{}).forEach(function(th){var o=B.msgs[th]||{};Object.keys(o).forEach(function(id){var m=o[id];if(m&&typeof m==='object'){m=Object.assign({},m);m.id=id;m.thread=th;out.push(m)}})})}
+ else if(seatRec()){[['mThread',u],['aThread','all']].forEach(function(p){var o=B[p[0]]||{};Object.keys(o).forEach(function(id){var m=o[id];if(m&&typeof m==='object'){m=Object.assign({},m);m.id=id;m.thread=p[1];out.push(m)}})})}
+ return out.sort(function(a,b){return (a.t||0)-(b.t||0)})}
+function unread(){var u=uid(),s=seenAt();return allMsgs().filter(function(m){return m.from!==u&&(m.t||0)>s&&(m.thread!=='admin'||m.role==='admin')}).length}
+function myTasks(){var u=uid(),o=B.mTasks||{};return Object.keys(o).map(function(id){var t=Object.assign({},o[id]);t.id=id;return t}).filter(function(t){return t.to===u}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)})}
+function allTasks(){var o=B.tasks||{};return Object.keys(o).map(function(id){var t=Object.assign({},o[id]);t.id=id;return t}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)})}
+function members(){var o=B.members||{};return Object.keys(o).map(function(k){var m=Object.assign({},o[k]);m.uid=k;return m}).sort(function(a,b){return String(a.name).localeCompare(String(b.name))})}
+function joins(){var o=B.joins||{};return Object.keys(o).map(function(k){var m=Object.assign({},o[k]);m.uid=k;return m}).sort(function(a,b){return (b.t||0)-(a.t||0)})}
+function msgText(m){
+ if(m.kind==='login')return T((m.fromName||'')+' logged in','🔑 '+(m.fromName||'')+' লগইন করেছেন');
+ if(m.kind==='task'){var st=m.s==='done'?T('done','সম্পন্ন'):m.s==='doing'?T('started','শুরু করেছেন'):T('reopened','আবার খুলেছেন');return '📌 '+(m.fromName||'')+': “'+(m.text||'')+'” '+st}
+ return m.text||''}
+function changed(key){
+ try{notify(key)}catch(e){console.error(e)}
+ try{nav()}catch(e){}
+ try{redraw()}catch(e){console.error(e)}}
+function notify(key){
+ var u=uid();if(!u)return;
+ if(key==='msgs'||key==='mThread'||key==='aThread'){
+  if(ownerRec()&&!B.loaded.msgs)return;if(seatRec()&&!(B.loaded.mThread&&B.loaded.aThread))return;
+  var ms=allMsgs();
+  if(!B.known){B.known={};ms.forEach(function(m){B.known[m.thread+m.id]=1});return}
+  ms.forEach(function(m){var k=m.thread+m.id;if(B.known[k])return;B.known[k]=1;if(m.from===u)return;
+   if(m.kind==='login'){say('🔑 '+msgText(m).replace(/^🔑 /,''));return}
+   say('💬 '+(m.fromName||'')+': '+String(msgText(m)).slice(0,70))})}
+ if(key==='mTasks'&&B.loaded.mTasks){var mt=myTasks();
+  if(!B.knownT){B.knownT={};mt.forEach(function(t){B.knownT[t.id]=1});return}
+  mt.forEach(function(t){if(!B.knownT[t.id]){B.knownT[t.id]=1;say('📌 '+T('New task: ','নতুন কাজ: ')+(t.title||''))}})}
+ if(key==='joins'&&B.loaded.joins){var js=joins();
+  if(!B.knownJ){B.knownJ={};js.forEach(function(j){B.knownJ[j.uid]=1});return}
+  js.forEach(function(j){if(!B.knownJ[j.uid]){B.knownJ[j.uid]=1;say('🙋 '+(j.name||j.email||'')+T(' wants to join your business',' আপনার ব্যবসায় যোগ দিতে চান'))}})}}
+
+/* ---------- navigation entries ---------- */
+var PAGES=[['bizbuy','🏢',['Business Pack','বিজনেস প্যাক']],['bizcenter','🧭',['Owner Control Center','ওনার কন্ট্রোল সেন্টার']],['bizwork','🗂',['My Work','আমার কাজ']]];
+function show3(){var o=!!ownerRec(),s=!!seatRec(),u=!!uid();return{bizbuy:u&&!o&&!s,bizcenter:u&&o,bizwork:u&&s}}
+function nav(){var g=D.querySelector('.nav-grp[data-g="bizgrp"]');if(!g)return;var v=show3(),any=false;
+ PAGES.forEach(function(p){var b=g.querySelector('[data-page="'+p[0]+'"]');if(b){b.style.display=v[p[0]]?'':'none';any=any||v[p[0]]}});
+ g.style.display=any?'':'none';updBadges();
+ /* if the current page is no longer allowed for this person, leave it */
+ try{var cp=currentPage;if(cp&&v[cp]===false&&D.getElementById(cp)&&uid()){showPage('dashboard')}}catch(e){}}
+function updBadges(){var n=unread(),p=Object.keys(B.joins||{}).length;
+ D.querySelectorAll('[data-page="bizcenter"] .bz-badge,[data-page="bizwork"] .bz-badge').forEach(function(x){x.remove()});
+ var cnt=ownerRec()?n+p:seatRec()?n+myTasks().filter(function(t){return t.status!=='done'}).length:0;
+ if(!cnt)return;D.querySelectorAll('.nav-btn[data-page="bizcenter"],.nav-btn[data-page="bizwork"]').forEach(function(b){var s=D.createElement('span');s.className='bz-badge';s.textContent=cnt>99?'99+':cnt;b.appendChild(s)})}
+
+/* ---------- drawing ---------- */
+function pg(id){var p=G(id);return p&&!p.classList.contains('hide')?p:null}
+function redraw(force){['bizcenter','bizwork','bizbuy'].forEach(function(id){var p=pg(id);if(!p)return;var a=D.activeElement;if(!force&&a&&p.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){try{if(id==='bizcenter'&&UI.tab==='inbox'&&a.id==='bzMsg')refreshInbox(p);else if(id==='bizwork'&&a.id==='bzMsg2')refreshWorkChat(p)}catch(e){}return}draw(id)});
+ if(sheetOpen()&&UI.sheetKind==='buy'&&force)buyRender()}
+function draw(id){var el=G(id);if(!el)return;try{({bizbuy:drawBuy,bizcenter:drawCenter,bizwork:drawWork})[id](el)}catch(e){console.error(e);el.innerHTML='<div class="bz"><div class="bz-card"><h3>'+T('Something went wrong','কিছু ভুল হয়েছে')+'</h3><p class="bz-sub">'+H(e.message||e)+'</p></div></div>'}}
+function hero(eyebrow,line1,line2,sub){return '<div class="bz-hero"><div class="bz-eyebrow">'+eyebrow+'</div><h1>'+line1+(line2?'<b>'+line2+'</b>':'')+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>'}
+function card(h,i,cls){return '<div class="bz-card '+(cls||'')+'" style="--i:'+(i||0)+'">'+h+'</div>'}
+function placeHL(el){var t=el.querySelector('.bz-tabs');if(!t)return;var on=t.querySelector('button.on'),hl=t.querySelector('.bz-hl');if(!on||!hl)return;
+ var go=function(){hl.style.width=on.offsetWidth+'px';hl.style.transform='translateX('+on.offsetLeft+'px)';try{t.scrollLeft=Math.max(0,on.offsetLeft-(t.clientWidth-on.offsetWidth)/2)}catch(e){}};
+ var prev=el._hl;if(prev!=null){hl.style.transition='none';hl.style.width=prev.w+'px';hl.style.transform='translateX('+prev.x+'px)';void hl.offsetWidth;hl.style.transition=''}
+ requestAnimationFrame(function(){go();el._hl={w:on.offsetWidth,x:on.offsetLeft}})}
+function barPct(exp,start){var tot=365*DAY,left=Math.max(0,exp-Date.now());return Math.max(2,Math.min(100,Math.round(left/tot*100)))}
+
+/* ===== Owner Control Center ===== */
+function drawCenter(el){
+ var o=ownerRec();
+ if(!o){el.innerHTML='<div class="bz">'+hero('FELVRA · KFM',T('No business yet','এখনো কোনো ব্যবসা নেই'),'',T('Buy the Business Pack to start.','Business Pack কিনে শুরু করুন।'))+'</div>';return}
+ var tabs=[['home',T('Home','হোম')],['team',T('Team','টিম'),Object.keys(B.joins||{}).length],['work',T('Work','কাজ')],['inbox',T('Inbox','ইনবক্স'),unread()],['set',T('Settings','সেটিংস')]];
+ var on=ownerOn(),body=({home:cHome,team:cTeam,work:cWork,inbox:cInbox,set:cSet})[UI.tab]||cHome;
+ el.innerHTML='<div class="bz"><div class="bz-brand">'+H(o.name||'Business')+' · '+T('Owner','মালিক')+'</div>'+
+  hero(greet(),T('Hello,','হ্যালো,'),H(myName())+'.',on?T('Everything about your business and team, in one place.','আপনার ব্যবসা ও টিমের সবকিছু এক জায়গায়।'):'')+
+  (on?'':'<div class="bz-note warn" style="margin-bottom:14px">'+(o.status==='off'?T('This business is paused by the Super Admin. Contact support.','এই ব্যবসাটি সুপার অ্যাডমিন বন্ধ রেখেছেন। সাপোর্টে যোগাযোগ করুন।'):T('Your Business Pack has expired. Renew it to let your team work again.','আপনার Business Pack-এর মেয়াদ শেষ। টিম আবার কাজ করতে রিনিউ করুন।'))+' <button class="bz-btn gold sm" data-a="renew" style="margin-left:6px">'+T('Renew','রিনিউ')+'</button></div>')+
+  '<div class="bz-tabs"><i class="bz-hl"></i>'+tabs.map(function(t){return '<button data-a="tab" data-t="'+t[0]+'" class="'+(UI.tab===t[0]?'on':'')+'">'+t[1]+(t[2]?'<span class="bz-n">'+t[2]+'</span>':'')+'</button>'}).join('')+'</div>'+
+  '<div id="bzBody">'+body()+'</div></div>';
+ el.onclick=function(e){var b=e.target.closest('[data-a]');if(b)ownerAct(b.dataset.a,b,el)};
+ el.oninput=function(e){var f=e.target.dataset&&e.target.dataset.f;if(!f)return;if(f.indexOf('ef.')===0&&UI.ef)UI.ef[f.slice(3)]=e.target.value;else if(f.indexOf('tk.')===0)UI.tk[f.slice(3)]=e.target.value;else if(f==='msg')UI.msgDraft=e.target.value};
+ el.onchange=function(e){var t=e.target;if(t.dataset&&t.dataset.acc!=null&&UI.ef){if(t.checked)UI.ef.acc[t.dataset.acc]=1;else delete UI.ef.acc[t.dataset.acc];var d=t.closest('details');if(d){var n=d.querySelectorAll('input[data-acc]:checked').length;d.querySelector('summary small').textContent=n+'/'+d.querySelectorAll('input[data-acc]').length}}
+  if(t.dataset&&t.dataset.f==='tk.to')UI.tk.to=t.value};
+ el.onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey&&e.target&&e.target.id==='bzMsg'){e.preventDefault();ownerAct('send',e.target,el)}};
+ placeHL(el);
+ var ch=el.querySelector('.bz-chat');if(ch)ch.scrollTop=ch.scrollHeight}
+
+function kpi(label,val,sub,i){return card('<small>'+label+'</small><div class="bz-big">'+val+'</div>'+(sub?'<small style="display:block;margin-top:6px">'+sub+'</small>':''),i,'bz-kpi')}
+function entriesToday(){var t=new Date().toISOString().slice(0,10);try{return entries.filter(function(e){return e.teamBy&&e.date===t})}catch(e){return[]}}
+function amtOf(e){return Object.keys(e.v||{}).reduce(function(s,k){return s+Math.abs(Number(e.v[k])||0)},0)/2}
+function cHome(){
+ var o=ownerRec(),ms=members(),act=ms.filter(function(m){return m.status==='active'}),tk=allTasks(),open=tk.filter(function(t){return t.status!=='done'}),et=entriesToday(),days=Math.max(0,Math.ceil((Number(o.expiresAt)-Date.now())/DAY)),js=joins();
+ var h='<div class="bz-grid k4">'+kpi(T('Employees','কর্মচারী'),act.length,ms.length-act.length?(ms.length-act.length)+T(' paused',' বন্ধ'):'',0)+kpi(T('Open tasks','চলমান কাজ'),open.length,tk.length-open.length+T(' done',' সম্পন্ন'),1)+kpi(T('Team entries today','আজ টিমের এন্ট্রি'),et.length,money2(et.reduce(function(s,e){return s+amtOf(e)},0)),2)+kpi(T('Pack days left','প্যাকের বাকি দিন'),days,'<div class="bz-bar"><i style="width:'+barPct(o.expiresAt)+'%"></i></div>',3)+'</div>';
+ h+='<div class="bz-grid" style="margin-top:14px">';
+ h+=card('<div class="bz-top"><div><h3>'+T('Your Business Code','আপনার Business Code')+'</h3><div class="bz-sub">'+T('Employees enter this on the sign-in page.','কর্মচারীরা সাইন-ইন পেজে এটি দেবে।')+'</div></div><span class="bz-chip gold">'+T('Private','গোপন')+'</span></div><div class="bz-code"><b id="bzCodeTxt">'+H(fmtCode(o.code))+'</b><span><button class="bz-btn pri sm" data-a="copycode">⧉ '+T('Copy','কপি')+'</button> <button class="bz-btn sm" data-a="sharecode">↗ '+T('Share','শেয়ার')+'</button></span></div>',4);
+ if(js.length)h+=card('<div class="bz-top"><div><h3>'+T('Join requests','যোগদানের অনুরোধ')+'</h3><div class="bz-sub">'+T('People who signed in with your code.','যারা আপনার কোড দিয়ে ঢুকেছে।')+'</div></div><span class="bz-chip gold">'+js.length+'</span></div>'+js.map(joinRow).join(''),5);
+ h+=card('<div class="bz-top"><div><h3>'+T('Team today','আজ টিম')+'</h3><div class="bz-sub">'+T('Entries added by each employee today.','প্রতিজন আজ কয়টি এন্ট্রি দিয়েছে।')+'</div></div></div>'+(act.length?act.map(function(m){var mine=et.filter(function(e){return e.teamBy.uid===m.uid});return '<div class="bz-row"><div class="bz-av">'+ini(m.name)+'</div><div class="bz-t"><b>'+H(m.name)+'</b><small>'+rn(m.role)+' · '+T('seen ','শেষ দেখা ')+ago(m.lastSeen)+'</small></div><div class="bz-r"><b>'+mine.length+'</b><small>'+money2(mine.reduce(function(s,e){return s+amtOf(e)},0))+'</small></div></div>'}).join(''):'<div class="bz-empty">'+T('No employees yet. Add one from the Team tab.','এখনো কর্মচারী নেই। Team ট্যাব থেকে যোগ করুন।')+'</div>'),6);
+ h+=card('<div class="bz-top"><div><h3>'+T('Recent activity','সাম্প্রতিক কাজ')+'</h3><div class="bz-sub">'+T('Logins, tasks and entries.','লগইন, কাজ ও এন্ট্রি।')+'</div></div></div>'+activityHTML(),7);
+ return h+'</div>'}
+var AI={login:'🔑','emp-add':'👤','emp-off':'⏸','emp-on':'▶','emp-del':'🗑','task-add':'📌','task-done':'✅','task-doing':'⏳','task-todo':'↩',join:'🙋',approve:'✔',reject:'✕',entry:'🧾'};
+function activityHTML(){var L=[];Object.keys(B.logs||{}).forEach(function(k){var x=B.logs[k];if(x)L.push({t:x.t||0,i:AI[x.a]||'•',h:H(x.name||'')+' · '+H(x.d||x.a||''),s:rn(x.role)||''})});
+ try{entries.filter(function(e){return e.teamBy}).slice(-30).forEach(function(e){L.push({t:e.teamBy.at||0,i:AI.entry,h:H(e.teamBy.name||'')+' · '+H(e.desc||''),s:money2(amtOf(e))})})}catch(e){}
+ L.sort(function(a,b){return b.t-a.t});L=L.slice(0,10);
+ return L.length?L.map(function(x){return '<div class="bz-row"><div class="bz-ico">'+x.i+'</div><div class="bz-t"><b>'+x.h+'</b><small>'+fmtT(x.t)+(x.s?' · '+H(x.s):'')+'</small></div></div>'}).join(''):'<div class="bz-empty">'+T('Nothing yet.','এখনো কিছু নেই।')+'</div>'}
+function joinRow(j){return '<div class="bz-row"><div class="bz-av">'+ini(j.name)+'</div><div class="bz-t"><b>'+H(j.name||j.email)+'</b><small>'+H(j.email||'')+' · '+ago(j.t)+'</small></div><div class="bz-r"><button class="bz-btn gold sm" data-a="approve" data-u="'+H(j.uid)+'">'+T('Approve','অনুমোদন')+'</button><button class="bz-btn sm" data-a="reject" data-u="'+H(j.uid)+'">'+T('Reject','বাতিল')+'</button></div></div>'}
+
+/* ----- Team tab ----- */
+function cTeam(){
+ var ms=members(),js=joins(),h='';
+ if(UI.ef)return empForm();
+ h+='<div class="bz-acts" style="margin:0 0 14px"><button class="bz-btn gold" data-a="empadd">＋ '+T('Add employee','কর্মচারী যোগ করুন')+'</button></div>';
+ if(js.length)h+=card('<div class="bz-top"><div><h3>'+T('Waiting for your approval','আপনার অনুমোদনের অপেক্ষায়')+'</h3></div><span class="bz-chip gold">'+js.length+'</span></div>'+js.map(joinRow).join(''),0)+'<div style="height:14px"></div>';
+ h+=card('<div class="bz-top"><div><h3>'+T('Your team','আপনার টিম')+'</h3><div class="bz-sub">'+T('Each employee only sees the pages you allow.','প্রতিজন শুধু আপনার দেওয়া পেজ দেখবে।')+'</div></div><span class="bz-chip">'+ms.length+'</span></div>'+
+  (ms.length?ms.map(function(m){var on=m.status==='active';return '<div class="bz-row"><div class="bz-av">'+ini(m.name)+'</div><div class="bz-t"><b>'+H(m.name)+'</b><small>'+H(m.email||'')+' · '+T('seen ','শেষ দেখা ')+ago(m.lastSeen)+'</small></div><div class="bz-r"><span class="bz-chip '+(on?'ok':'no')+'">'+rn(m.role)+(on?'':' · '+T('paused','বন্ধ'))+'</span><button class="bz-btn sm" data-a="empedit" data-u="'+H(m.uid)+'">'+T('Edit','এডিট')+'</button></div></div>'}).join(''):'<div class="bz-empty">'+T('No employees yet. Add the first one.','এখনো কর্মচারী নেই। প্রথমজনকে যোগ করুন।')+'</div>'),1);
+ h+='<div class="bz-note" style="margin-top:14px">'+T('Two ways to add: create the account here, or let the employee sign in with your Business Code and approve the request.','যোগ করার দুই উপায়: এখানে অ্যাকাউন্ট খুলে দিন, অথবা কর্মচারী আপনার Business Code দিয়ে ঢুকলে অনুরোধ অনুমোদন করুন।')+'</div>';
+ return h}
+function empForm(){var ef=UI.ef,add=ef.mode!=='edit';
+ var h='<div class="bz-card" style="--i:0"><div class="bz-top"><div><h3>'+(add?(ef.mode==='approve'?T('Approve employee','কর্মচারী অনুমোদন'):T('Add employee','কর্মচারী যোগ')):T('Edit employee','কর্মচারী এডিট'))+'</h3><div class="bz-sub">'+T('Choose a role, then fine-tune the pages.','রোল বাছুন, তারপর পেজ ঠিক করুন।')+'</div></div></div>';
+ h+='<div class="bz-form"><label class="bz-f"><span>'+T('Full name','পুরো নাম')+'</span><input data-f="ef.name" value="'+H(ef.name||'')+'" maxlength="80" placeholder="'+T('Employee name','কর্মচারীর নাম')+'"></label>';
+ h+='<label class="bz-f"><span>'+T('Email','ইমেইল')+'</span><input data-f="ef.email" type="email" value="'+H(ef.email||'')+'" '+(add&&ef.mode!=='approve'?'':'readonly')+' placeholder="name@example.com" autocapitalize="none"></label>';
+ if(ef.mode==='add')h+='<label class="bz-f wide"><span>'+T('Password (min 6) — share it with the employee','পাসওয়ার্ড (কমপক্ষে ৬) — কর্মচারীকে জানিয়ে দিন')+'</span><input data-f="ef.pw" type="text" value="'+H(ef.pw||'')+'" minlength="6" autocomplete="off" placeholder="••••••"></label>';
+ h+='</div><div style="margin:14px 0 6px;font-size:12.5px;font-weight:600" class="bz-mut">'+T('Role','রোল')+'</div><div class="bz-slots">'+ROLES.map(function(r){return '<button class="bz-slot'+(ef.role===r?' on':'')+'" data-a="role" data-r="'+r+'">'+rn(r)+'</button>'}).join('')+'</div><div class="bz-note" style="margin-top:10px">'+T(RD[ef.role][0],RD[ef.role][1])+'</div>';
+ h+='<div style="margin:16px 0 4px;display:flex;justify-content:space-between;align-items:center;gap:8px"><b>'+T('Pages this employee can open','কোন কোন পেজ খুলতে পারবে')+'</b><span><button class="bz-btn sm" data-a="accall">'+T('All','সব')+'</button> <button class="bz-btn sm" data-a="accnone">'+T('None','কিছু না')+'</button></span></div>';
+ h+=catv().map(function(g){var n=g[2].filter(function(x){return ef.acc[x[0]]}).length;return '<details class="bz-det"><summary><span>'+T(g[0],g[1])+'</span><small>'+n+'/'+g[2].length+'</small></summary>'+g[2].map(function(x){return '<label class="bz-sw"><span>'+T(x[1],x[2])+'</span><input type="checkbox" data-acc="'+x[0]+'"'+(ef.acc[x[0]]?' checked':'')+'><i></i></label>'}).join('')+'</details>'}).join('');
+ h+='<div class="bz-note" style="margin-top:12px">'+T('Account, Settings and My Work are always open to every employee.','অ্যাকাউন্ট, সেটিংস ও My Work সব কর্মচারীর জন্য সবসময় খোলা।')+'</div>';
+ h+='<div class="bz-acts"><button class="bz-btn gold" data-a="empsave" id="bzEmpSave">'+(add?T('Save employee','কর্মচারী সংরক্ষণ'):T('Save changes','পরিবর্তন সংরক্ষণ'))+'</button><button class="bz-btn" data-a="empcancel">'+T('Cancel','বাতিল')+'</button>';
+ if(!add){var m=(B.members||{})[ef.uid]||{};h+='<button class="bz-btn" data-a="emptoggle" data-u="'+H(ef.uid)+'">'+(m.status==='active'?T('Pause access','অ্যাক্সেস বন্ধ'):T('Resume access','অ্যাক্সেস চালু'))+'</button><button class="bz-btn bad" data-a="empdel" data-u="'+H(ef.uid)+'">'+T('Remove','সরিয়ে দিন')+'</button>'}
+ return h+'</div><div class="bz-note" id="bzEmpErr" style="margin-top:10px;display:none"></div></div>'}
+function formErr(m){var e=G('bzEmpErr');if(!e)return say(m);e.textContent=m;e.style.display=m?'':'none';e.className='bz-note warn'}
+
+/* ----- Work tab ----- */
+function cWork(){
+ var ms=members().filter(function(m){return m.status==='active'}),tk=allTasks(),f=UI.tf,h='';
+ var tkf=tk.filter(function(t){return f==='all'||t.status===f});
+ h+=card('<div class="bz-top"><div><h3>'+T('Assign work','কাজ দিন')+'</h3><div class="bz-sub">'+T('The employee sees it on their My Work page.','কর্মচারী নিজের My Work পেজে দেখবে।')+'</div></div></div>'+
+  (ms.length?'<div class="bz-form"><label class="bz-f wide"><span>'+T('Task','কাজ')+'</span><input data-f="tk.title" maxlength="120" value="'+H(UI.tk.title||'')+'" placeholder="'+T('e.g. Count the shop stock','যেমন: দোকানের স্টক গোনা')+'"></label>'+
+  '<label class="bz-f"><span>'+T('Assign to','কাকে')+'</span><select data-f="tk.to"><option value="*">'+T('Everyone','সবাইকে')+'</option>'+ms.map(function(m){return '<option value="'+H(m.uid)+'"'+(UI.tk.to===m.uid?' selected':'')+'>'+H(m.name)+'</option>'}).join('')+'</select></label>'+
+  '<label class="bz-f"><span>'+T('Due date','শেষ তারিখ')+'</span><input data-f="tk.due" type="date" value="'+H(UI.tk.due||'')+'"></label>'+
+  '<label class="bz-f wide"><span>'+T('Details (optional)','বিস্তারিত (ঐচ্ছিক)')+'</span><textarea data-f="tk.note" maxlength="500">'+H(UI.tk.note||'')+'</textarea></label></div>'+
+  '<div class="bz-slots" style="margin-top:10px"><button class="bz-slot'+(UI.tk.prio!=='h'?' on':'')+'" data-a="prio" data-p="n">'+T('Normal','সাধারণ')+'</button><button class="bz-slot'+(UI.tk.prio==='h'?' on':'')+'" data-a="prio" data-p="h">🔥 '+T('High','জরুরি')+'</button></div><div class="bz-acts"><button class="bz-btn gold" data-a="taskadd">'+T('Assign','কাজ দিন')+'</button></div>':'<div class="bz-empty">'+T('Add an employee first.','আগে একজন কর্মচারী যোগ করুন।')+'</div>'),0);
+ h+='<div style="height:14px"></div><div class="bz-slots" style="margin-bottom:12px">'+[['all',T('All','সব')],['todo',T('To do','করণীয়')],['doing',T('In progress','চলছে')],['done',T('Done','সম্পন্ন')]].map(function(x){return '<button class="bz-slot'+(f===x[0]?' on':'')+'" data-a="tf" data-s="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
+ h+=card('<div class="bz-top"><div><h3>'+T('Tasks','কাজের তালিকা')+'</h3></div><span class="bz-chip">'+tkf.length+'</span></div>'+(tkf.length?tkf.slice(0,100).map(function(t){return '<div class="bz-row"><div class="bz-ico'+(t.status==='done'?' on':'')+'">'+(t.status==='done'?'✓':t.status==='doing'?'⏳':t.prio==='h'?'🔥':'📌')+'</div><div class="bz-t"><b>'+H(t.title)+'</b><small>'+H(t.toName||'')+(t.due?' · '+T('due ','শেষ ')+H(t.due):'')+(t.doneNote?' · “'+H(t.doneNote)+'”':'')+'</small></div><div class="bz-r"><span class="bz-chip '+(t.status==='done'?'ok':t.status==='doing'?'gold':'')+'">'+stLabel(t.status)+'</span>'+(t.status==='done'?'<button class="bz-btn sm" data-a="tstat" data-id="'+H(t.id)+'" data-s="todo">↩</button>':'')+'<button class="bz-btn sm bad" data-a="tdel" data-id="'+H(t.id)+'">✕</button></div></div>'}).join(''):'<div class="bz-empty">'+T('No tasks here.','কোনো কাজ নেই।')+'</div>'),1);
+ return h}
+function stLabel(s){return s==='done'?T('Done','সম্পন্ন'):s==='doing'?T('In progress','চলছে'):T('To do','করণীয়')}
+
+/* ----- Inbox tab ----- */
+function fmtTm(t){try{return new Date(t).toLocaleTimeString(bn()?'bn-BD':'en-GB',{hour:'2-digit',minute:'2-digit'})}catch(e){return''}}
+function dayLabel(t){var d=new Date(t),n=new Date();if(d.toDateString()===n.toDateString())return T('Today','আজ');if(d.toDateString()===new Date(n-DAY).toDateString())return T('Yesterday','গতকাল');return fmtD(t)}
+function whoOf(m){return m.role==='admin'?T('Super Admin','সুপার অ্যাডমিন'):(m.fromName||'')}
+function inboxData(){
+ var ms=members(),th=UI.thread,all=allMsgs();
+ var threads=[['all','📣',T('Announcement','ঘোষণা'),T('To every employee','সব কর্মচারীকে')]].concat(ms.map(function(m){return [m.uid,ini(m.name),m.name,rn(m.role)]})).concat([['admin','🛡',T('Super Admin','সুপার অ্যাডমিন'),T('Support chat','সাপোর্ট চ্যাট')]]);
+ if(!threads.some(function(t){return t[0]===th}))th=UI.thread='all';
+ return {th:th,threads:threads,all:all,cur:threads.filter(function(t){return t[0]===th})[0],L:all.filter(function(m){return m.thread===th})}}
+function threadListHTML(d){var u=uid(),sn=seenAt();
+ return '<div class="bz-thl">'+d.threads.map(function(t){
+  var tm=d.all.filter(function(m){return m.thread===t[0]}),n=tm.filter(function(m){return m.from!==u&&(m.t||0)>sn&&(t[0]!=='admin'||m.role==='admin')}).length,last=tm.filter(function(m){return m.kind!=='login'}).slice(-1)[0];
+  return '<button class="bz-th'+(d.th===t[0]?' on':'')+'" data-a="thread" data-th="'+H(t[0])+'"><span class="bz-av">'+t[1]+'</span><span class="t"><b>'+H(t[2])+'</b><small>'+H(last?String(msgText(last)).replace(/^[^\wঀ-৿]+/,'').slice(0,36):t[3])+'</small></span>'+(n?'<span class="bz-n">'+n+'</span>':'')+'</button>'}).join('')+'</div>'}
+function cInbox(){
+ var d=inboxData(),th=d.th;
+ var sub=th==='all'?T('Visible to every employee.','সব কর্মচারী দেখবে।'):th==='admin'?T('Private chat with the Super Admin.','সুপার অ্যাডমিনের সাথে ব্যক্তিগত চ্যাট।'):T('Private chat.','ব্যক্তিগত চ্যাট।');
+ var h='<div class="bz-inbox">'+threadListHTML(d)+
+  '<div class="bz-card bz-chatcard" style="animation:none"><div class="bz-top" style="margin-bottom:8px"><div><h3>'+H(d.cur[2])+'</h3><div class="bz-sub">'+sub+'</div></div></div><div class="bz-chat">'+chatHTML(d.L)+'</div>'+
+  '<div class="bz-send"><input class="bz-in" data-f="msg" id="bzMsg" maxlength="500" enterkeyhint="send" autocomplete="off" placeholder="'+T('Write a message…','মেসেজ লিখুন…')+'" value="'+H(UI.msgDraft||'')+'"><button class="bz-btn gold" data-a="send">'+T('Send','পাঠান')+'</button></div></div></div>';
+ setTimeout(markSeen,300);return h}
+function refreshInbox(el){var d=inboxData(),ch=el.querySelector('.bz-chat'),tl=el.querySelector('.bz-thl');if(!ch)return;
+ var near=ch.scrollHeight-ch.scrollTop-ch.clientHeight<90;ch.innerHTML=chatHTML(d.L);if(tl)tl.outerHTML=threadListHTML(d);if(near)ch.scrollTop=ch.scrollHeight;setTimeout(markSeen,300)}
+function refreshWorkChat(el){var ch=el.querySelector('.bz-chat');if(!ch)return;var near=ch.scrollHeight-ch.scrollTop-ch.clientHeight<90;ch.innerHTML=chatHTML(allMsgs());if(near)ch.scrollTop=ch.scrollHeight;setTimeout(markSeen,300)}
+function chatHTML(L){var u=uid(),last='',out='';
+ if(!L.length)return '<div class="bz-empty">💬<br>'+T('No messages yet. Say hello!','এখনো মেসেজ নেই। প্রথম মেসেজটি লিখুন!')+'</div>';
+ L.forEach(function(m){var dk=m.t?new Date(m.t).toDateString():'';if(dk&&dk!==last){last=dk;out+='<div class="bz-day">'+H(dayLabel(m.t))+'</div>'}
+  if(m.kind==='login'||m.kind==='task'){out+='<div class="bz-msg sys">'+H(msgText(m))+'<small>'+fmtTm(m.t)+'</small></div>';return}
+  var mine=m.from===u;
+  out+='<div class="bz-msg'+(mine?' me':'')+'">'+(mine?'':'<span class="bz-who">'+H(whoOf(m))+'</span>')+H(m.text)+'<small>'+fmtTm(m.t)+'</small></div>'});
+ return out}
+
+/* ----- What the business can use ----- */
+function canUseHTML(){
+ var tools=[['🏢',T('Your own business books','আপনার নিজস্ব ব্যবসার হিসাব'),T('A separate data book only for your business.','শুধু আপনার ব্যবসার আলাদা ডাটা বই।')],
+  ['⭐',T('Every KFM page ('+expand(presetMap('manager')).length+')','KFM-এর সব পেজ ('+expand(presetMap('manager')).length+'টি)'),T('Accounting, sales, stock, payroll, VAT, reports, smart tools and more.','হিসাব, বিক্রয়, মজুত, বেতন, ভ্যাট, রিপোর্ট, স্মার্ট টুল ও আরও অনেক কিছু।')],
+  ['🔑',T('Business Code','Business Code'),T('Employees sign in with your 6-character code. Make a new code any time.','কর্মচারীরা আপনার ৬ অক্ষরের কোড দিয়ে ঢুকবে। যেকোনো সময় নতুন কোড বানান।')],
+  ['👥',T('Employees with roles','রোলসহ কর্মচারী'),T('Add people by email or approve join requests. Pause or remove any time.','ইমেইলে যোগ করুন বা যোগদানের অনুরোধ অনুমোদন দিন। যেকোনো সময় বন্ধ বা সরান।')],
+  ['🛡',T('Page-by-page access','পেজ-ভিত্তিক অ্যাক্সেস'),T('Choose exactly which pages each employee can open.','প্রতিজন কোন কোন পেজ খুলতে পারবে তা ঠিক করুন।')],
+  ['📌',T('Tasks and work','কাজ ও দায়িত্ব'),T('Assign tasks, set priority and due date, follow progress.','কাজ দিন, অগ্রাধিকার ও শেষ তারিখ দিন, অগ্রগতি দেখুন।')],
+  ['💬',T('Inbox','ইনবক্স'),T('Announcements, private chats, login alerts and a direct line to the Super Admin.','ঘোষণা, ব্যক্তিগত চ্যাট, লগইন অ্যালার্ট ও সুপার অ্যাডমিনের সাথে সরাসরি যোগাযোগ।')],
+  ['📊',T('Team activity','টিমের কাজের হিসাব'),T('See who added which entry and when, with name and time on every entry.','কে কোন এন্ট্রি কখন দিল দেখুন — প্রতিটি এন্ট্রিতে নাম ও সময় থাকে।')]];
+ var h=tools.map(function(f){return '<div class="bz-row"><div class="bz-ico on">'+f[0]+'</div><div class="bz-t"><b>'+f[1]+'</b><small>'+f[2]+'</small></div></div>'}).join('');
+ h+='<details class="bz-det"><summary><span>👤 '+T('Roles you can give','যে রোল দিতে পারবেন')+'</span><small>'+ROLES.length+'</small></summary>'+ROLES.map(function(r){return '<div class="bz-row"><div class="bz-t"><b>'+rn(r)+'</b><small>'+T(RD[r][0],RD[r][1])+'</small></div></div>'}).join('')+'</details>';
+ h+=catv().map(function(g){return '<details class="bz-det"><summary><span>'+T(g[0],g[1])+'</span><small>'+g[2].length+' '+T('pages','পেজ')+'</small></summary><div class="bz-slots" style="padding:2px 0 12px">'+g[2].map(function(x){return '<span class="bz-chip">'+T(x[1],x[2])+'</span>'}).join('')+'</div></details>'}).join('');
+ return h}
+function canUseCard(i){return card('<div class="bz-top"><div><h3>'+T('What your business can use','আপনার ব্যবসা যা যা ব্যবহার করতে পারবে')+'</h3><div class="bz-sub">'+T('Everything included in the Business Pack.','Business Pack-এ যা যা আছে সব।')+'</div></div><span class="bz-chip gold">'+expand(presetMap('manager')).length+' '+T('pages','পেজ')+'</span></div>'+canUseHTML(),i,'bz-wide')}
+
+/* ----- Settings tab ----- */
+function cSet(){
+ var o=ownerRec(),days=Math.ceil((Number(o.expiresAt)-Date.now())/DAY),h='<div class="bz-grid">';
+ h+=canUseCard(0);
+ h+=card('<div class="bz-top"><div><h3>'+T('Business','ব্যবসা')+'</h3></div></div><label class="bz-f"><span>'+T('Business name','ব্যবসার নাম')+'</span><input id="bzName" maxlength="80" value="'+H(o.name||'')+'"></label><div class="bz-acts"><button class="bz-btn pri" data-a="rename">'+T('Save name','নাম সংরক্ষণ')+'</button></div>',0);
+ h+=card('<div class="bz-top"><div><h3>'+T('Business Code','Business Code')+'</h3><div class="bz-sub">'+T('If the code leaks, make a new one. Existing employees stay.','কোড ফাঁস হলে নতুন বানান। আগের কর্মচারীরা থাকবে।')+'</div></div></div><div class="bz-code"><b>'+H(fmtCode(o.code))+'</b></div><div class="bz-acts"><button class="bz-btn pri sm" data-a="copycode">⧉ '+T('Copy','কপি')+'</button><button class="bz-btn sm" data-a="sharecode">↗ '+T('Share steps','ধাপসহ শেয়ার')+'</button><button class="bz-btn bad sm" data-a="newcode">↻ '+T('New code','নতুন কোড')+'</button></div>',1);
+ h+=card('<div class="bz-top"><div><h3>'+T('Business Pack','Business Pack')+'</h3><div class="bz-sub">'+T('Valid until ','মেয়াদ: ')+fmtD(o.expiresAt)+'</div></div><span class="bz-chip '+(days>0?'ok':'no')+'">'+(days>0?days+T(' days',' দিন'):T('Expired','শেষ'))+'</span></div><div class="bz-bar"><i style="width:'+barPct(o.expiresAt)+'%"></i></div><div class="bz-acts"><button class="bz-btn gold" data-a="renew">'+T('Renew / extend','রিনিউ / বাড়ান')+'</button></div>',2);
+ h+=card('<div class="bz-top"><div><h3>'+T('Need help?','সাহায্য লাগবে?')+'</h3></div></div><p class="bz-sub" style="margin-bottom:10px">'+T('Message the Super Admin directly from the Inbox.','Inbox থেকে সরাসরি সুপার অ্যাডমিনকে মেসেজ করুন।')+'</p><button class="bz-btn" data-a="toadmin">🛡 '+T('Open chat','চ্যাট খুলুন')+'</button>',3);
+ return h+'</div>'}
+
+/* ----- owner actions ----- */
+function logEvt(a,d){var o=uid();if(!o)return;try{ref('bizLog/'+o).push({uid:o,name:myName(),role:'owner',a:a,d:String(d||'').slice(0,150),t:SV()})}catch(e){}}
+function shareText(){var o=ownerRec();return T('Join "'+(o.name||'our business')+'" on KFM Accounts:\n1) Open the app and tap "Business / Employee".\n2) Enter the Business Code: '+fmtCode(o.code)+'\n3) Sign in or create your account.\nThe owner will approve you.','KFM Accounts-এ "'+(o.name||'আমাদের ব্যবসা')+'"-এ যোগ দিন:\n১) অ্যাপ খুলে "Business / Employee" চাপুন।\n২) Business Code দিন: '+fmtCode(o.code)+'\n৩) সাইন-ইন করুন বা অ্যাকাউন্ট খুলুন।\nমালিক আপনাকে অনুমোদন দেবেন।')}
+function copyTxt(t,ok){try{navigator.clipboard.writeText(t).then(function(){say(ok||T('Copied.','কপি হয়েছে।'))},function(){say(t)}).catch(function(){})}catch(e){say(t)}}
+function ownerAct(a,b,el){var o=ownerRec(),u=uid();if(!o||!u)return;
+ if(a==='tab'){UI.tab=b.dataset.t;UI.ef=null;draw('bizcenter');return}
+ if(a==='copycode')return copyTxt(fmtCode(o.code),T('Code copied.','কোড কপি হয়েছে।'));
+ if(a==='sharecode'){var t=shareText();if(navigator.share){navigator.share({text:t}).catch(function(){})}else copyTxt(t,T('Steps copied.','ধাপসহ কপি হয়েছে।'));return}
+ if(a==='renew')return openBuy();
+ if(a==='toadmin'){UI.tab='inbox';UI.thread='admin';draw('bizcenter');return}
+ if(a==='rename'){var n=String((G('bzName')||{}).value||'').trim().slice(0,80);if(!n)return say(T('Enter a name.','নাম লিখুন।'));ref('businesses/'+u+'/name').set(n).then(function(){say(T('Saved.','সংরক্ষিত।'))}).catch(fail);return}
+ if(a==='newcode'){if(!confirm(T('Make a new code? The old code stops working for new people.','নতুন কোড বানাবেন? পুরোনো কোড দিয়ে আর নতুন কেউ ঢুকতে পারবে না।')))return;newCode(o,u);return}
+ if(a==='approve'){var j=(B.joins||{})[b.dataset.u];if(!j)return;UI.tab='team';UI.ef={mode:'approve',uid:b.dataset.u,name:j.name||'',email:j.email||'',role:'viewer',acc:presetMap('viewer')};draw('bizcenter');return}
+ if(a==='reject'){ref('bizJoin/'+u+'/'+b.dataset.u).remove().then(function(){logEvt('reject',(B.joins[b.dataset.u]||{}).name);say(T('Request removed.','অনুরোধ বাতিল।'))}).catch(fail);return}
+ if(a==='empadd'){UI.ef={mode:'add',name:'',email:'',pw:'',role:'cashier',acc:presetMap('cashier')};draw('bizcenter');return}
+ if(a==='empedit'){var m=(B.members||{})[b.dataset.u];if(!m)return;UI.ef={mode:'edit',uid:b.dataset.u,name:m.name||'',email:m.email||'',role:m.role,acc:mapFrom(m.access)};draw('bizcenter');return}
+ if(a==='empcancel'){UI.ef=null;draw('bizcenter');return}
+ if(a==='role'){if(!UI.ef)return;UI.ef.role=b.dataset.r;UI.ef.acc=presetMap(b.dataset.r);keepForm(el);return}
+ if(a==='accall'||a==='accnone'){if(!UI.ef)return;UI.ef.acc=a==='accall'?presetMap('manager'):{};keepForm(el);return}
+ if(a==='empsave')return saveEmp(b);
+ if(a==='emptoggle'){var uu=b.dataset.u,mm=(B.members||{})[uu];if(!mm)return;var st=mm.status==='active'?'off':'active',up={};up['bizMembers/'+u+'/'+uu+'/status']=st;up['userBiz/'+uu+'/status']=st;ref().update(up).then(function(){logEvt(st==='off'?'emp-off':'emp-on',mm.name);say(st==='off'?T('Access paused.','অ্যাক্সেস বন্ধ।'):T('Access resumed.','অ্যাক্সেস চালু।'));UI.ef=null;draw('bizcenter')}).catch(fail);return}
+ if(a==='empdel'){var du=b.dataset.u,dm=(B.members||{})[du];if(!confirm(T('Remove this employee? They lose access to the books.','কর্মচারীকে সরাবেন? সে আর হিসাব দেখতে পাবে না।')))return;var up2={};up2['bizMembers/'+u+'/'+du]=null;up2['userBiz/'+du]=null;ref().update(up2).then(function(){logEvt('emp-del',(dm||{}).name);say(T('Removed.','সরানো হয়েছে।'));UI.ef=null;draw('bizcenter')}).catch(fail);return}
+ if(a==='prio'){UI.tk.prio=b.dataset.p;keepForm(el);return}
+ if(a==='tf'){UI.tf=b.dataset.s;draw('bizcenter');return}
+ if(a==='taskadd')return addTask();
+ if(a==='tstat'){setTask(b.dataset.id,b.dataset.s);return}
+ if(a==='tdel'){if(!confirm(T('Delete this task?','কাজটি মুছবেন?')))return;ref('bizTasks/'+u+'/'+b.dataset.id).remove().catch(fail);return}
+ if(a==='thread'){UI.thread=b.dataset.th;draw('bizcenter');return}
+ if(a==='send')return sendMsg(UI.thread,'owner')}
+function keepForm(el){var p=G('bizcenter');if(p)draw('bizcenter')}
+function fail(e){console.error(e);say(T('Could not save. Publish the new database rules and try again.','সেভ হয়নি। নতুন ডাটাবেস রুলস Publish করে আবার চেষ্টা করুন।')+(e&&e.code==='PERMISSION_DENIED'?'':' '+(e&&e.message?e.message:'')))}
+async function newCode(o,u){
+ try{for(var i=0;i<6;i++){var c=genCode(),s=await ref('bizCodes/'+c).once('value');if(s.exists())continue;
+  var up={};up['bizCodes/'+c]=u;up['bizCodes/'+o.code]=null;up['businesses/'+u+'/code']=c;await ref().update(up);say(T('New code: ','নতুন কোড: ')+fmtCode(c));logEvt('code',c);return}
+  say(T('Try again.','আবার চেষ্টা করুন।'))}catch(e){fail(e)}}
+async function createAccount(email,pw,name){
+ var app=firebase.initializeApp(firebase.app().options,'kfm-emp-'+Date.now());
+ try{var cr=await app.auth().createUserWithEmailAndPassword(email,pw);try{await cr.user.updateProfile({displayName:name})}catch(e){}var id=cr.user.uid;try{await app.auth().signOut()}catch(e){}return id}
+ finally{try{await app.delete()}catch(e){}}}
+async function saveEmp(btn){var ef=UI.ef,o=uid(),biz=ownerRec();if(!ef||!o||!biz)return;
+ var name=String(ef.name||'').trim().slice(0,80),email=String(ef.email||'').trim().toLowerCase().slice(0,200);
+ if(!name)return formErr(T('Enter the employee name.','কর্মচারীর নাম লিখুন।'));
+ if(!ownerOn())return formErr(T('Renew your Business Pack first.','আগে Business Pack রিনিউ করুন।'));
+ var acc=expand(ef.acc);
+ btn.disabled=true;
+ try{
+  var u2=ef.uid;
+  if(ef.mode==='add'){
+   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))throw {msg:T('Enter a valid email.','সঠিক ইমেইল দিন।')};
+   if(String(ef.pw||'').length<6)throw {msg:T('Password must be at least 6 characters.','পাসওয়ার্ড কমপক্ষে ৬ অক্ষর হতে হবে।')};
+   try{u2=await createAccount(email,ef.pw,name)}catch(e){if(e&&e.code==='auth/email-already-in-use')throw {msg:T('This email already has an account. Ask the person to sign in with your Business Code, then approve the request here.','এই ইমেইলে আগেই অ্যাকাউন্ট আছে। তাকে আপনার Business Code দিয়ে সাইন-ইন করতে বলুন, তারপর এখানে অনুরোধ অনুমোদন করুন।')};throw e}}
+  var up={},old=(B.members||{})[u2]||{};
+  up['bizMembers/'+o+'/'+u2]={uid:u2,name:name,email:email,role:ef.role,status:old.status||'active',access:acc,addedAt:old.addedAt||SV()};
+  if(old.lastSeen)up['bizMembers/'+o+'/'+u2].lastSeen=old.lastSeen;
+  up['userBiz/'+u2]={owner:o,bizName:String(biz.name||'').slice(0,80),role:ef.role,status:old.status||'active',access:acc};
+  if(ef.mode==='approve')up['bizJoin/'+o+'/'+u2]=null;
+  await ref().update(up);
+  logEvt(ef.mode==='edit'?'emp-edit':ef.mode==='approve'?'approve':'emp-add',name);
+  say(ef.mode==='edit'?T('Saved.','সংরক্ষিত।'):T('Employee added.','কর্মচারী যোগ হয়েছে।'));
+  if(ef.mode==='add'){try{navigator.clipboard.writeText(T('KFM Accounts login\nBusiness Code: '+fmtCode(biz.code)+'\nEmail: '+email+'\nPassword: '+ef.pw,'KFM Accounts লগইন\nBusiness Code: '+fmtCode(biz.code)+'\nইমেইল: '+email+'\nপাসওয়ার্ড: '+ef.pw)).catch(function(){});say(T('Login details copied — send them to the employee.','লগইনের তথ্য কপি হয়েছে — কর্মচারীকে পাঠান।'))}catch(e){}}
+  UI.ef=null;draw('bizcenter');
+ }catch(e){btn.disabled=false;formErr(e&&e.msg?e.msg:(e&&e.code==='PERMISSION_DENIED'?T('Permission denied. Publish the new database rules.','অনুমতি নেই। নতুন ডাটাবেস রুলস Publish করুন।'):(e&&e.message)||String(e)))}}
+async function addTask(){var o=uid(),ms=members().filter(function(m){return m.status==='active'}),t=UI.tk;
+ var title=String(t.title||'').trim().slice(0,120);if(!title)return say(T('Write the task.','কাজটি লিখুন।'));
+ var tos=!t.to||t.to==='*'?ms:ms.filter(function(m){return m.uid===t.to});if(!tos.length)return say(T('Choose who gets the task.','কাকে দেবেন বাছুন।'));
+ var up={};tos.forEach(function(m){var id=ref('bizTasks/'+o).push().key;up['bizTasks/'+o+'/'+id]={title:title,note:String(t.note||'').slice(0,500),to:m.uid,toName:m.name,status:'todo',prio:t.prio==='h'?'h':'n',due:String(t.due||'').slice(0,12),by:o,byName:myName(),createdAt:SV()}});
+ try{await ref().update(up);logEvt('task-add',title+' → '+tos.map(function(m){return m.name}).join(', '));UI.tk={prio:'n'};say(T('Task assigned.','কাজ দেওয়া হয়েছে।'));draw('bizcenter')}catch(e){fail(e)}}
+function setTask(id,st){var o=uid(),t=(B.tasks||{})[id];if(!t)return;var up={};up['bizTasks/'+o+'/'+id+'/status']=st;up['bizTasks/'+o+'/'+id+'/doneAt']=st==='done'?SV():null;ref().update(up).catch(fail)}
+function sendMsg(th,role,owner){var u=uid(),inp=G('bzMsg')||G('bzMsg2'),text=String(inp&&inp.value||'').trim().slice(0,500);if(!text)return;
+ var o=owner||u,path='bizMsgs/'+o+'/'+th;
+ ref(path).push({from:u,fromName:myName(),role:role,kind:'msg',text:text,t:SV()}).then(function(){UI.msgDraft='';if(inp)inp.value=''}).catch(fail)}
+
+/* ===== Employee page ===== */
+function drawWork(el){
+ var s=seatRec();if(!s){el.innerHTML='<div class="bz"><div class="bz-card"><h3>'+T('You are not in a business.','আপনি কোনো ব্যবসায় নেই।')+'</h3></div></div>';return}
+ var ob=B.ownerBiz||{},name=ob.name||s.bizName||T('your business','আপনার ব্যবসা'),tk=myTasks(),open=tk.filter(function(t){return t.status!=='done'}),u=uid();
+ var mine=[];try{mine=entries.filter(function(e){return e.teamBy&&e.teamBy.uid===u})}catch(e){}
+ var today=new Date().toISOString().slice(0,10),mt=mine.filter(function(e){return e.date===today});
+ var acc=Array.isArray(s.access)?s.access.length:0;
+ var exp=ob.expiresAt&&Number(ob.expiresAt)<Date.now();
+ var h='<div class="bz"><div class="bz-brand">'+H(name)+'</div>'+hero(greet(),T('Hello,','হ্যালো,'),H(myName())+'.',T('Your work at ','আপনার কাজ — ')+H(name))+
+  (exp?'<div class="bz-note warn" style="margin-bottom:14px">'+T('The business subscription has expired. Ask the owner to renew; you can only view for now.','ব্যবসার সাবস্ক্রিপশনের মেয়াদ শেষ। মালিককে রিনিউ করতে বলুন; এখন শুধু দেখতে পারবেন।')+'</div>':'')+
+  '<div class="bz-grid k4">'+kpi(T('Open tasks','চলমান কাজ'),open.length,tk.length-open.length+T(' done',' সম্পন্ন'),0)+kpi(T('My entries today','আজ আমার এন্ট্রি'),mt.length,money2(mt.reduce(function(a,e){return a+amtOf(e)},0)),1)+kpi(T('Role','রোল'),'<span style="font-size:24px">'+rn(s.role)+'</span>',T(RD[s.role]?RD[s.role][0]:'',RD[s.role]?RD[s.role][1]:''),2)+'</div>'+
+  '<div class="bz-grid" style="margin-top:14px">';
+ h+=card('<div class="bz-top"><div><h3>'+T('Your plans today','আজকের কাজ')+'</h3><div class="bz-sub">'+T('Tasks from your owner.','মালিকের দেওয়া কাজ।')+'</div></div><span class="bz-chip gold">'+open.length+'</span></div>'+
+  (tk.length?tk.slice(0,40).map(function(t){var n=t.status==='todo'?['doing',T('Start','শুরু')]:t.status==='doing'?['done',T('Done','শেষ')]:['todo',T('Reopen','আবার খুলুন')];return '<div class="bz-row"><div class="bz-ico'+(t.status==='done'?' on':'')+'">'+(t.status==='done'?'✓':t.status==='doing'?'⏳':t.prio==='h'?'🔥':'📌')+'</div><div class="bz-t"><b>'+H(t.title)+'</b><small>'+(t.note?H(t.note)+' · ':'')+(t.due?T('due ','শেষ ')+H(t.due):fmtD(t.createdAt))+'</small></div><div class="bz-r"><button class="bz-btn sm'+(t.status==='doing'?' gold':'')+'" data-a="wstat" data-id="'+H(t.id)+'" data-s="'+n[0]+'">'+n[1]+'</button></div></div>'}).join(''):'<div class="bz-empty">'+T('No tasks yet. Enjoy the calm.','এখনো কাজ নেই।')+'</div>'),3);
+ h+=card('<div class="bz-top"><div><h3>'+T('Message the owner','মালিককে মেসেজ')+'</h3></div></div><div class="bz-chat">'+chatHTML(allMsgs())+'</div><div class="bz-send"><input class="bz-in" id="bzMsg2" data-f="msg" maxlength="500" placeholder="'+T('Write a message…','মেসেজ লিখুন…')+'" value="'+H(UI.msgDraft||'')+'"><button class="bz-btn gold" data-a="wsend">'+T('Send','পাঠান')+'</button></div>',4);
+ h+=card('<div class="bz-top"><div><h3>'+T('Your access','আপনার অনুমতি')+'</h3><div class="bz-sub">'+T('Set by the owner.','মালিক ঠিক করেছেন।')+'</div></div></div><div class="bz-slots"><span class="bz-chip gold">'+rn(s.role)+'</span><span class="bz-chip">'+acc+T(' pages',' টি পেজ')+'</span></div><p class="bz-sub" style="margin-top:12px">'+T('Everything you add is saved straight into the business books with your name and time.','আপনি যা যোগ করবেন তা আপনার নাম ও সময়সহ সরাসরি ব্যবসার হিসাবে জমা হবে।')+'</p><div class="bz-acts"><button class="bz-btn" data-a="wgo" data-p="dashboard">'+T('Open dashboard','ড্যাশবোর্ড খুলুন')+'</button><button class="bz-btn" data-a="wgo" data-p="entry">＋ '+T('Add entry','এন্ট্রি যোগ')+'</button></div>',5);
+ h+='</div></div>';
+ el.innerHTML=h;
+ el.onclick=function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.dataset.a;
+  if(a==='wstat'){var sd=seatRec(),id=b.dataset.id,st=b.dataset.s,t=(B.mTasks||{})[id];if(!sd||!t)return;var note='';if(st==='done'){note=prompt(T('Any note for the owner? (optional)','মালিকের জন্য কোনো নোট? (ঐচ্ছিক)'),'')||''}
+   var up={};up['bizTasks/'+sd.owner+'/'+id+'/status']=st;up['bizTasks/'+sd.owner+'/'+id+'/doneAt']=st==='done'?SV():null;if(st==='done'&&note)up['bizTasks/'+sd.owner+'/'+id+'/doneNote']=note.slice(0,300);
+   var mid=ref('bizMsgs/'+sd.owner+'/'+uid()).push().key;up['bizMsgs/'+sd.owner+'/'+uid()+'/'+mid]={from:uid(),fromName:myName(),role:'emp',kind:'task',text:String(t.title||'').slice(0,120),s:st,t:SV()};
+   var lid=ref('bizLog/'+sd.owner).push().key;up['bizLog/'+sd.owner+'/'+lid]={uid:uid(),name:myName(),role:sd.role,a:'task-'+st,d:String(t.title||'').slice(0,150),t:SV()};
+   ref().update(up).catch(fail);return}
+  if(a==='wsend'){var sd2=seatRec();if(sd2)sendMsg(uid(),'emp',sd2.owner);return}
+  if(a==='wgo'){try{showPage(b.dataset.p)}catch(e){}return}};
+ el.oninput=function(e){if(e.target.dataset&&e.target.dataset.f==='msg')UI.msgDraft=e.target.value};
+ el.onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey&&e.target&&e.target.id==='bzMsg2'){e.preventDefault();var sd3=seatRec();if(sd3)sendMsg(uid(),'emp',sd3.owner)}};
+ var ch=el.querySelector('.bz-chat');if(ch)ch.scrollTop=ch.scrollHeight;setTimeout(markSeen,300)}
+
+/* ===== Business Pack page + purchase ===== */
+function packPrice(){var p=Number(B.cfg&&B.cfg.price);return p>0?p:100}
+function packOn(){return !(B.cfg&&B.cfg.enabled===false)}
+function adminList(){var c=B.cfg||{};return Number(c.accessV)>=2?(Array.isArray(c.access)?c.access:[]):null}
+function okId(id){var l=adminList();return !l||l.indexOf(id)>-1}
+function catv(){return CAT.map(function(g){return [g[0],g[1],g[2].filter(function(x){return okId(x[0])})]}).filter(function(g){return g[2].length})}
+function freeOn(){return !!(B.cfg&&B.cfg.free===true&&packOn())}
+function bizPays(){var o=B.pays||{};return Object.keys(o).map(function(k){var p=Object.assign({},o[k]);p.id=k;return p}).filter(function(p){return p.plan==='business'}).sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)})}
+function drawBuy(el){
+ var ps=bizPays(),pend=ps.filter(function(p){return p.status==='pending'})[0],rej=ps[0]&&ps[0].status==='rejected'?ps[0]:null,pr=packPrice();
+ var feats=[['🏢',T('Your own business books','আপনার নিজস্ব ব্যবসার হিসাব'),T('A separate database only for your business.','শুধু আপনার ব্যবসার আলাদা ডাটাবেস।')],['🔑',T('Business Code for your team','টিমের জন্য Business Code'),T('Employees sign in with your code.','কর্মচারীরা আপনার কোড দিয়ে ঢুকবে।')],['🛡',T('You decide who sees what','কে কী দেখবে আপনি ঠিক করবেন'),T('Roles and page-by-page access for each employee.','প্রতিজনের জন্য রোল ও পেজ-ভিত্তিক অ্যাক্সেস।')],['📌',T('Assign work and chat','কাজ দিন ও চ্যাট করুন'),T('Tasks, status, messages and login alerts.','কাজ, অবস্থা, মেসেজ ও লগইন অ্যালার্ট।')],['⭐',T('All KFM features included','KFM-এর সব ফিচার সহ'),T('Every page of the app for the owner.','মালিকের জন্য অ্যাপের সব পেজ।')]];
+ el.innerHTML='<div class="bz"><div class="bz-brand">KFM · Business</div>'+hero(T('Business Pack','Business Pack'),T('Run your business','ব্যবসা চালান'),T('with your team.','টিমের সাথে।'),T('Become the owner of your own business space.','নিজের ব্যবসার মালিক হয়ে যান।'))+
+ '<div class="bz-grid">'+card('<div class="bz-top"><div><h3>'+T('Business Pack','Business Pack')+'</h3><div class="bz-sub">'+T('One simple yearly price','একটি সহজ বার্ষিক দাম')+'</div></div><span class="bz-chip gold">'+T('Yearly','বার্ষিক')+'</span></div><div class="bz-big">'+(freeOn()?T('Free','ফ্রি')+'<small>/ '+T('1 year, for everyone','১ বছর, সবার জন্য')+'</small>':money2(pr)+'<small>/ '+T('year','বছর')+'</small>')+'</div>'+
+  (pend?'<div class="bz-note warn" style="margin-top:14px">⏳ '+T('Payment submitted (TrxID '+H(pend.trxId)+'). The Super Admin will activate your business soon.','পেমেন্ট জমা হয়েছে (TrxID '+H(pend.trxId)+')। সুপার অ্যাডমিন শীঘ্রই আপনার ব্যবসা চালু করবেন।')+'</div>':'')+
+  (rej?'<div class="bz-note warn" style="margin-top:14px">'+T('Your last payment was rejected','আপনার শেষ পেমেন্ট বাতিল হয়েছে')+(rej.adminNote?': '+H(rej.adminNote):'')+'</div>':'')+
+  '<div class="bz-acts">'+(packOn()?'<button class="bz-btn gold" data-a="buy">'+(freeOn()?T('Start my business — free','আমার ব্যবসা শুরু করুন — ফ্রি'):pend?T('Pay again','আবার পেমেন্ট'):T('Buy Business Pack','Business Pack কিনুন'))+'</button>':'<span class="bz-chip no">'+T('Not available right now','এখন পাওয়া যাচ্ছে না')+'</span>')+'</div>',0)+
+  card('<div class="bz-top"><div><h3>'+T('What you get','কী পাবেন')+'</h3></div></div>'+feats.map(function(f){return '<div class="bz-row"><div class="bz-ico on">'+f[0]+'</div><div class="bz-t"><b>'+f[1]+'</b><small>'+f[2]+'</small></div></div>'}).join(''),1)+canUseCard(2)+'</div></div>';
+ el.onclick=function(e){if(e.target.closest('[data-a="buy"]'))openBuy()}}
+
+function sheetOpen(){var s=G('bzSheet');return !!(s&&s.classList.contains('open'))}
+function ensureSheet(){if(G('bzSheet'))return;var b=D.createElement('div');b.id='bzShade';var s=D.createElement('div');s.id='bzSheet';s.setAttribute('role','dialog');s.setAttribute('aria-modal','true');D.body.appendChild(b);D.body.appendChild(s);b.onclick=closeSheet;D.addEventListener('keydown',function(e){if(e.key==='Escape'&&sheetOpen())closeSheet()});
+ s.addEventListener('click',function(e){var t=e.target.closest('[data-s]');if(!t)return;var a=t.dataset.s;
+  if(a==='close')closeSheet();else if(a==='years'){UI.buy.years=Number(t.dataset.v)||1;buyRender()}else if(a==='method'){UI.buy.method=t.dataset.v;buyRender()}else if(a==='cp'){copyTxt(t.dataset.v)}else if(a==='submit')submitBuy(t);else if(a==='free')activateFree(t);else if(a==='gocenter'){closeSheet();try{showPage('bizcenter')}catch(x){}}});
+ s.addEventListener('input',function(e){var f=e.target.dataset&&e.target.dataset.b;if(f)UI.buy[f]=e.target.value})}
+function closeSheet(){var s=G('bzSheet'),b=G('bzShade');if(s)s.classList.remove('open');if(b)b.classList.remove('open')}
+function openSheet(kind,html){ensureSheet();UI.sheetKind=kind;G('bzSheet').innerHTML=html;G('bzShade').classList.add('open');G('bzSheet').classList.add('open')}
+function openBuy(){
+ if(!uid()||!fbok())return say(T('Sign in first.','আগে সাইন-ইন করুন।'));
+ UI.buy.done=false;UI.buy.err='';if(!UI.buy.name)UI.buy.name=ownerBizName()||'';
+ openSheet('buy','<div class="bz"><div class="bz-hero" style="padding-bottom:6px"><h1 style="font-size:26px">'+T('Loading…','লোড হচ্ছে…')+'</h1></div></div>');
+ ref('config').once('value').then(function(s){UI.cfgAll=s.val()||{};if(UI.cfgAll.bizPack)B.cfg=UI.cfgAll.bizPack;freeOn()?freeRender():buyRender()}).catch(function(){UI.cfgAll=UI.cfgAll||{};freeOn()?freeRender():buyRender()})}
+function methods(){var c=UI.cfgAll||{},m=[];
+ function mob(id,name){var x=c[id];if(x&&x.number)m.push([id,name,[[T('Number','নম্বর'),x.number,1],[T('Type','ধরন'),x.type]]])}
+ mob('bkash','bKash');mob('nagad','Nagad');mob('rocket','Rocket');mob('robi','Robi');
+ var k=c.bank;if(k&&k.number)m.push(['bank',T('Bank','ব্যাংক'),[[T('Bank','ব্যাংক'),k.name],[T('Holder','হোল্ডার'),k.holder],[T('Account','অ্যাকাউন্ট'),k.number,1],[T('Branch','শাখা'),k.branch],[T('Routing','রাউটিং'),k.routing]]]);
+ return m}
+function buyRender(){
+ var s=G('bzSheet');if(!s||UI.sheetKind!=='buy')return;var M=methods(),b=UI.buy,renew=!!ownerRec(),pr=packPrice(),yrs=Math.max(1,Math.min(5,b.years||1));
+ var me2=M.filter(function(x){return x[0]===b.method})[0]||M[0];if(me2)b.method=me2[0];
+ var head='<div class="bz-hero" style="padding:4px 4px 10px"><div class="bz-eyebrow">Business Pack</div><h1 style="font-size:28px">'+(renew?T('Renew your','রিনিউ করুন'):T('Start your','শুরু করুন'))+'<b>'+T('business.','আপনার ব্যবসা।')+'</b></h1></div>';
+ if(b.done){s.innerHTML='<div class="bz">'+head+'<div class="bz-card"><h3>✅ '+T('Payment submitted','পেমেন্ট জমা হয়েছে')+'</h3><p class="bz-sub" style="margin-top:8px">'+T('The Super Admin will check your payment and activate your Business Pack. You will see the Owner Control Center right after that.','সুপার অ্যাডমিন পেমেন্ট যাচাই করে Business Pack চালু করবেন। এরপরই Owner Control Center দেখতে পাবেন।')+'</p><div class="bz-acts"><button class="bz-btn pri" data-s="close">'+T('Done','ঠিক আছে')+'</button></div></div></div>';return}
+ if(!M.length){var sp=(UI.cfgAll&&UI.cfgAll.support)||{};s.innerHTML='<div class="bz">'+head+'<div class="bz-card"><p class="bz-sub">'+T('Payment details are not set yet. Please contact support.','পেমেন্টের তথ্য এখনো দেওয়া হয়নি। সাপোর্টে যোগাযোগ করুন।')+'</p>'+[sp.phone,sp.whatsapp,sp.email].filter(Boolean).map(function(x){return '<div class="bz-row"><b>'+H(x)+'</b></div>'}).join('')+'<div class="bz-acts"><button class="bz-btn" data-s="close">'+T('Close','বন্ধ')+'</button></div></div></div>';return}
+ var COL={bkash:'#e2136e',nagad:'#f6921e',rocket:'#8c3494',robi:'#d71920',bank:'#147b51'};
+ s.innerHTML='<div class="bz">'+head+'<div class="bz-card" style="animation:none">'+
+  (renew?'':'<label class="bz-f"><span>'+T('Business name','ব্যবসার নাম')+'</span><input data-b="name" maxlength="80" value="'+H(b.name||'')+'" placeholder="'+T('e.g. Rahim Traders','যেমন: রহিম ট্রেডার্স')+'"></label>')+
+  '<div style="margin:14px 0 6px;font-size:12.5px;font-weight:600" class="bz-mut">'+T('Duration','মেয়াদ')+'</div><div class="bz-slots">'+[1,2,3].map(function(y){return '<button class="bz-slot'+(yrs===y?' on':'')+'" data-s="years" data-v="'+y+'">'+y+' '+T(y>1?'years':'year','বছর')+' · '+money2(pr*y)+'</button>'}).join('')+'</div>'+
+  '<div style="margin:14px 0 6px;font-size:12.5px;font-weight:600" class="bz-mut">'+T('Pay with','পেমেন্ট মাধ্যম')+'</div><div class="bz-slots">'+M.map(function(x){return '<button class="bz-slot'+(x[0]===b.method?' on':'')+'" data-s="method" data-v="'+x[0]+'"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+COL[x[0]]+';margin-right:7px"></span>'+H(x[1])+'</button>'}).join('')+'</div>'+
+  '<div class="bz-det" style="padding:6px 14px">'+me2[2].filter(function(r){return r[1]}).map(function(r){return '<div class="bz-row"><div class="bz-t"><small>'+H(r[0])+'</small><b>'+H(r[1])+'</b></div>'+(r[2]?'<button class="bz-btn sm" data-s="cp" data-v="'+H(r[1])+'">'+T('Copy','কপি')+'</button>':'')+'</div>'}).join('')+'<div class="bz-row"><div class="bz-t"><small>'+T('Send exactly','ঠিক এই পরিমাণ পাঠান')+'</small><b style="font-size:20px;color:#e8b86d">'+money2(pr*yrs)+'</b></div></div></div>'+
+  ((UI.cfgAll&&UI.cfgAll.notice)?'<div class="bz-note" style="margin-top:10px">'+H(UI.cfgAll.notice)+'</div>':'')+
+  '<div class="bz-form" style="margin-top:14px"><label class="bz-f wide"><span>'+T('Transaction ID (TrxID)','ট্রানজেকশন আইডি (TrxID)')+'</span><input data-b="trx" maxlength="40" autocomplete="off" value="'+H(b.trx||'')+'" placeholder="8N7A6D5EE7"></label><label class="bz-f"><span>'+T('Sent from (optional)','যে নম্বর থেকে (ঐচ্ছিক)')+'</span><input data-b="sender" maxlength="60" value="'+H(b.sender||'')+'"></label><label class="bz-f"><span>'+T('Note (optional)','নোট (ঐচ্ছিক)')+'</span><input data-b="note" maxlength="300" value="'+H(b.note||'')+'"></label></div>'+
+  '<div class="bz-note warn" id="bzBuyErr" style="margin-top:10px;display:'+(b.err?'block':'none')+'">'+H(b.err||'')+'</div>'+
+  '<div class="bz-acts"><button class="bz-btn gold" data-s="submit">'+T('Submit payment','পেমেন্ট জমা দিন')+' · '+money2(pr*yrs)+'</button><button class="bz-btn" data-s="close">'+T('Not now','এখন নয়')+'</button></div></div></div>'}
+function freeRender(){
+ var s=G('bzSheet');if(!s)return;UI.sheetKind='free';var b=UI.buy,renew=!!ownerRec();
+ var head='<div class="bz-hero" style="padding:4px 4px 10px"><div class="bz-eyebrow">Business Pack · '+T('Free','ফ্রি')+'</div><h1 style="font-size:28px">'+(renew?T('Extend your','বাড়িয়ে নিন'):T('Start your','শুরু করুন'))+'<b>'+T('business.','আপনার ব্যবসা।')+'</b></h1></div>';
+ if(b.done){s.innerHTML='<div class="bz">'+head+'<div class="bz-card" style="animation:none"><h3>✅ '+(renew?T('Extended for 1 year','১ বছর বাড়ানো হয়েছে'):T('Your business is ready','আপনার ব্যবসা চালু হয়েছে'))+'</h3><p class="bz-sub" style="margin-top:8px">'+T('No payment needed. Open the Owner Control Center to add your team.','কোনো পেমেন্ট লাগবে না। টিম যোগ করতে Owner Control Center খুলুন।')+'</p><div class="bz-acts"><button class="bz-btn gold" data-s="gocenter">'+T('Open Owner Control Center','Owner Control Center খুলুন')+'</button><button class="bz-btn" data-s="close">'+T('Close','বন্ধ')+'</button></div></div></div>';return}
+ s.innerHTML='<div class="bz">'+head+'<div class="bz-card" style="animation:none"><div class="bz-big">'+T('Free','ফ্রি')+'<small>/ '+T('1 year','১ বছর')+'</small></div><p class="bz-sub" style="margin-top:8px">'+T('The Super Admin made the Business Pack free for everyone. No payment, no waiting.','সুপার অ্যাডমিন Business Pack সবার জন্য ফ্রি করেছেন। কোনো পেমেন্ট বা অপেক্ষা নেই।')+'</p>'+
+  (renew?'':'<label class="bz-f" style="margin-top:14px"><span>'+T('Business name','ব্যবসার নাম')+'</span><input data-b="name" maxlength="80" value="'+H(b.name||'')+'" placeholder="'+T('e.g. Rahim Traders','যেমন: রহিম ট্রেডার্স')+'"></label>')+
+  '<div class="bz-note warn" id="bzFreeErr" style="margin-top:10px;display:'+(b.err?'block':'none')+'">'+H(b.err||'')+'</div><div class="bz-acts"><button class="bz-btn gold" data-s="free">'+(renew?T('Extend 1 year — free','১ বছর বাড়ান — ফ্রি'):T('Start my business — free','আমার ব্যবসা শুরু করুন — ফ্রি'))+'</button><button class="bz-btn" data-s="close">'+T('Not now','এখন নয়')+'</button></div></div></div>'}
+async function activateFree(btn){var u=me(),renew=!!ownerRec(),b=UI.buy,name=String(b.name||'').trim().slice(0,80),err=G('bzFreeErr');
+ function bad(m){b.err=m;if(err){err.textContent=m;err.style.display='block'}}
+ if(!u||!fbok())return bad(T('Sign in again and retry.','আবার সাইন ইন করে চেষ্টা করুন।'));
+ if(!renew&&!name)return bad(T('Enter your business name.','ব্যবসার নাম লিখুন।'));
+ if(!freeOn())return bad(T('The free offer has ended. Please buy the pack instead.','ফ্রি অফার শেষ। অনুগ্রহ করে প্যাক কিনুন।'));
+ btn.disabled=true;
+ try{var now=Date.now(),YEAR=365*DAY;
+  if(renew){var o=ownerRec(),cur=Number(o.expiresAt)||0,nx=Math.min(Math.max(now,cur)+YEAR,now+395*DAY);
+   if(nx<=cur+DAY){btn.disabled=false;return bad(T('Your business already has more than a year left. Extend again later.','আপনার ব্যবসার মেয়াদ এখনই এক বছরের বেশি আছে। পরে আবার বাড়ান।'))}
+   await ref('businesses/'+u.uid+'/expiresAt').set(nx)}
+  else{var code='';for(var i=0;i<8;i++){var c=genCode(),sn=await ref('bizCodes/'+c).once('value');if(!sn.exists()){code=c;break}}
+   if(!code)throw new Error('code');
+   await ref('businesses/'+u.uid).set({owner:u.uid,name:name,code:code,plan:'free',status:'active',createdAt:SV(),expiresAt:now+YEAR,email:String(u.email||'').slice(0,200),ownerName:myName()});
+   await ref('bizCodes/'+code).set(u.uid)}
+  b.done=true;freeRender();redraw(true)}
+ catch(e){btn.disabled=false;console.error(e);bad(T('Could not start. Publish the new database rules and try again.','চালু করা যায়নি। নতুন ডাটাবেস রুলস Publish করে আবার চেষ্টা করুন।'))}}
+async function submitBuy(btn){var b=UI.buy,u=me(),err=G('bzBuyErr'),trx=String(b.trx||'').trim(),renew=!!ownerRec(),yrs=Math.max(1,Math.min(5,b.years||1)),pr=packPrice();
+ function bad(m){b.err=m;if(err){err.textContent=m;err.style.display='block'}}
+ if(!u||!fbok())return bad(T('Sign in again and retry.','আবার সাইন ইন করে চেষ্টা করুন।'));
+ var name=String(b.name||'').trim().slice(0,80);if(!renew&&!name)return bad(T('Enter your business name.','ব্যবসার নাম লিখুন।'));
+ if(!/^[A-Za-z0-9]{4,40}$/.test(trx))return bad(T('Enter the transaction ID: letters and numbers only, 4 to 40 characters.','ট্রানজেকশন আইডি দিন: শুধু ইংরেজি অক্ষর ও সংখ্যা, ৪ থেকে ৪০ অক্ষর।'));
+ if(!b.method)return bad(T('Choose a payment method.','পেমেন্ট মাধ্যম বাছুন।'));
+ btn.disabled=true;
+ try{var pk=ref('payments/'+u.uid).push().key,rec={method:b.method,plan:'business',months:12*yrs,amount:pr*yrs,years:yrs,trxId:trx,email:String(u.email||'').slice(0,200),bizName:(renew?ownerBizName():name),status:'pending',createdAt:SV()};
+  var sd=String(b.sender||'').trim(),nt=String(b.note||'').trim();if(sd)rec.sender=sd.slice(0,60);if(nt)rec.note=nt.slice(0,300);
+  var up={};up['trx/'+trx]=u.uid;up['payments/'+u.uid+'/'+pk]=rec;await ref().update(up);b.done=true;b.trx='';buyRender();redraw(true)}
+ catch(e){btn.disabled=false;bad(T('Could not submit. This transaction ID may already be used, or the connection failed.','জমা হয়নি। এই ট্রানজেকশন আইডি আগেই ব্যবহার হয়ে থাকতে পারে, বা সংযোগ নেই।'))}}
+window.kfmOpenBusinessPack=openBuy;
+
+/* ===== Business Code login (sign-in page) ===== */
+function setLm(m){UI.lm=m;var seg=D.querySelector('.bz-seg'),row=G('bzCodeRow');if(seg){seg.classList.toggle('b',m==='b');seg.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.m===m)})}if(row)row.classList.toggle('hide',m!=='b');
+ if(m!=='b'){try{sessionStorage.removeItem(PK)}catch(e){}}else{var c=G('bzCode');if(c){try{var s=sessionStorage.getItem(PK);if(s&&!c.value)c.value=fmtCode(s)}catch(e){}setTimeout(function(){try{c.focus()}catch(e){}},50)}}
+ loginText()}
+function loginText(){var seg=D.querySelector('.bz-seg');if(!seg)return;var bs=seg.querySelectorAll('button');if(bs[0])bs[0].textContent=T('Personal','ব্যক্তিগত');if(bs[1])bs[1].textContent=T('Business / Employee','ব্যবসা / কর্মচারী');
+ var l=G('bzCodeL');if(l)l.textContent=T('Business Code','Business Code');var i=G('bzCode');if(i)i.placeholder=T('e.g. K7Q-X4M','যেমন: K7Q-X4M');
+ var p=D.querySelector('.bz-promo');if(p){p.querySelector('b').textContent=T('Business Pack','Business Pack');p.querySelector('small').textContent=T('Own a business? Add employees, assign work, keep separate books.','ব্যবসা আছে? কর্মচারী যোগ করুন, কাজ দিন, আলাদা হিসাব রাখুন।');p.querySelector('em').textContent='৳100 / '+T('year','বছর')}}
+function installLogin(){var g=G('authGate');if(!g||g.querySelector('.bz-seg'))return;var form=G('authForm'),grp=form&&form.querySelector('.ap-group'),card=g.querySelector('.ap-card');if(!form||!grp||!card)return;
+ var seg=D.createElement('div');seg.className='bz-seg';seg.innerHTML='<i></i><button type="button" data-m="p" class="on">Personal</button><button type="button" data-m="b">Business / Employee</button>';
+ form.parentNode.insertBefore(seg,form);
+ var row=D.createElement('div');row.id='bzCodeRow';row.className='ap-row hide';row.innerHTML='<label class="ap-fl" for="bzCode" id="bzCodeL">Business Code</label><input id="bzCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="K7Q-X4M">';
+ grp.insertBefore(row,grp.firstChild);
+ seg.addEventListener('click',function(e){var b=e.target.closest('button[data-m]');if(b)setLm(b.dataset.m)});
+ G('bzCode').addEventListener('input',function(){var v=normCode(this.value).slice(0,6);this.value=v.length>3?v.slice(0,3)+'-'+v.slice(3):v;try{if(v)sessionStorage.setItem(PK,v);else sessionStorage.removeItem(PK)}catch(e){}});
+ var promo=D.createElement('div');promo.className='bz-promo';promo.innerHTML='<span class="i">🏢</span><div><b></b><small></small></div><em></em>';
+ var after=g.querySelector('.ap-trial')||card;after.after(promo);
+ promo.addEventListener('click',function(){setLm('b');var c=G('bzCode');if(c)c.focus();try{authStatus(T('Sign in or create an account, then open “Business Pack” in the menu to buy. Employees: enter the code from your owner.','সাইন-ইন বা অ্যাকাউন্ট খুলে মেনু থেকে “Business Pack” খুলে কিনুন। কর্মচারী: মালিকের দেওয়া কোড লিখুন।'),false)}catch(e){}});
+ ['lgBn','lgEn'].forEach(function(id){var b=G(id);if(b)b.addEventListener('click',function(){setTimeout(loginText,0)})});
+ loginText()}
+D.addEventListener('submit',function(e){var f=e.target;if(!f||f.id!=='authForm')return;
+ if(UI.lm!=='b'){try{sessionStorage.removeItem(PK)}catch(x){}return}var c=normCode((G('bzCode')||{}).value);
+ if(!CODE_RE.test(c)){e.preventDefault();e.stopImmediatePropagation();try{authStatus(T('Enter the 6-character Business Code from your owner.','মালিকের দেওয়া ৬ অক্ষরের Business Code দিন।'),true)}catch(x){}return}
+ try{sessionStorage.setItem(PK,c)}catch(x){}},true);
+
+/* what to do right after sign-in with a code */
+var joining=false;
+async function processCode(){
+ var c;try{c=sessionStorage.getItem(PK)}catch(e){}if(!c||joining||!uid()||!fbok())return;
+ if(team().biz===undefined)return;
+ joining=true;
+ try{
+  var u=me(),snap=await ref('bizCodes/'+c).once('value'),owner=snap.val();
+  try{sessionStorage.removeItem(PK)}catch(e){}
+  if(!owner){info(T('Business Code not found','Business Code পাওয়া যায়নি'),T('Check the code with your owner and try again from the sign-in page.','মালিকের কাছ থেকে কোডটি আবার যাচাই করে সাইন-ইন পেজ থেকে চেষ্টা করুন।'));return}
+  if(owner===u.uid){say(T('This is your own business code.','এটি আপনার নিজের Business Code।'));return}
+  var cur=team().biz;
+  if(cur&&cur.owner===owner&&cur.status==='active'){say(T('Welcome back.','স্বাগতম।'));return}
+  if(cur&&cur.owner&&cur.owner!==owner){info(T('Already in another business','আগেই অন্য ব্যবসায় আছেন'),T('Ask that owner to remove you first, then use the new code.','আগে সেই মালিককে বলুন আপনাকে সরিয়ে দিতে, তারপর নতুন কোড ব্যবহার করুন।'));return}
+  await ref('bizJoin/'+owner+'/'+u.uid).set({name:myName(),email:String(u.email||'').slice(0,200),t:SV()});
+  info(T('Request sent','অনুরোধ পাঠানো হয়েছে'),T('Your request was sent to the business owner. After the owner approves you, close and open the app again.','আপনার অনুরোধ ব্যবসার মালিকের কাছে গেছে। মালিক অনুমোদন দিলে অ্যাপ বন্ধ করে আবার খুলুন।'))
+ }catch(e){console.error(e);info(T('Could not join','যোগ দেওয়া যায়নি'),T('Check your connection and the database rules, then try again.','সংযোগ ও ডাটাবেস রুলস দেখে আবার চেষ্টা করুন।'))}
+ finally{joining=false}}
+function info(title,body){openSheet('info','<div class="bz"><div class="bz-card" style="animation:none"><h3>'+H(title)+'</h3><p class="bz-sub" style="margin-top:8px;font-size:14px">'+H(body)+'</p><div class="bz-acts"><button class="bz-btn pri" data-s="close">'+T('OK','ঠিক আছে')+'</button></div></div></div>')}
+
+/* tell the owner (and admin) that someone logged in */
+async function announce(){var u=uid(),s=seatRec(),o=ownerRec();if(!u||!fbok())return;
+ try{
+  if(s&&team().mode==='seat'){var k='kfm_bz_in_'+u;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');
+   var up={},mid=ref('bizMsgs/'+s.owner+'/'+u).push().key,lid=ref('bizLog/'+s.owner).push().key;
+   up['bizMsgs/'+s.owner+'/'+u+'/'+mid]={from:u,fromName:myName(),role:'emp',kind:'login',t:SV()};
+   up['bizLog/'+s.owner+'/'+lid]={uid:u,name:myName(),role:s.role,a:'login',t:SV()};
+   up['bizMembers/'+s.owner+'/'+u+'/lastSeen']=SV();await ref().update(up)}
+  else if(o&&o.status!=='off'){var lk='kfm_bz_ol_'+u,last=0;try{last=Number(localStorage.getItem(lk))||0}catch(e){}if(Date.now()-last<6*36e5)return;try{localStorage.setItem(lk,String(Date.now()))}catch(e){}
+   var u2={},m2=ref('bizMsgs/'+u+'/admin').push().key;u2['bizMsgs/'+u+'/admin/'+m2]={from:u,fromName:myName(),role:'owner',kind:'login',t:SV()};await ref().update(u2)}
+ }catch(e){}}
+
+/* ===== install ===== */
+function install(){var main=G('main'),side=G('sidebar');if(!main||!side||G('bizcenter'))return;
+ var st=D.createElement('style');st.id='kfm-biz-css';st.textContent=BIZ_CSS;D.head.appendChild(st);
+ PAGES.forEach(function(x){var s=D.createElement('section');s.className='page hide';s.id=x[0];main.appendChild(s)});
+ var g=D.createElement('div');g.className='nav-grp';g.dataset.g='bizgrp';
+ g.innerHTML='<div class="nav-label"><span data-en="Business" data-bn="ব্যবসা">'+T('Business','ব্যবসা')+'</span></div><div class="nav-items">'+PAGES.map(function(x){return '<button class="nav-btn" data-page="'+x[0]+'" style="display:none"><span class="ico">'+x[1]+'</span><span data-en="'+x[2][0]+'" data-bn="'+x[2][1]+'">'+T(x[2][0],x[2][1])+'</span></button>'}).join('')+'</div>';g.style.display='none';
+ var sc=side.querySelector('.gs-scroll')||side,first=sc.querySelector('.nav-grp');if(first)first.after(g);else sc.appendChild(g);
+ g.querySelectorAll('.nav-btn').forEach(function(b){b.addEventListener('click',function(){showPage(b.dataset.page)})});
+ var sp=window.showPage;window.showPage=function(p){var r=sp.apply(this,arguments);try{if(p==='bizcenter'||p==='bizwork'||p==='bizbuy')draw(p)}catch(e){console.error(e)}return r};
+ var ra=window.renderAll;window.renderAll=function(){var r=ra.apply(this,arguments);try{redraw()}catch(e){}return r};
+ setInterval(function(){try{installLogin();sync();nav();processCode();announce()}catch(e){console.error(e)}},1500);
+ installLogin();
+ window.kfmBiz={state:B,ui:UI,open:openBuy,ownerOn:ownerOn,price:packPrice,free:freeOn}}
+var BIZ_CSS="/* ===== v82 Business Pack: warm glass theme (stage + glass cards + sliding pill) ===== */\n.bz,.bz *{box-sizing:border-box}\n.bz{--bz-gold:#e8b86d;--bz-gold2:#c98f3f;--bz-ink:#fff;--bz-mut:rgba(255,255,255,.64);--bz-line:rgba(255,255,255,.18);--bz-glass:linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.05));\n position:relative;isolation:isolate;overflow:hidden;overflow:clip;max-width:100%;min-width:0;color:var(--bz-ink);border-radius:30px;padding:clamp(14px,3vw,26px);min-height:70vh;font-family:inherit;\n background:radial-gradient(900px 520px at 85% -8%,rgba(236,170,92,.6),transparent 62%),radial-gradient(760px 520px at -8% 108%,rgba(110,62,26,.85),transparent 60%),linear-gradient(165deg,#241610 0%,#4b2f1b 46%,#2a1a11 100%)}\n.bz::before,.bz::after{content:\"\";position:absolute;z-index:-1;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;animation:bzDrift 18s ease-in-out infinite alternate}\n.bz::before{width:340px;height:340px;right:-80px;top:20%;background:#e9a24f}\n.bz::after{width:300px;height:300px;left:-90px;bottom:-60px;background:#8a4f22;animation-delay:-9s}\n@keyframes bzDrift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-60px,40px,0) scale(1.18)}}\n@keyframes bzRise{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}\n@keyframes bzPop{0%{transform:scale(.9);opacity:0}60%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}\n@keyframes bzShine{0%{background-position:-200% 0}100%{background-position:200% 0}}\n.bz h1,.bz h2,.bz h3,.bz h4,.bz p{margin:0;color:inherit}\n.bz small,.bz .bz-mut{color:var(--bz-mut)}\n.bz-brand{font-size:12px;letter-spacing:.32em;font-weight:800;text-transform:uppercase;opacity:.9}\n.bz-hero{padding:10px 4px 18px;animation:bzRise .6s both}\n.bz-hero .bz-eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--bz-mut);font-weight:700}\n.bz-hero h1{font-size:clamp(30px,6vw,54px);font-weight:300;letter-spacing:-.02em;line-height:1.05;margin-top:6px}\n.bz-hero h1 b{display:block;font-weight:300;color:var(--bz-gold)}\n.bz-hero p{margin-top:8px;color:var(--bz-mut);font-size:14px}\n.bz-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start}\n.bz-grid.k4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}\n.bz-card{position:relative;background:var(--bz-glass);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);border:1px solid var(--bz-line);border-radius:26px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.28);animation:bzRise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms);min-width:0}\n.bz-card h3{font-size:19px;font-weight:600;letter-spacing:-.01em}\n.bz-card .bz-sub{font-size:12.5px;color:var(--bz-mut);margin-top:3px}\n.bz-card .bz-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}\n.bz-big{font-size:38px;font-weight:300;line-height:1;letter-spacing:-.02em}\n.bz-big small{font-size:13px;margin-left:5px}\n.bz-kpi{padding:16px}\n.bz-kpi small{display:block;font-size:12px;margin-bottom:8px}\n.bz-bar{height:6px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:12px}\n.bz-bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#f3cd8d,var(--bz-gold2));transition:width .9s cubic-bezier(.2,.8,.2,1)}\n.bz-code{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}\n.bz-code b{font-size:clamp(28px,6vw,40px);font-weight:300;letter-spacing:.2em;font-variant-numeric:tabular-nums;background:linear-gradient(100deg,#fff 20%,#f3cd8d 45%,#fff 70%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:bzShine 6s linear infinite}\n.bz-tabs{position:relative;display:flex;gap:2px;padding:5px;border-radius:999px;background:rgba(20,12,8,.5);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--bz-line);margin:4px 0 16px;overflow-x:auto;scrollbar-width:none;max-width:100%;box-shadow:0 10px 30px rgba(0,0,0,.3)}\n.bz-tabs::-webkit-scrollbar{display:none}\n.bz-tabs button{position:relative;z-index:1;flex:1 0 auto;border:0;background:none;color:var(--bz-mut);font:600 13px inherit;font-family:inherit;padding:10px 16px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:color .25s}\n.bz-tabs button.on{color:#fff}\n.bz-tabs .bz-hl{position:absolute;z-index:0;top:5px;bottom:5px;left:0;width:0;border-radius:999px;background:linear-gradient(145deg,rgba(255,255,255,.3),rgba(255,255,255,.12));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 14px rgba(0,0,0,.25);transition:transform .45s cubic-bezier(.3,1.25,.4,1),width .45s cubic-bezier(.3,1.25,.4,1)}\n.bz-tabs .bz-n{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:var(--bz-gold);color:#2b1b12;font-size:11px;font-weight:800;margin-left:6px;padding:0 5px}\n.bz-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--bz-line);background:rgba(255,255,255,.1);color:#fff;font:600 13.5px inherit;font-family:inherit;padding:11px 18px;border-radius:999px;cursor:pointer;transition:transform .18s,background .2s,box-shadow .2s;text-decoration:none;min-height:42px}\n.bz-btn:hover{background:rgba(255,255,255,.18);transform:translateY(-1px)}\n.bz-btn:active{transform:scale(.97)}\n.bz-btn.pri{background:#fffaf1;color:#2b1b12;border-color:transparent;box-shadow:0 10px 26px rgba(0,0,0,.25)}\n.bz-btn.pri:hover{background:#fff}\n.bz-btn.gold{background:linear-gradient(145deg,#f3cd8d,var(--bz-gold2));color:#2b1b12;border-color:transparent;box-shadow:0 10px 26px rgba(201,143,63,.4)}\n.bz-btn.bad{background:rgba(255,90,70,.18);border-color:rgba(255,120,100,.4);color:#ffd6cf}\n.bz-btn.sm{padding:7px 13px;min-height:34px;font-size:12.5px}\n.bz-btn[disabled]{opacity:.5;pointer-events:none}\n.bz-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--bz-line)}\n.bz-row:first-child{border-top:0}\n.bz-row .bz-ico{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.12);font-size:19px}\n.bz-row .bz-ico.on{background:linear-gradient(145deg,#f3cd8d,var(--bz-gold2));color:#2b1b12}\n.bz-row .bz-t{flex:1;min-width:0}\n.bz-row .bz-t b{display:block;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis}\n.bz-row .bz-t small{display:block;font-size:12.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis}\n.bz-row .bz-r{flex:none;text-align:right;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}\n.bz-av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:linear-gradient(145deg,#f3cd8d,var(--bz-gold2));color:#2b1b12}\n.bz-chip{display:inline-block;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.14);border:1px solid var(--bz-line);color:#fff}\n.bz-chip.gold{background:var(--bz-gold);color:#2b1b12;border-color:transparent}\n.bz-chip.ok{background:rgba(80,200,140,.22);border-color:rgba(110,230,170,.4);color:#cffff0}\n.bz-chip.no{background:rgba(255,90,70,.2);border-color:rgba(255,120,100,.4);color:#ffd6cf}\n.bz-slots{display:flex;flex-wrap:wrap;gap:8px}\n.bz-slot{border:0;background:rgba(255,255,255,.13);color:#fff;font:600 13.5px inherit;font-family:inherit;padding:11px 15px;border-radius:15px;cursor:pointer;transition:all .22s;min-height:42px}\n.bz-slot:hover{background:rgba(255,255,255,.22)}\n.bz-slot.on{background:var(--bz-gold);color:#2b1b12;box-shadow:0 8px 22px rgba(232,184,109,.4);transform:translateY(-1px)}\n.bz-f{display:grid;gap:5px;font-size:12.5px;font-weight:600;color:var(--bz-mut)}\n.bz-f input,.bz-f select,.bz-f textarea,.bz-in{width:100%;background:rgba(255,255,255,.1);border:1px solid var(--bz-line);color:#fff;border-radius:16px;padding:12px 14px;font:500 14.5px inherit;font-family:inherit;outline:none;transition:border-color .2s,background .2s;min-height:44px}\n.bz-f select option{color:#222}\n.bz-f textarea{resize:vertical;min-height:70px}\n.bz-f input::placeholder,.bz-f textarea::placeholder,.bz-in::placeholder{color:rgba(255,255,255,.4)}\n.bz-f input:focus,.bz-f select:focus,.bz-f textarea:focus,.bz-in:focus{border-color:var(--bz-gold);background:rgba(255,255,255,.15)}\n.bz-form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}\n.bz-form .wide{grid-column:1/-1}\n.bz-sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--bz-line);font-size:14px}\n.bz-sw:first-child{border-top:0}\n.bz-sw input{display:none}\n.bz-sw i{flex:none;position:relative;width:46px;height:28px;border-radius:99px;background:rgba(255,255,255,.2);transition:background .25s;cursor:pointer}\n.bz-sw i::after{content:\"\";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}\n.bz-sw input:checked+i{background:var(--bz-gold)}\n.bz-sw input:checked+i::after{transform:translateX(18px)}\n.bz-det{border:1px solid var(--bz-line);border-radius:18px;padding:4px 14px;margin-top:10px;background:rgba(0,0,0,.12)}\n.bz-det>summary{cursor:pointer;font-weight:600;padding:11px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}\n.bz-det>summary::-webkit-details-marker{display:none}\n.bz-det>summary small{font-weight:500}\n.bz-empty{padding:26px 10px;text-align:center;color:var(--bz-mut);font-size:14px}\n.bz-chat{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;padding:4px 2px 8px;scrollbar-width:thin}\n.bz-msg{max-width:84%;padding:10px 14px;border-radius:18px;background:rgba(255,255,255,.13);font-size:14px;line-height:1.45;align-self:flex-start;animation:bzPop .35s both;word-wrap:break-word}\n.bz-msg.me{align-self:flex-end;background:linear-gradient(145deg,#f3cd8d,var(--bz-gold2));color:#2b1b12}\n.bz-msg.sys{align-self:center;background:none;border:1px dashed var(--bz-line);color:var(--bz-mut);font-size:12.5px;padding:6px 12px}\n.bz-msg small{display:block;font-size:11px;opacity:.7;margin-top:3px}\n.bz-send{display:flex;gap:8px;margin-top:10px}\n.bz-send .bz-in{flex:1}\n.bz-note{font-size:12.5px;color:var(--bz-mut);line-height:1.5;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.18);border:1px solid var(--bz-line)}\n.bz-note.warn{background:rgba(255,170,60,.16);border-color:rgba(255,190,90,.4);color:#ffe7bd}\n.bz-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}\n.bz-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:#e8b86d;color:#2b1b12;font-size:11px;font-weight:800;margin-left:auto;padding:0 5px}\n.bz-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}\n@media(max-width:520px){.bz-two{grid-template-columns:1fr}.bz-row{flex-wrap:wrap}.bz-row .bz-t{flex:1 1 150px}.bz-row .bz-r{flex:0 0 auto;margin-left:auto}.bz{border-radius:24px;padding:12px}.bz-card{padding:15px;border-radius:22px}}\n@media (prefers-reduced-motion:reduce){.bz *,.bz::before,.bz::after{animation:none!important;transition:none!important}}\nbody.kfm-noanim .bz *,body.kfm-noanim .bz::before,body.kfm-noanim .bz::after{animation:none!important}\n/* modal sheet */\n#bzShade{position:fixed;inset:0;z-index:2147483000;background:rgba(10,6,3,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s}\n#bzShade.open{opacity:1;pointer-events:auto}\n#bzSheet{position:fixed;z-index:2147483001;left:50%;top:50%;width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;transform:translate(-50%,-46%) scale(.96);opacity:0;pointer-events:none;transition:all .38s cubic-bezier(.2,.9,.3,1.15);border-radius:30px}\n#bzSheet.open{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}\n#bzSheet .bz{min-height:0;border-radius:30px}\n@media(max-width:640px){#bzSheet{top:auto;bottom:6px;transform:translate(-50%,40px);width:calc(100vw - 12px)}#bzSheet.open{transform:translate(-50%,0)}}\n/* login additions */\n.bz-seg{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;padding:4px;border-radius:999px;background:rgba(120,90,30,.12);border:1px solid rgba(160,120,40,.25);margin:0 0 14px}\n.bz-seg button{position:relative;z-index:1;border:0;background:none;padding:10px 8px;border-radius:999px;font:700 13px inherit;font-family:inherit;color:inherit;opacity:.72;cursor:pointer;transition:opacity .2s,color .2s}\n.bz-seg button.on{opacity:1;color:#2b1b12}\n.bz-seg i{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:linear-gradient(145deg,#f3d595,#c9963f);box-shadow:0 6px 16px rgba(180,130,40,.35);transition:transform .45s cubic-bezier(.3,1.25,.4,1)}\n.bz-seg.b i{transform:translateX(100%)}\n#bzCodeRow input{letter-spacing:.2em;font-weight:800;text-transform:uppercase}\n.bz-promo{margin:12px 0 0;border-radius:22px;padding:14px 16px;color:#fff;background:linear-gradient(150deg,#2a1a10,#5a3a20);border:1px solid rgba(232,184,109,.5);box-shadow:0 14px 34px rgba(60,35,10,.3);display:flex;gap:12px;align-items:center;cursor:pointer;animation:bzRise .6s both}\n.bz-promo b{display:block;font-size:14.5px}\n.bz-promo small{display:block;opacity:.75;font-size:12px;margin-top:2px}\n.bz-promo em{font-style:normal;margin-left:auto;font-weight:800;color:#e8b86d;white-space:nowrap;font-size:17px}\n.bz-promo span.i{font-size:26px}\n/* unread dot on nav */\n.nav-btn .bz-badge{margin-left:auto}\n\n/* beat the app's global heading/label colours */\n.bz h1,.bz h2,.bz h3,.bz h4,.bz b,.bz strong,.bz span,.bz label,.bz p,.bz div{color:inherit}\n.bz{color:#fff!important}\nhtml body .bz h1,html body .bz h2,html body .bz h3,html body .bz h4{color:#fff!important;font-family:inherit!important}\nhtml body .bz h1 b{color:var(--bz-gold)!important}\n.bz .bz-mut,.bz small,.bz .bz-sub,.bz .bz-eyebrow,.bz .bz-note,.bz .bz-f,.bz .bz-f span{color:var(--bz-mut)!important}\n.bz .bz-btn.pri,.bz .bz-btn.gold,.bz .bz-chip.gold,.bz .bz-slot.on,.bz .bz-av,.bz .bz-msg.me,.bz .bz-msg.me small,.bz .bz-row .bz-ico.on{color:#2b1b12!important}\n.bz .bz-btn.bad{color:#ffd6cf!important}\n.bz-card h3{font-size:19px}\n.bz-kpi small{color:var(--bz-mut)!important}\n@media(max-width:900px){.bz{margin-bottom:96px}}\n/* the app paints headings with text-fill gradients; neutralise inside the glass stage */\nhtml body .bz h1,html body .bz h2,html body .bz h3,html body .bz h4,html body .bz b,html body .bz strong,html body .bz span,html body .bz small,html body .bz p,html body .bz div,html body .bz label{-webkit-text-fill-color:currentColor!important;background-clip:border-box;-webkit-background-clip:border-box}\nhtml body .bz .bz-code b{-webkit-text-fill-color:transparent!important;-webkit-background-clip:text;background-clip:text}\n\n/* v83: inbox as a messenger, wide cards, keep everything inside the stage */\n#bizcenter,#bizwork,#bizbuy{max-width:100%;min-width:0;overflow-x:clip}\n.bz-wide{grid-column:1/-1}\n.bz-inbox{display:grid;grid-template-columns:250px minmax(0,1fr);gap:14px;align-items:start}\n.bz-thl{display:flex;flex-direction:column;gap:6px;max-height:min(64vh,520px);overflow:auto;scrollbar-width:thin;padding:2px}\n.bz-th{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--bz-line);background:rgba(255,255,255,.08);color:#fff;border-radius:20px;padding:9px 12px;cursor:pointer;font:600 13.5px inherit;font-family:inherit;min-height:56px;transition:background .2s,transform .18s}\n.bz-th:hover{background:rgba(255,255,255,.16)}\n.bz-th.on{background:linear-gradient(145deg,#f3cd8d,#c98f3f);border-color:transparent;box-shadow:0 8px 22px rgba(201,143,63,.35)}\n.bz-th .bz-av{width:36px;height:36px;font-size:15px;background:rgba(255,255,255,.16);color:#fff}\n.bz-th.on .bz-av{background:rgba(43,27,18,.14)}\n.bz-th .t{flex:1;min-width:0}\n.bz-th .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}\n.bz-th .t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;margin-top:1px;font-weight:500}\n.bz-th .bz-n{flex:none;display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:#e8b86d;color:#2b1b12;font-size:11px;font-weight:800;padding:0 6px}\n.bz-th.on .bz-n{background:#2b1b12;color:#f3cd8d}\n.bz .bz-th.on,.bz .bz-th.on b,.bz .bz-th.on small,.bz .bz-th.on span{color:#2b1b12!important}\n.bz .bz-th.on .bz-n{color:#f3cd8d!important}\n.bz-chatcard{padding:16px}\n.bz-inbox .bz-chat{max-height:none;height:min(50vh,440px);min-height:240px;padding:6px 4px 10px;gap:6px}\n.bz-chat .bz-empty{margin:auto}\n.bz-day{align-self:center;font-size:11.5px;font-weight:700;color:var(--bz-mut);background:rgba(0,0,0,.22);border-radius:99px;padding:3px 12px;margin:6px 0 2px}\n.bz-who{display:block;font-size:12px;font-weight:800;margin-bottom:2px;color:var(--bz-gold)}\n.bz .bz-who{color:var(--bz-gold)!important}\n.bz-msg{max-width:min(78%,520px)}\n.bz-send{position:sticky;bottom:0}\n@media(max-width:760px){.bz-inbox{grid-template-columns:minmax(0,1fr)}.bz-thl{flex-direction:row;overflow-x:auto;overflow-y:hidden;max-height:none;padding-bottom:6px}.bz-th{flex:0 0 auto;width:auto;min-width:130px;max-width:210px;min-height:48px;border-radius:999px}.bz-th .t small{display:none}.bz-inbox .bz-chat{height:min(52vh,420px)}.bz-msg{max-width:88%}}\n";
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',install);else install();
+})();
+
 </script>
 </body></html>

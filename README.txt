@@ -55,3 +55,33 @@ v81 changes (Aurora Gold finish: index.html + admin.html)
 
 v81b fix
 - The finish layer now follows the palette chosen in Settings (and Night mode): background, sidebar, top bar, buttons, balance card, toast, scrollbars, gold dust and ripple all use the chosen colour. In admin.html the accent dots now work again and tint the whole panel.
+
+v82 changes - BUSINESS PACK (index.html + admin.html + database_rules.json)
+- New purchasable "Business Pack" (default 100 taka / year; change in Admin > Businesses > price). Buyer pays from Menu > Business Pack; Super Admin approves in Payments as usual.
+- On approval the buyer becomes the OWNER of a separate business with their own data book and a 6-character Business Code (shown as XXX-XXX).
+- Owner Control Center: Home, Team (add employees, role + page access per employee, pause/remove), Work (assign tasks), Inbox (messages + login alerts), Settings (business name, new code).
+- Employees sign in from the login page > "Business Code" tab (code + email + password), or join with the code from an existing account. The owner gets a message each time an employee logs in. Employees see only the pages the owner allowed, plus "My Work".
+- Login page shows the Business Pack (100 taka/year) card and the Business Code login.
+- admin.html > new "Businesses" tab: every business, its owner, team, activity, data book, chat with owner, new code, pause, extend, delete; create a business for any user.
+- IMPORTANT: Publish the new database_rules.json in Firebase (Realtime Database > Rules > Publish). Without it, business features are blocked by the server.
+- Upload index.html and admin.html, then close and reopen the app (twice if the old screen shows).
+
+v83 changes (9 Dec 2026) - Business Pack fixes
+- Inbox fixed: the Owner Control Center no longer slides sideways and cuts off the left side (cause: the tab bar scrolled the whole panel). Inbox is now a messenger: thread list with unread counts, day separators, times, "Super Admin" shown once, Enter to send, and new messages appear live while you type.
+- Anyone can buy the Business Pack: free-trial users, paid users and users whose plan expired. The Business pages were wrongly locked to Ultra only. Expired users also get a "Buy Business Pack" button on the subscribe screen.
+- An active Business owner gets every KFM page and is not blocked by the subscribe screen.
+- New card "What your business can use" (Owner Control Center > Settings, and on the Business Pack page): every feature, the roles you can give, and all pages by group.
+- No database rules change needed. Upload index.html (and the other files), then close and reopen the app.
+
+v83b - FREE BUSINESS PACK FOR EVERYONE (index.html + admin.html + database_rules.json)
+- admin.html > Businesses > "Business Pack price": new switch "Free for everyone". Tick it and press Save.
+- While it is on, every user (free trial, paid, expired) sees "Start my business - free", types a business name and the business starts at once: 1 year, own Business Code, no payment, no approval. Owners can press "Extend 1 year - free" near the end.
+- Untick it to go back to paid (100 taka/year). Businesses already created stay active.
+- IMPORTANT: publish the new database_rules.json (Firebase > Realtime Database > Rules > Publish), otherwise free start is blocked by the server.
+
+v83c - BUSINESS PACK ACCESS (admin.html + index.html + database_rules.json)
+- admin.html > Settings > "Business Pack access" (Team group): the same page switches as Team role access / Free trial. Tick the pages every Business may use, then press Save settings. Select all / Clear all buttons included.
+- Switched-off pages are hidden for all business owners and all their employees. In the owner's Control Center the employee page list and the "What your business can use" card show only the allowed pages.
+- A business owner who also has a normal paid plan keeps the pages of that plan. Account, Settings and My Work always stay open.
+- Saving price / "Free for everyone" in the Businesses tab no longer erases this list.
+- Publish the new database_rules.json again (Firebase > Realtime Database > Rules > Publish).
