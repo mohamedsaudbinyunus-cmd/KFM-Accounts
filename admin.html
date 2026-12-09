@@ -1803,5 +1803,150 @@ setInterval(function(){try{if(tab==='biz')attach()}catch(e){}},2000);
 })();
 
 </script>
+<style id="kfm-msg-admin-css">
+/* ===== v84: Admin Messages (inbox + reply) ===== */
+.ms{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px;height:calc(100vh - 150px);min-height:480px}
+.ms-l,.ms-c{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0!important}
+.ms-lh{padding:14px 14px 10px;border-bottom:1px solid var(--line)}
+.ms-lh h3{margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.ms-lh input,.ms-lh select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--text);font:inherit;font-size:14px;margin-bottom:8px}
+.ms-fl{display:flex;gap:6px;flex-wrap:wrap}
+.ms-fl button{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:99px;padding:5px 11px;font:700 12px/1 inherit;font-family:inherit;cursor:pointer}
+.ms-fl button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+#msList{flex:1;overflow-y:auto}
+.ms-th{display:flex;gap:11px;align-items:center;width:100%;text-align:left;padding:12px 14px;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;cursor:pointer;font:inherit;transition:background .15s}
+.ms-th:hover{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.ms-th.on{background:color-mix(in srgb,var(--acc) 17%,transparent)}
+.ms-av{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-weight:800;color:var(--acc-ink);background:linear-gradient(145deg,var(--acc),color-mix(in srgb,var(--acc) 60%,#000))}
+.ms-th .t{flex:1;min-width:0}.ms-th b{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.ms-th b span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ms-th b em{font-style:normal;font-weight:600;font-size:11px;color:var(--muted);flex:none}
+.ms-th small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.ms-th.un b span,.ms-th.un small{font-weight:800;color:var(--text)}
+.ms-un{flex:none;width:11px;height:11px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 3px rgba(229,72,77,.2)}
+.ms-tag{display:inline-block;font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 7px;background:color-mix(in srgb,var(--muted) 20%,transparent);color:var(--muted);margin-left:5px}
+.ms-tag.ok{background:rgba(23,169,130,.2);color:#17a982}
+.ms-ch{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ms-ch .t{flex:1;min-width:160px}.ms-ch h3{margin:0;font-size:16px}.ms-ch small{color:var(--muted);font-size:12.5px}
+.ms-ch .acts{display:flex;gap:6px;flex-wrap:wrap}
+.ms-back{display:none}
+#msChat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:7px;background:color-mix(in srgb,var(--surface2) 70%,transparent)}
+.ms-day{align-self:center;font-size:11.5px;font-weight:700;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:3px 12px;margin:8px 0 2px}
+.ms-m{max-width:min(78%,560px);padding:9px 13px 6px;border-radius:17px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;animation:msIn .25s ease both}
+.ms-m small{display:block;margin-top:3px;font-size:10.5px;opacity:.7;text-align:right}
+.ms-m.me{align-self:flex-end;background:var(--acc);color:var(--acc-ink);border-bottom-right-radius:5px}
+.ms-m.us{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:5px}
+@keyframes msIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.ms-empty{margin:auto;text-align:center;color:var(--muted);padding:30px;line-height:1.6}.ms-empty b{display:block;font-size:40px;margin-bottom:6px}
+.ms-q{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 0}
+.ms-q button{border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:99px;padding:5px 11px;font:600 12px/1 inherit;font-family:inherit;cursor:pointer}
+.ms-q button:hover{color:var(--text);border-color:var(--acc)}
+.ms-f{display:flex;gap:9px;align-items:flex-end;padding:10px 12px 12px}
+.ms-f textarea{flex:1;min-width:0;resize:none;min-height:44px;max-height:140px;padding:11px 13px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);color:var(--text);font:inherit;font-size:14.5px;outline:0}
+.ms-f textarea:focus{border-color:var(--acc)}
+.ms-f .btn{height:44px}
+.ms-new{padding:14px;border-bottom:1px solid var(--line);background:var(--surface2)}
+.ms-new select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;margin-bottom:8px}
+@media(max-width:860px){.ms{grid-template-columns:minmax(0,1fr);height:calc(100vh - 190px)}.ms.chat .ms-l{display:none}.ms:not(.chat) .ms-c{display:none}.ms-back{display:inline-flex}.ms-m{max-width:88%}}
+</style>
+<script id="kfm-msg-admin-js">
+/* ===== v84: Admin > Messages — every user's messages, reply, resolve, start a chat with anyone ===== */
+(function(){'use strict';
+if(window.__kfmMsgAdmin)return;window.__kfmMsgAdmin=1;
+var M={meta:{},thread:{},sel:null,q:'',f:'all',view:'list',off:[],uid:null,tOff:null,loaded:false,err:'',known:{},first:true,adding:false,sending:false};
+var CANNED=[['Thanks, checking now','Thank you for your message. I am checking it now and will reply soon.'],['Payment received','Your payment has been received and your plan is active. Thank you!'],['Need TrxID','Please send the bKash/Nagad Transaction ID (TrxID) and the amount you paid.'],['Fixed','This is fixed now. Please close the app, open it again and check.']];
+function nm(uid){var m=M.meta[uid]||{},u=(users().filter(function(x){return x.uid===uid})[0])||{};return m.name||u.name||m.email||u.email||'User '+uid.slice(0,5)}
+function em(uid){var m=M.meta[uid]||{},u=(users().filter(function(x){return x.uid===uid})[0])||{};return m.email||u.email||''}
+function unreadT(uid){var m=M.meta[uid];return !!(m&&m.lastRole==='user'&&(m.lastAt||0)>(Number(m.adminSeen)||0))}
+function threads(){return Object.keys(M.meta).map(function(k){var m=Object.assign({},M.meta[k]);m.uid=k;return m}).filter(function(m){return m.lastAt}).sort(function(a,b){return (b.lastAt||0)-(a.lastAt||0)})}
+function unreadCount(){return Object.keys(M.meta).filter(unreadT).length}
+function ftm(t){if(!t)return'';var d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})}
+function day(t){var d=new Date(t),n=new Date();if(d.toDateString()===n.toDateString())return 'Today';if(d.toDateString()===new Date(n-DAY).toDateString())return 'Yesterday';return fd(t)}
+function msgs(){var t=M.thread||{};return Object.keys(t).map(function(k){var m=Object.assign({},t[k]);m.id=k;return m}).filter(function(m){return m.text}).sort(function(a,b){return (a.t||0)-(b.t||0)})}
+
+/* ---- live data ---- */
+function attach(){var id=isAdmin&&me?me.uid:null;if(id===M.uid)return;
+ M.off.forEach(function(f){f()});M.off=[];if(M.tOff){M.tOff();M.tOff=null}M.uid=id;M.meta={};M.thread={};M.loaded=false;M.first=true;M.known={};
+ if(!id)return;
+ var r=db.ref('supportMeta');var f=r.on('value',function(s){M.meta=s.val()||{};M.loaded=true;M.err='';notify();badge();if(tab==='msg')paintList()},function(e){M.loaded=true;M.err=e.message;badge();if(tab==='msg')render()});
+ M.off.push(function(){r.off('value',f)})}
+function watchThread(uid){if(M.tOff){M.tOff();M.tOff=null}M.thread={};if(!uid)return;
+ var r=db.ref('support/'+uid).limitToLast(200);var f=r.on('value',function(s){M.thread=s.val()||{};if(tab==='msg'&&M.sel===uid){paintChat();markSeen()}},function(e){toast('Could not load chat: '+e.message)});
+ M.tOff=function(){r.off('value',f)}}
+function notify(){
+ if(M.first){Object.keys(M.meta).forEach(function(k){M.known[k]=M.meta[k].lastAt||0});M.first=false;return}
+ Object.keys(M.meta).forEach(function(k){var m=M.meta[k],t=m.lastAt||0;if(t>(M.known[k]||0)){M.known[k]=t;if(m.lastRole==='user'&&!(tab==='msg'&&M.sel===k&&!document.hidden)){toast('💬 New message from '+nm(k)+': '+String(m.last||'').slice(0,50))}}})}
+function badge(){var n=unreadCount();['bdM','bdM2'].forEach(function(i){var e=$(i);if(e){e.textContent=n;e.classList.toggle('hide',!n)}});
+ try{var b=document.title.replace(/^\(\d+\)\s*/,'');document.title=(n?'('+n+') ':'')+b}catch(e){}}
+async function markSeen(){var u=M.sel;if(!u||!unreadT(u))return;try{await db.ref('supportMeta/'+u+'/adminSeen').set(firebase.database.ServerValue.TIMESTAMP)}catch(e){}}
+
+/* ---- actions ---- */
+async function send(text){
+ var u=M.sel,ta=$('msIn');text=String(text!=null?text:(ta?ta.value:'')).trim().slice(0,1000);if(!u||!text||M.sending)return;
+ M.sending=true;
+ try{var id=db.ref('support/'+u).push().key,TS=firebase.database.ServerValue.TIMESTAMP,up={},m=M.meta[u]||{};
+  up['support/'+u+'/'+id]={from:me.uid,fromName:'Admin',role:'admin',text:text,t:TS};
+  up['supportMeta/'+u+'/last']=text.slice(0,160);up['supportMeta/'+u+'/lastAt']=TS;up['supportMeta/'+u+'/lastRole']='admin';up['supportMeta/'+u+'/adminSeen']=TS;up['supportMeta/'+u+'/status']='open';
+  if(!m.lastAt||!m.name)up['supportMeta/'+u+'/name']=String(nm(u)).slice(0,80);if((!m.lastAt||!m.email)&&em(u))up['supportMeta/'+u+'/email']=String(em(u)).slice(0,200);
+  await db.ref().update(up);if(ta){ta.value='';ta.style.height=''}
+ }catch(e){toast('Failed: '+e.message)}
+ M.sending=false;var c=$('msChat');if(c)setTimeout(function(){c.scrollTop=c.scrollHeight},30);if($('msIn'))$('msIn').focus()}
+async function setStatus(u,st){try{await db.ref('supportMeta/'+u+'/status').set(st);toast(st==='resolved'?'Marked as resolved':'Reopened')}catch(e){toast('Failed: '+e.message)}}
+async function del(u){if(!confirm('Delete this whole chat with '+nm(u)+'? The user will not see it any more.'))return;
+ try{var up={};up['support/'+u]=null;up['supportMeta/'+u]=null;await db.ref().update(up);if(M.sel===u){M.sel=null;M.view='list';watchThread(null)}toast('Chat deleted');render()}catch(e){toast('Failed: '+e.message)}}
+function openThread(u){M.sel=u;M.view='chat';watchThread(u);if(tab==='msg')render();setTimeout(markSeen,200)}
+
+/* ---- view ---- */
+function chip(k,l){return '<button data-msf="'+k+'" class="'+(M.f===k?'on':'')+'">'+l+'</button>'}
+function listHTML(){
+ var q=M.q.toLowerCase(),L=threads().filter(function(t){var s=((t.name||'')+' '+(t.email||'')+' '+(t.last||'')).toLowerCase();return(!q||s.indexOf(q)>-1)&&(M.f==='all'||(M.f==='unread'&&unreadT(t.uid))||(M.f==='open'&&t.status!=='resolved')||(M.f==='resolved'&&t.status==='resolved'))});
+ if(!L.length)return '<div class="ms-empty"><b>📭</b>'+(M.err?'Could not load: '+esc(M.err)+'<br>Publish the new database_rules.json in Firebase.':(M.loaded?'No messages here yet.<br>When a user writes from the app, it appears here.':'Loading…'))+'</div>';
+ return L.map(function(t){var un=unreadT(t.uid);return '<button class="ms-th'+(M.sel===t.uid?' on':'')+(un?' un':'')+'" data-ms="'+esc(t.uid)+'"><span class="ms-av">'+esc((nm(t.uid)[0]||'?').toUpperCase())+'</span><span class="t"><b><span>'+esc(nm(t.uid))+(t.status==='resolved'?'<i class="ms-tag ok">resolved</i>':'')+'</span><em>'+ftm(t.lastAt)+'</em></b><small>'+(t.lastRole==='admin'?'You: ':'')+esc(t.last||'')+'</small></span>'+(un?'<i class="ms-un"></i>':'')+'</button>'}).join('')}
+function chatHTML(){
+ var L=msgs(),out='',last='';
+ if(!L.length)return '<div class="ms-empty"><b>💬</b>'+(M.sel?'No messages yet. Write the first one below.':'')+'</div>';
+ L.forEach(function(m){var dk=m.t?new Date(m.t).toDateString():'';if(dk&&dk!==last){last=dk;out+='<div class="ms-day">'+esc(day(m.t))+'</div>'}
+  var mine=m.role==='admin';out+='<div class="ms-m '+(mine?'me':'us')+'">'+esc(m.text)+'<small>'+(mine?'You · ':'')+ftm(m.t)+'</small></div>'});
+ return out}
+function paintList(){var l=$('msList');if(l)l.innerHTML=listHTML();var n=$('msCount');if(n)n.textContent=threads().length}
+function paintChat(){var c=$('msChat');if(!c)return;var near=c.scrollHeight-c.scrollTop-c.clientHeight<120||!c.dataset.i;c.innerHTML=chatHTML();if(near){c.scrollTop=c.scrollHeight;c.dataset.i='1'}
+ var h=$('msHead');if(h&&M.sel)h.innerHTML=headHTML()}
+function headHTML(){var u=M.sel,m=M.meta[u]||{},U=(users().filter(function(x){return x.uid===u})[0])||{},pend=Object.keys(ST.payments[u]||{}).filter(function(k){return ST.payments[u][k].status==='pending'}).length;
+ var st=U.adm?'admin':U.st||'none';
+ return '<button class="btn ms-back" data-msback="1">← Back</button><div class="ms-av">'+esc((nm(u)[0]||'?').toUpperCase())+'</div><div class="t"><h3>'+esc(nm(u))+'</h3><small>'+esc(em(u))+' · plan: '+esc(st)+(pend?' · <b>'+pend+' payment(s) waiting</b>':'')+'</small></div><div class="acts">'+(pend?'<button class="btn" data-go="payments">৳ Payments</button>':'')+'<button class="btn" data-msst="'+esc(u)+'">'+(m.status==='resolved'?'↺ Reopen':'✓ Resolve')+'</button><button class="btn" data-msdel="'+esc(u)+'">🗑</button></div>'}
+function vMsg(){
+ var users_=users().filter(function(u){return !u.adm}).sort(function(a,b){return (a.name||a.email).localeCompare(b.name||b.email)});
+ var h='<div class="ms'+(M.view==='chat'?' chat':'')+'" id="msRoot"><div class="card ms-l"><div class="ms-lh"><h3>Inbox <span class="ms-tag" id="msCount">'+threads().length+'</span><span style="flex:1"></span><button class="btn" data-msnew="1" style="padding:6px 12px">＋ New</button></h3>'+
+  '<input id="msQ" placeholder="Search name, email or message" value="'+esc(M.q)+'"><div class="ms-fl">'+chip('all','All')+chip('unread','Unread')+chip('open','Open')+chip('resolved','Resolved')+'</div></div>'+
+  (M.adding?'<div class="ms-new"><select id="msUser"><option value="">Choose a user…</option>'+users_.map(function(u){return '<option value="'+esc(u.uid)+'">'+esc((u.name?u.name+' · ':'')+(u.email||u.uid))+'</option>'}).join('')+'</select><div style="display:flex;gap:8px"><button class="btn primary" data-msgo="1">Start chat</button><button class="btn" data-msnew="1">Cancel</button></div></div>':'')+
+  '<div id="msList">'+listHTML()+'</div></div>'+
+  '<div class="card ms-c">'+(M.sel?'<div class="ms-ch" id="msHead">'+headHTML()+'</div><div id="msChat">'+chatHTML()+'</div><div class="ms-q">'+CANNED.map(function(c,i){return '<button data-msq="'+i+'">'+esc(c[0])+'</button>'}).join('')+'</div><div class="ms-f"><textarea id="msIn" rows="1" maxlength="1000" placeholder="Write a reply… (Enter to send, Shift+Enter for a new line)"></textarea><button class="btn primary" data-mssend="1">Send</button></div>':'<div class="ms-empty" style="margin:auto"><b>💬</b>Choose a conversation on the left,<br>or press ＋ New to message any user.</div>')+'</div></div>';
+ return h}
+
+/* ---- wire into the admin shell ---- */
+TITLES.msg=['Messages','Read what users write to you and reply'];
+var side=document.querySelector('.side .nav[data-t="payments"]');if(side)side.insertAdjacentHTML('beforebegin','<button class="nav" data-t="msg"><i>✉</i>Messages<span class="bd hide" id="bdM"></span></button>');
+var tabs=$('tabs'),tp=tabs&&tabs.querySelector('[data-t="payments"]');if(tp){tp.insertAdjacentHTML('beforebegin','<button data-t="msg"><i>✉</i>Msgs<span class="bd hide" id="bdM2"></span></button>');tabs.style.gridTemplateColumns='repeat('+tabs.querySelectorAll('button').length+',1fr)'}
+var _r=render;
+render=function(){attach();badge();if(tab!=='msg'){_r.apply(this,arguments);return}if(!isAdmin)return;
+ $('ttl').textContent=TITLES.msg[0];$('sub').textContent=TITLES.msg[1];qa('[data-t]').forEach(function(b){b.classList.toggle('on',b.dataset.t==='msg')});
+ var f=document.activeElement;if(f&&$('view').contains(f)&&/^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName)&&$('msRoot')){paintList();if(M.sel)paintChat();return}
+ $('view').innerHTML=vMsg();var c=$('msChat');if(c){c.scrollTop=c.scrollHeight;c.dataset.i='1'}};
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ms],[data-msf],[data-msq],[data-mssend],[data-msst],[data-msdel],[data-msnew],[data-msgo],[data-msback]');if(!b)return;
+ if(!$('view').contains(b))return;
+ if(b.dataset.ms){openThread(b.dataset.ms);return}
+ if(b.dataset.msf){M.f=b.dataset.msf;render();return}
+ if(b.dataset.msq!==undefined){var ta=$('msIn');if(ta){ta.value=CANNED[+b.dataset.msq][1];ta.focus()}return}
+ if(b.dataset.mssend){send();return}
+ if(b.dataset.msst){var m=M.meta[b.dataset.msst]||{};setStatus(b.dataset.msst,m.status==='resolved'?'open':'resolved');return}
+ if(b.dataset.msdel){del(b.dataset.msdel);return}
+ if(b.dataset.msnew){M.adding=!M.adding;render();return}
+ if(b.dataset.msgo){var u=($('msUser')||{}).value;if(!u)return toast('Choose a user');M.adding=false;if(!M.meta[u]){M.meta[u]={name:nm(u),email:em(u)}}openThread(u);return}
+ if(b.dataset.msback){M.view='list';M.sel=null;watchThread(null);render()}});
+document.addEventListener('input',function(e){if(e.target.id==='msQ'){M.q=e.target.value;paintList()}if(e.target.id==='msIn'){var t=e.target;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,140)+'px'}});
+document.addEventListener('keydown',function(e){if(e.target.id==='msIn'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
+setInterval(function(){try{attach()}catch(e){}},2000);
+})();
+</script>
+
 </body>
 </html>

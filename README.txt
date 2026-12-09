@@ -85,3 +85,13 @@ v83c - BUSINESS PACK ACCESS (admin.html + index.html + database_rules.json)
 - A business owner who also has a normal paid plan keeps the pages of that plan. Account, Settings and My Work always stay open.
 - Saving price / "Free for everyone" in the Businesses tab no longer erases this list.
 - Publish the new database_rules.json again (Firebase > Realtime Database > Rules > Publish).
+
+
+=== v84 additions ===
+1. MESSAGE ADMIN (index.html): every signed-in user gets a floating chat button and a "Help > Message Admin" menu item. Quick-topic chips, unread badge, "Seen" ticks, replies appear live.
+2. ADMIN > MESSAGES (admin.html): inbox with search, Unread/Open/Resolved filters, reply, quick replies, Resolve/Reopen, delete chat, "+ New" to start a chat with any user, unread badge on the tab and browser title.
+3. SERIAL MENU: sidebar groups are numbered 1..N in working order (Overview, Setup, Daily work, New, Transactions, Shared, My work, Journals, Ledgers, Documents, Reports, Smart tools, Advanced, Team, Business, Help, App). To change the order edit the ORDER array in the script id="kfm-serial-menu" in index.html.
+4. FIREBASE RULES: database_rules.json now has "support" and "supportMeta". PUBLISH THE NEW RULES in Firebase Console > Realtime Database > Rules, otherwise the chat shows a load error.
+5. PROFILE CARD: the card at the bottom of the menu shows your photo and name; click it to open Settings > Account (change photo, name, phone, business). The arrow button on it still signs out.
+6. TEAM MEMBERS: members of the admin's team no longer see the Business group and cannot open Business Pack / Owner Control Center / My Work. (Business employees keep their own limited menu.)
+7. TEAM CHAT: the admin's team members get a "Team / Manager" tab inside the chat panel (💬 button or Help > Message Admin). They pick the Manager or any teammate and chat privately; unread badges and "new message" notices work. New Firebase rules: teamDir, teamInbox, teamDM (publish database_rules.json again). Teammates appear in the list after they open the app once.

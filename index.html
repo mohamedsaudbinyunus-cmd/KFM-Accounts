@@ -4701,7 +4701,7 @@ let _roleGo=false;
 const BIZ_FREE=new Set(['bizwork','xteam','kfaccess','account','settings']);
 const BIZ_MAP={kemp:'payroll',kstudio:'txhub',krec:'recurring',kana:'insights',kinv:'sales',ktask:'reminders',ktool:'tools',kfday:'cashbook',kfmap:'dashboard',xhub:'insights',xcal:'insights',xpl:'insights',xratio:'insights',xfore:'budget',xage:'debtors',xstock:'inventory',xcount:'cashbook',xloan:'recurring',xquote:'sales',xzakat:'tools',xnotes:'reminders',xcheck:'reports',xyear:'reports',xbreak:'tools'};
 function bizCfgAllows(page){const b=S.cfg&&S.cfg.bizPack;if(!b||Number(b.accessV)<2)return true;const k=BIZ_MAP[page]||page;if(!ROLE_MANAGED.has(k))return true;return Array.isArray(b.access)&&b.access.includes(k)}
-function tierPageAllowed(page){const raw=page;if(window.kfmBizAccess&&window.kfmSeat&&!S.admin){if(BIZ_FREE.has(raw))return true;return window.kfmBizAccess.indexOf(raw)>-1&&bizCfgAllows(raw)}if(OWN_KEYS.has(raw)&&(window.kfmSeat||window.kfmRole)&&!S.admin){const r=roleOwn(raw);if(r!==null)return r}page=({kemp:'payroll',kstudio:'txhub',krec:'recurring',kana:'insights',kinv:'sales',ktask:'reminders',ktool:'tools',kfday:'cashbook',kfmap:'dashboard',xhub:'insights',xcal:'insights',xpl:'insights',xratio:'insights',xfore:'budget',xage:'debtors',xstock:'inventory',xcount:'cashbook',xloan:'recurring',xquote:'sales',xzakat:'tools',xnotes:'reminders',xcheck:'reports',xyear:'reports',xbreak:'tools',xteam:'account',xmembers:'account',kfaccess:'account'})[page]||page;if(page==='account'||page==='settings'||page==='bizbuy'||page==='bizcenter'||S.admin)return true;try{if(window.kfmBiz&&window.kfmBiz.ownerOn&&window.kfmBiz.ownerOn()&&bizCfgAllows(page))return true}catch(e){}if(window.kfmSeat)return roleAllows(page);if(window.kfmRole&&!roleAllows(page))return false;const rank=()=>activeTierRank()>=(PAGE_TIER[page]||4);if(S.sub&&S.sub.plan==='trial'){const r=listAllows(S.cfg&&S.cfg.trial,page);if(r!==null)return r;if(S.cfg&&Array.isArray(S.cfg.trial&&S.cfg.trial.access))return rank();return rank()}const sub=S.sub&&S.sub.plan,r=listAllows((S.cfg&&S.cfg.plans||{})[sub],page);if(r!==null)return r;return rank()}
+function tierPageAllowed(page){const raw=page;if(window.kfmSeat&&!window.kfmBizAccess&&(raw==='bizbuy'||raw==='bizcenter'||raw==='bizwork'))return false;if(window.kfmBizAccess&&window.kfmSeat&&!S.admin){if(BIZ_FREE.has(raw))return true;return window.kfmBizAccess.indexOf(raw)>-1&&bizCfgAllows(raw)}if(OWN_KEYS.has(raw)&&(window.kfmSeat||window.kfmRole)&&!S.admin){const r=roleOwn(raw);if(r!==null)return r}page=({kemp:'payroll',kstudio:'txhub',krec:'recurring',kana:'insights',kinv:'sales',ktask:'reminders',ktool:'tools',kfday:'cashbook',kfmap:'dashboard',xhub:'insights',xcal:'insights',xpl:'insights',xratio:'insights',xfore:'budget',xage:'debtors',xstock:'inventory',xcount:'cashbook',xloan:'recurring',xquote:'sales',xzakat:'tools',xnotes:'reminders',xcheck:'reports',xyear:'reports',xbreak:'tools',xteam:'account',xmembers:'account',kfaccess:'account'})[page]||page;if(page==='account'||page==='settings'||page==='bizbuy'||page==='bizcenter'||S.admin)return true;try{if(window.kfmBiz&&window.kfmBiz.ownerOn&&window.kfmBiz.ownerOn()&&bizCfgAllows(page))return true}catch(e){}if(window.kfmSeat)return roleAllows(page);if(window.kfmRole&&!roleAllows(page))return false;const rank=()=>activeTierRank()>=(PAGE_TIER[page]||4);if(S.sub&&S.sub.plan==='trial'){const r=listAllows(S.cfg&&S.cfg.trial,page);if(r!==null)return r;if(S.cfg&&Array.isArray(S.cfg.trial&&S.cfg.trial.access))return rank();return rank()}const sub=S.sub&&S.sub.plan,r=listAllows((S.cfg&&S.cfg.plans||{})[sub],page);if(r!==null)return r;return rank()}
 function permReady(){return !!(window.kfmSeat||window.kfmRole||(S.gotAdmin&&S.gotSub))}
 function canAdd(){const p={auditor:1,viewer:1};return tierPageAllowed('entry')&&!(window.kfmSeat&&p[window.kfmRole])}
 function syncTierLocks(){const on=!S.admin&&permReady();
@@ -10416,5 +10416,325 @@ var BIZ_CSS="/* ===== v82 Business Pack: warm glass theme (stage + glass cards +
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',install);else install();
 })();
 
+</script>
+<style id="kfm-support-css">
+/* ===== v84: Message Admin (support chat for every signed-in user) ===== */
+#kspFab{position:fixed;right:24px;bottom:90px;z-index:2147480400;width:54px;height:54px;border:0;border-radius:50%;cursor:pointer;display:none;place-items:center;font-size:24px;color:#2b1b12;background:linear-gradient(145deg,#f3cd8d,#d9a24f 60%,#c98f3f);box-shadow:0 10px 26px rgba(120,80,20,.38),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
+#kspFab.on{display:grid;animation:kspPop .5s cubic-bezier(.2,1.4,.4,1) both}
+#kspFab:hover{transform:translateY(-2px) scale(1.05)}#kspFab:active{transform:scale(.94)}
+#kspFab .ksp-n{position:absolute;top:-4px;right:-4px;min-width:21px;height:21px;border-radius:11px;background:#e5484d;color:#fff;font:800 11px/21px system-ui,sans-serif;text-align:center;padding:0 5px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+#kspFab.ring::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #e8b86d;animation:kspRing 1.6s ease-out infinite}
+@keyframes kspPop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes kspRing{from{transform:scale(.9);opacity:.9}to{transform:scale(1.5);opacity:0}}
+#kspShade{position:fixed;inset:0;z-index:2147482400;background:rgba(20,14,6,.45);opacity:0;pointer-events:none;transition:opacity .25s;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#kspShade.on{opacity:1;pointer-events:auto}
+#ksp{--k-bg:rgba(255,251,242,.9);--k-tx:#2b1b12;--k-mu:#7b6a58;--k-ln:rgba(120,90,40,.2);--k-in:rgba(255,255,255,.85);--k-ad:rgba(255,255,255,.92);position:fixed;z-index:2147482500;right:18px;bottom:18px;top:18px;width:min(420px,calc(100vw - 36px));display:flex;flex-direction:column;border-radius:26px;overflow:hidden;color:var(--k-tx);background:var(--k-bg);border:1px solid rgba(255,255,255,.6);box-shadow:0 30px 80px rgba(60,35,5,.4),0 0 0 1px var(--k-ln);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);transform:translateX(30px) scale(.97);opacity:0;pointer-events:none;transition:transform .32s cubic-bezier(.2,.9,.3,1),opacity .25s;font-family:inherit}
+html[data-theme="dark"] #ksp{--k-bg:rgba(32,25,18,.92);--k-tx:#f6ead8;--k-mu:#b9a68d;--k-ln:rgba(232,184,109,.22);--k-in:rgba(255,255,255,.07);--k-ad:rgba(255,255,255,.09);border-color:rgba(255,255,255,.1)}
+#ksp.on{transform:none;opacity:1;pointer-events:auto}
+#ksp *{box-sizing:border-box}
+.ksp-h{display:flex;align-items:center;gap:12px;padding:16px 16px 14px;border-bottom:1px solid var(--k-ln);background:linear-gradient(180deg,rgba(232,184,109,.22),transparent)}
+.ksp-av{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:linear-gradient(145deg,#f3cd8d,#c98f3f);box-shadow:0 4px 12px rgba(150,100,20,.3)}
+.ksp-h .t{flex:1;min-width:0}.ksp-h b{display:block;font-size:17px;letter-spacing:-.01em}
+.ksp-h small{display:flex;align-items:center;gap:6px;color:var(--k-mu);font-size:12.5px;margin-top:2px}
+.ksp-dot{width:8px;height:8px;border-radius:50%;background:#34b27b;box-shadow:0 0 0 3px rgba(52,178,123,.2)}
+.ksp-dot.res{background:#8a8a8a;box-shadow:none}
+.ksp-x{flex:none;width:38px;height:38px;border:0;border-radius:12px;background:var(--k-in);color:var(--k-tx);font-size:20px;cursor:pointer;line-height:1}
+.ksp-x:hover{background:rgba(232,184,109,.35)}
+#kspBody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 6px;display:flex;flex-direction:column;gap:7px;scroll-behavior:smooth}
+.ksp-day{align-self:center;font-size:11.5px;font-weight:700;color:var(--k-mu);background:var(--k-in);border-radius:99px;padding:3px 12px;margin:8px 0 2px}
+.ksp-m{max-width:82%;padding:9px 13px 7px;border-radius:18px;font-size:14.5px;line-height:1.45;word-wrap:break-word;overflow-wrap:anywhere;white-space:pre-wrap;animation:kspIn .28s ease both}
+.ksp-m small{display:block;margin-top:3px;font-size:10.5px;opacity:.7;text-align:right;white-space:normal}
+.ksp-m.me{align-self:flex-end;color:#2b1b12;background:linear-gradient(145deg,#f3cd8d,#dfa955);border-bottom-right-radius:6px;box-shadow:0 3px 10px rgba(150,100,20,.22)}
+.ksp-m.ad{align-self:flex-start;background:var(--k-ad);border:1px solid var(--k-ln);border-bottom-left-radius:6px}
+.ksp-m .who{display:block;font-size:11.5px;font-weight:800;color:#b97f2c;margin-bottom:2px}
+@keyframes kspIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+.ksp-empty{margin:auto;text-align:center;color:var(--k-mu);font-size:14px;line-height:1.55;padding:10px 20px}
+.ksp-empty .big{font-size:44px;display:block;margin-bottom:6px}
+.ksp-note{align-self:center;text-align:center;font-size:12.5px;color:var(--k-mu);background:var(--k-in);border-radius:12px;padding:7px 12px;margin:4px 0}
+.ksp-chips{display:flex;flex-wrap:wrap;gap:7px;padding:4px 14px 8px}
+.ksp-chips button{border:1px solid var(--k-ln);background:var(--k-in);color:var(--k-tx);border-radius:99px;padding:7px 13px;font:600 13px/1.1 inherit;font-family:inherit;cursor:pointer;transition:background .15s,transform .15s}
+.ksp-chips button:hover{background:rgba(232,184,109,.35);transform:translateY(-1px)}
+.ksp-f{display:flex;gap:9px;align-items:flex-end;padding:10px 12px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--k-ln);background:linear-gradient(0deg,rgba(232,184,109,.12),transparent)}
+#kspIn{flex:1;min-width:0;resize:none;max-height:120px;min-height:44px;border:1px solid var(--k-ln);border-radius:16px;padding:11px 14px;font:inherit;font-size:15px;line-height:1.35;background:var(--k-in);color:var(--k-tx);outline:0}
+#kspIn:focus{border-color:#d9a24f;box-shadow:0 0 0 3px rgba(217,162,79,.25)}
+#kspIn::placeholder{color:var(--k-mu)}
+#kspSend{flex:none;height:44px;padding:0 18px;border:0;border-radius:16px;font:800 14.5px/1 inherit;font-family:inherit;color:#2b1b12;background:linear-gradient(145deg,#f3cd8d,#d9a24f);cursor:pointer;box-shadow:0 5px 14px rgba(150,100,20,.3);transition:transform .15s,opacity .15s}
+#kspSend:active{transform:scale(.95)}#kspSend:disabled{opacity:.5;cursor:default}
+.ksp-lock{padding:26px 20px;text-align:center;color:var(--k-mu);font-size:14.5px;line-height:1.6}
+.nav-btn .ksp-n{margin-left:auto;background:#e5484d;color:#fff;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px;min-width:20px;text-align:center}
+@media(max-width:640px){#ksp{inset:0;width:auto;border-radius:0;border:0;transform:translateY(40px)}#ksp.on{transform:none}.ksp-m{max-width:88%}#kspFab{bottom:max(84px,calc(env(safe-area-inset-bottom) + 76px));left:12px;right:auto;width:50px;height:50px;font-size:22px}}
+.ksp-tabs{display:flex;gap:6px;padding:8px 12px 0}
+.ksp-tabs button{flex:1;border:1px solid var(--k-ln);background:var(--k-in);color:var(--k-tx);border-radius:12px;padding:9px 8px;font:700 13px/1 inherit;font-family:inherit;cursor:pointer;position:relative}
+.ksp-tabs button.on{background:linear-gradient(145deg,#f3cd8d,#d9a24f);color:#2b1b12;border-color:transparent}
+.ksp-tn{position:absolute;top:-6px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:#e5484d;color:#fff;font:800 10px/18px system-ui;font-style:normal;text-align:center;padding:0 4px}
+.ksp-peer{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:1px solid var(--k-ln);background:var(--k-ad);color:var(--k-tx);border-radius:16px;padding:10px 12px;cursor:pointer;font:inherit;transition:transform .15s,background .15s}
+.ksp-peer:hover{background:rgba(232,184,109,.25);transform:translateY(-1px)}
+.ksp-peer .pav{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-weight:800;color:#2b1b12;background:linear-gradient(145deg,#f3cd8d,#c98f3f)}
+.ksp-peer .pt{flex:1;min-width:0}.ksp-peer b{display:block;font-size:14.5px}.ksp-peer small{display:block;color:var(--k-mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.ksp-peer.un b,.ksp-peer.un small{font-weight:800;color:var(--k-tx)}
+.ksp-role{font-style:normal;font-size:10.5px;font-weight:800;border-radius:99px;padding:1px 8px;margin-left:4px;background:var(--k-in);color:var(--k-mu)}
+.ksp-role.mgr{background:#d9a24f;color:#2b1b12}
+.ksp-un{flex:none;width:11px;height:11px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 3px rgba(229,72,77,.2)}
+.ksp-tb{align-self:flex-start;border:0;background:transparent;color:#b97f2c;font:800 13.5px/1 inherit;font-family:inherit;cursor:pointer;padding:4px 2px}
+@media print{#kspFab,#ksp,#kspShade{display:none!important}}
+html.k-noanim #ksp,html.k-noanim #kspShade,.k22-rm #ksp{transition:none}html.k-noanim .ksp-m,html.k-noanim #kspFab.on,.k22-rm .ksp-m{animation:none}
+</style>
+<script id="kfm-support-js">
+/* ===== v84: Message Admin — every signed-in user can write to the admin; the admin replies from admin.html > Messages ===== */
+(function(){'use strict';
+if(window.__kfmSupport)return;window.__kfmSupport=1;
+var D=document,G=function(i){return D.getElementById(i)};
+function bn(){try{return settings.lang==='bn'}catch(e){return false}}
+function T(a,b){return bn()?b:a}
+function H(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function say(m){try{toast(m)}catch(e){}}
+function me(){try{return fbUser||null}catch(e){return null}}
+function dbok(){try{return !!(fb&&fb.db)}catch(e){return false}}
+function SV(){return firebase.database.ServerValue.TIMESTAMP}
+function myName(){var u=me();return u?String(u.displayName||(u.email||'').split('@')[0]||'User').slice(0,80):''}
+function fmtTm(t){try{return new Date(t).toLocaleTimeString(bn()?'bn-BD':'en-GB',{hour:'2-digit',minute:'2-digit'})}catch(e){return''}}
+function fmtD(t){try{return new Date(t).toLocaleDateString(bn()?'bn-BD':'en-GB',{day:'2-digit',month:'short',year:'numeric'})}catch(e){return''}}
+function dayLabel(t){var d=new Date(t),n=new Date();if(d.toDateString()===n.toDateString())return T('Today','আজ');if(d.toDateString()===new Date(n-864e5).toDateString())return T('Yesterday','গতকাল');return fmtD(t)}
+var S={u:null,msgs:{},meta:null,offs:[],open:false,loaded:false,known:0,sending:false,seenSent:0,mode:'admin',peer:null,dir:{},inbox:{},thread:{},tOff:null,tKnown:{},tFirst:true,tSent:0,seat:false,key:''};
+var TOPICS=[['💳',['Payment problem','পেমেন্ট সমস্যা'],['Hello Admin, I have a problem with my payment.','হ্যালো অ্যাডমিন, আমার পেমেন্টে একটি সমস্যা হয়েছে।']],['🏢',['Business Pack','বিজনেস প্যাক'],['Hello Admin, I need help with the Business Pack.','হ্যালো অ্যাডমিন, বিজনেস প্যাক নিয়ে সাহায্য দরকার।']],['🐞',['Report a problem','সমস্যা জানান'],['Hello Admin, something is not working: ','হ্যালো অ্যাডমিন, একটি জিনিস কাজ করছে না: ']],['💡',['Ask for a feature','নতুন ফিচার চাই'],['Hello Admin, I would like a new feature: ','হ্যালো অ্যাডমিন, আমি একটি নতুন ফিচার চাই: ']],['🙋',['I need help','সাহায্য চাই'],['Hello Admin, I need help with: ','হ্যালো অ্যাডমিন, আমার সাহায্য দরকার: ']]];
+
+/* ---------- live data ---------- */
+function stop(){S.offs.forEach(function(f){try{f()}catch(e){}});S.offs=[]}
+function watch(path,key,limit){var r=fb.db.ref(path);if(limit)r=r.limitToLast(limit);
+ var f=r.on('value',function(s){S[key]=s.val()||(key==='meta'?null:{});if(key==='msgs'){S.loaded=true}changed()},function(){S.loaded=true;S.err=true;changed()});
+ S.offs.push(function(){r.off('value',f)})}
+function seatOn(){try{return !!(window.kfmSeat&&!window.kfmBizAccess)}catch(e){return false}}
+function myRole(){try{return String(window.kfmRole||'').toLowerCase()}catch(e){return''}}
+function sync(){
+ var u=me(),id=u&&!u.isAnonymous&&dbok()?u.uid:null,seat=!!id&&seatOn(),key=(id||'')+(seat?'T':'');
+ if(seat&&id)regDir();
+ if(key===S.key)return;
+ stop();stopThread();S.key=key;S.u=id;S.seat=seat;S.msgs={};S.meta=null;S.loaded=false;S.known=0;S.err=false;S.seenSent=0;S.dir={};S.inbox={};S.tKnown={};S.tFirst=true;S.peer=null;if(!seat)S.mode='admin';
+ if(id){watch('support/'+id,'msgs',150);watch('supportMeta/'+id,'meta')}
+ if(seat){var r1=fb.db.ref('teamDir'),f1=r1.on('value',function(x){S.dir=x.val()||{};changed()},function(){});S.offs.push(function(){r1.off('value',f1)});
+  var r2=fb.db.ref('teamInbox/'+id),f2=r2.on('value',function(x){S.inbox=x.val()||{};tNotify();changed()},function(){});S.offs.push(function(){r2.off('value',f2)})}
+ chrome();paint()}
+/* ---------- team directory + direct messages (admin's team members only) ---------- */
+var regAt=0;
+function regDir(){var u=S.u||(me()&&me().uid),role=myRole();if(!u||!role||Date.now()-regAt<60000)return;regAt=Date.now();
+ try{fb.db.ref('teamDir/'+u).set({name:myName(),role:role,at:SV()}).catch(function(){})}catch(e){}}
+function pairKey(a,b){return a<b?a+'_'+b:b+'_'+a}
+function stopThread(){if(S.tOff){try{S.tOff()}catch(e){}S.tOff=null}S.thread={}}
+function openPeer(id){stopThread();S.peer=id;S.tSent=0;if(!id){paint();return}
+ var r=fb.db.ref('teamDM/'+pairKey(S.u,id)).limitToLast(150),f=r.on('value',function(x){S.thread=x.val()||{};if(S.open&&S.mode==='team'&&S.peer===id){paint();tSeen()}},function(){});
+ S.tOff=function(){r.off('value',f)};paint();setTimeout(function(){var ta=G('kspIn');if(ta&&matchMedia('(min-width:641px)').matches)ta.focus()},60)}
+function peers(){var o={};Object.keys(S.dir||{}).forEach(function(k){if(k!==S.u&&S.dir[k])o[k]={id:k,name:S.dir[k].name,role:S.dir[k].role}});
+ Object.keys(S.inbox||{}).forEach(function(k){var e=S.inbox[k];if(!e)return;o[k]=o[k]||{id:k,name:e.name,role:e.role};o[k].last=e.last;o[k].lastAt=e.lastAt||0;o[k].un=e.lastFrom&&e.lastFrom!==S.u&&(e.lastAt||0)>(Number(e.seen)||0)});
+ return Object.keys(o).map(function(k){return o[k]}).sort(function(a,b){var ma=a.role==='manager'?0:1,mb=b.role==='manager'?0:1;return ma-mb||(b.lastAt||0)-(a.lastAt||0)||String(a.name).localeCompare(String(b.name))})}
+function tUnread(){return S.seat?Object.keys(S.inbox||{}).filter(function(k){var e=S.inbox[k];return e&&e.lastFrom&&e.lastFrom!==S.u&&(e.lastAt||0)>(Number(e.seen)||0)}).length:0}
+function tNotify(){if(S.tFirst){Object.keys(S.inbox).forEach(function(k){S.tKnown[k]=S.inbox[k].lastAt||0});S.tFirst=false;return}
+ Object.keys(S.inbox).forEach(function(k){var e=S.inbox[k],t=e.lastAt||0;if(t>(S.tKnown[k]||0)){S.tKnown[k]=t;if(e.lastFrom&&e.lastFrom!==S.u&&!(S.open&&S.mode==='team'&&S.peer===k))say('💬 '+(e.name||T('Team','টিম'))+': '+String(e.last||'').slice(0,50))}})}
+async function tSeen(){var k=S.peer,e=k&&S.inbox[k];if(!e||!(e.lastFrom&&e.lastFrom!==S.u&&(e.lastAt||0)>(Number(e.seen)||0)))return;var n=Date.now();if(n-S.tSent<1500)return;S.tSent=n;
+ try{await fb.db.ref('teamInbox/'+S.u+'/'+k+'/seen').set(SV())}catch(x){}}
+async function sendTeam(text){var u=S.u,k=S.peer;if(!u||!k||S.sending)return;var ta=G('kspIn');text=String(text!=null?text:(ta?ta.value:'')).trim().slice(0,1000);if(!text)return;
+ S.sending=true;var b=G('kspSend');if(b)b.disabled=true;
+ try{var pk=pairKey(u,k),id=fb.db.ref('teamDM/'+pk).push().key,up={},pe=(S.dir[k]||S.inbox[k]||{}),nm=myName(),rl=myRole();
+  up['teamDM/'+pk+'/'+id]={from:u,fromName:nm,text:text,t:SV()};
+  var m='teamInbox/'+u+'/'+k+'/',o='teamInbox/'+k+'/'+u+'/';
+  up[m+'name']=String(pe.name||'Member').slice(0,80);up[m+'role']=String(pe.role||'').slice(0,40);up[m+'last']=text.slice(0,160);up[m+'lastAt']=SV();up[m+'lastFrom']=u;up[m+'seen']=SV();
+  up[o+'name']=nm;up[o+'role']=rl;up[o+'last']=text.slice(0,160);up[o+'lastAt']=SV();up[o+'lastFrom']=u;
+  await fb.db.ref().update(up);if(ta){ta.value='';ta.style.height=''}
+ }catch(e){say(T('Could not send: ','পাঠানো যায়নি: ')+(e&&e.message||e));if(ta&&!ta.value)ta.value=text}
+ S.sending=false;b=G('kspSend');if(b)b.disabled=false;var bd=G('kspBody');if(bd)setTimeout(function(){bd.scrollTop=bd.scrollHeight},30);if(ta)ta.focus()}
+function roleLbl(r){var m={owner:['Owner','মালিক'],manager:['Manager','ম্যানেজার'],accountant:['Accountant','হিসাবরক্ষক'],auditor:['Auditor','অডিটর'],cashier:['Cashier','ক্যাশিয়ার'],operator:['Operator','অপারেটর'],viewer:['Viewer','দর্শক']}[r];return m?T(m[0],m[1]):H(r||'')}
+function teamHTML(){
+ if(!S.seat)return '';
+ if(!S.peer){var L=peers();if(!L.length)return '<div class="ksp-empty"><span class="big">👥</span>'+T('No team members found yet. Teammates appear here after they open the app once.','এখনও কোনো টিম সদস্য নেই। তারা একবার অ্যাপ খুললেই এখানে দেখা যাবে।')+'</div>';
+  return '<div class="ksp-note">'+T('Choose who to message. Managers are on top.','কাকে মেসেজ দেবেন বেছে নিন। ম্যানেজার উপরে আছে।')+'</div>'+L.map(function(x){return '<button type="button" class="ksp-peer'+(x.un?' un':'')+'" data-peer="'+H(x.id)+'"><span class="pav">'+H(String(x.name||'?')[0].toUpperCase())+'</span><span class="pt"><b>'+H(x.name||'Member')+' <i class="ksp-role'+(x.role==='manager'?' mgr':'')+'">'+roleLbl(x.role)+'</i></b><small>'+(x.last?H(x.last):T('Tap to start a chat','চ্যাট শুরু করতে ট্যাপ করুন'))+'</small></span>'+(x.un?'<i class="ksp-un"></i>':'')+'</button>'}).join('')}
+ var pe=S.dir[S.peer]||S.inbox[S.peer]||{},t=S.thread||{},L2=Object.keys(t).map(function(k){var m=t[k];m.id=k;return m}).filter(function(m){return m&&m.text}).sort(function(a,b){return (a.t||0)-(b.t||0)}),out='<button type="button" class="ksp-tb" data-peer="">← '+T('Team','টিম')+'</button><div class="ksp-note"><b>'+H(pe.name||'Member')+'</b> · '+roleLbl(pe.role)+'</div>',last='';
+ if(!L2.length)out+='<div class="ksp-empty"><span class="big">💬</span>'+T('Say hello. Your message goes only to this person.','হ্যালো বলুন। মেসেজটি শুধু এই ব্যক্তির কাছে যাবে।')+'</div>';
+ L2.forEach(function(m){var dk=m.t?new Date(m.t).toDateString():'';if(dk&&dk!==last){last=dk;out+='<div class="ksp-day">'+H(dayLabel(m.t))+'</div>'}var mine=m.from===S.u;out+='<div class="ksp-m '+(mine?'me':'ad')+'">'+(mine?'':'<span class="who">'+H(m.fromName||pe.name||'')+'</span>')+H(m.text)+'<small>'+fmtTm(m.t)+'</small></div>'});
+ return out}
+function setMode(m){if(m==='team'&&!S.seat)return;S.mode=m;if(m==='admin'){stopThread();S.peer=null}paint();chrome()}
+function list(){return Object.keys(S.msgs||{}).map(function(k){var m=S.msgs[k];m.id=k;return m}).filter(function(m){return m&&m.text}).sort(function(a,b){return (a.t||0)-(b.t||0)})}
+function allUnread(){return unread()+tUnread()}
+function unread(){var sn=Number(S.meta&&S.meta.userSeen)||0;return list().filter(function(m){return m.role==='admin'&&(m.t||0)>sn}).length}
+function changed(){
+ var L=list(),lastAd=L.filter(function(m){return m.role==='admin'}).slice(-1)[0],lt=lastAd?(lastAd.t||0):0;
+ if(!S.known&&S.loaded)S.known=lt||1;
+ if(S.loaded&&lt>S.known){S.known=lt;if(!S.open){say('💬 '+T('Admin replied: ','অ্যাডমিন উত্তর দিয়েছে: ')+String(lastAd.text).slice(0,60))}}
+ chrome();if(S.open){paint();markSeen()}}
+
+/* ---------- send / seen ---------- */
+async function markSeen(){
+ if(S.mode==='team'&&S.peer&&S.open)tSeen();
+ var u=S.u;if(!u||!S.open||!unread())return;var key=Date.now();if(key-S.seenSent<1500)return;S.seenSent=key;
+ try{await fb.db.ref('supportMeta/'+u+'/userSeen').set(SV())}catch(e){}}
+async function send(txt){
+ if(S.mode==='team')return sendTeam(txt);
+ var u=S.u,ta=G('kspIn'),text=String(txt!=null?txt:(ta?ta.value:'')).trim().slice(0,1000);
+ if(!text||S.sending)return;
+ if(!u||!dbok()){say(T('Sign in to message the admin.','অ্যাডমিনকে মেসেজ দিতে সাইন ইন করুন।'));return}
+ S.sending=true;var b=G('kspSend');if(b)b.disabled=true;
+ try{
+  var name=myName(),em=String((me()||{}).email||'').slice(0,200),id=fb.db.ref('support/'+u).push().key,up={};
+  up['support/'+u+'/'+id]={from:u,fromName:name,role:'user',text:text,t:SV()};
+  up['supportMeta/'+u+'/name']=name;if(em)up['supportMeta/'+u+'/email']=em;
+  up['supportMeta/'+u+'/last']=text.slice(0,160);up['supportMeta/'+u+'/lastAt']=SV();up['supportMeta/'+u+'/lastRole']='user';
+  up['supportMeta/'+u+'/status']='open';up['supportMeta/'+u+'/userSeen']=SV();
+  await fb.db.ref().update(up);
+  if(ta){ta.value='';ta.style.height=''}try{localStorage.removeItem('kfm_ksp_draft_'+u)}catch(e){}
+ }catch(e){say(T('Could not send: ','পাঠানো যায়নি: ')+(e&&e.message||e));if(ta&&!ta.value)ta.value=text}
+ S.sending=false;b=G('kspSend');if(b)b.disabled=false;
+ var bd=G('kspBody');if(bd)setTimeout(function(){bd.scrollTop=bd.scrollHeight},30);if(ta)ta.focus()}
+
+/* ---------- view ---------- */
+function bodyHTML(){
+ if(!S.u)return '<div class="ksp-lock">🔒<br>'+T('Sign in with your account to message the admin.','অ্যাডমিনকে মেসেজ দিতে আপনার অ্যাকাউন্টে সাইন ইন করুন।')+'</div>';
+ if(S.err&&!S.loaded)return '<div class="ksp-lock">⚠️<br>'+T('Could not load messages. Check your internet and the Firebase rules.','মেসেজ লোড হয়নি। ইন্টারনেট ও Firebase রুল দেখুন।')+'</div>';
+ var L=list(),out='',last='',adSeen=Number(S.meta&&S.meta.adminSeen)||0,lastMine=null;
+ L.forEach(function(m){if(m.role==='user')lastMine=m});
+ if(!L.length)out='<div class="ksp-empty"><span class="big">💬</span>'+T('Write to the admin. Ask about payments, the Business Pack, a problem or a new feature. The admin will reply here.','অ্যাডমিনকে লিখুন। পেমেন্ট, বিজনেস প্যাক, কোনো সমস্যা বা নতুন ফিচার নিয়ে জানান। উত্তর এখানেই পাবেন।')+'</div>';
+ L.forEach(function(m){var dk=m.t?new Date(m.t).toDateString():'';if(dk&&dk!==last){last=dk;out+='<div class="ksp-day">'+H(dayLabel(m.t))+'</div>'}
+  var mine=m.role==='user',seen=mine&&lastMine&&m.id===lastMine.id&&adSeen>=(m.t||0)&&m.t;
+  out+='<div class="ksp-m '+(mine?'me':'ad')+'">'+(mine?'':'<span class="who">'+T('Admin','অ্যাডমিন')+'</span>')+H(m.text)+'<small>'+fmtTm(m.t)+(seen?' · ✓ '+T('Seen','দেখেছে'):'')+'</small></div>'});
+ if(S.meta&&S.meta.status==='resolved'&&L.length)out+='<div class="ksp-note">✅ '+T('The admin marked this chat as resolved. Send a message to open it again.','অ্যাডমিন এই চ্যাট সমাধান হিসেবে চিহ্নিত করেছে। আবার লিখলে নতুন করে খুলবে।')+'</div>';
+ return out}
+function paint(){
+ var p=G('ksp');if(!p)return;var bd=G('kspBody');if(!bd)return;
+ var tm=S.mode==='team'&&S.seat,tabs=G('kspTabs');if(tabs){tabs.style.display=S.seat?'flex':'none';[].forEach.call(tabs.querySelectorAll('[data-tab]'),function(b){b.classList.toggle('on',b.dataset.tab===(tm?'team':'admin'));var n=b.dataset.tab==='team'?tUnread():unread(),x=b.querySelector('.ksp-tn');if(n){if(!x){x=D.createElement('i');x.className='ksp-tn';b.appendChild(x)}x.textContent=n}else if(x)x.remove()})}
+ var near=bd.scrollHeight-bd.scrollTop-bd.clientHeight<120||!bd.dataset.init;
+ bd.innerHTML=tm?teamHTML():bodyHTML();if(near){bd.scrollTop=bd.scrollHeight;bd.dataset.init='1'}
+ var ch=G('kspChips');if(ch)ch.style.display=(!tm&&S.u&&!list().length)?'flex':'none';
+ var f=G('kspF');if(f)f.style.display=S.u&&(!tm||S.peer)?'flex':'none';
+ var tt=D.querySelector('#ksp .ksp-h b');if(tt){tt.textContent=tm?T('Team chat','টিম চ্যাট'):T('Message Admin','অ্যাডমিনকে মেসেজ')}
+ var d=G('kspDot'),st=G('kspSt'),res=S.meta&&S.meta.status==='resolved';
+ if(d)d.className='ksp-dot'+(res?' res':'');if(st)st.textContent=tm?T('Message your teammates or manager','টিমমেট বা ম্যানেজারকে মেসেজ দিন'):(res?T('Resolved','সমাধান হয়েছে'):T('Replies appear here','উত্তর এখানে আসবে'))}
+function chrome(){
+ var n=allUnread(),fab=G('kspFab'),ag=G('authGate'),signed=!!S.u&&!(ag&&!ag.classList.contains('hide'));
+ if(fab){var sb=G('sidebar'),drawer=!!(sb&&innerWidth<=900&&sb.getBoundingClientRect().right>40);fab.classList.toggle('on',signed&&!S.open&&!drawer);fab.classList.toggle('ring',n>0);var b=fab.querySelector('.ksp-n');if(n){if(!b){b=D.createElement('span');b.className='ksp-n';fab.appendChild(b)}b.textContent=n>9?'9+':n}else if(b)b.remove()}
+ var nb=D.querySelector('[data-ksp] .ksp-n');var row=D.querySelector('.nav-btn[data-ksp]');
+ if(row){var x=row.querySelector('.ksp-n');if(n){if(!x){x=D.createElement('span');x.className='ksp-n';row.appendChild(x)}x.textContent=n}else if(x)x.remove()}}
+function build(){
+ if(G('ksp'))return;
+ var sh=D.createElement('div');sh.id='kspShade';
+ var p=D.createElement('section');p.id='ksp';p.setAttribute('role','dialog');p.setAttribute('aria-modal','true');p.setAttribute('aria-label','Message Admin');
+ p.innerHTML='<div class="ksp-h"><div class="ksp-av">🛡️</div><div class="t"><b data-en="Message Admin" data-bn="অ্যাডমিনকে মেসেজ">'+T('Message Admin','অ্যাডমিনকে মেসেজ')+'</b><small><i class="ksp-dot" id="kspDot"></i><span id="kspSt"></span></small></div><button class="ksp-x" id="kspX" type="button" aria-label="Close">×</button></div>'+
+  '<div class="ksp-tabs" id="kspTabs" style="display:none"><button type="button" data-tab="admin">🛡 '+T('Admin','অ্যাডমিন')+'</button><button type="button" data-tab="team">👥 '+T('Team / Manager','টিম / ম্যানেজার')+'</button></div><div id="kspBody"></div>'+
+  '<div class="ksp-chips" id="kspChips">'+TOPICS.map(function(t,i){return '<button type="button" data-top="'+i+'">'+t[0]+' '+T(t[1][0],t[1][1])+'</button>'}).join('')+'</div>'+
+  '<div class="ksp-f" id="kspF"><textarea id="kspIn" rows="1" maxlength="1000" enterkeyhint="send" placeholder="'+H(T('Write a message…','মেসেজ লিখুন…'))+'"></textarea><button id="kspSend" type="button">'+T('Send','পাঠান')+'</button></div>';
+ D.body.appendChild(sh);D.body.appendChild(p);
+ var fab=D.createElement('button');fab.id='kspFab';fab.type='button';fab.setAttribute('aria-label','Message Admin');fab.title=T('Message Admin','অ্যাডমিনকে মেসেজ');fab.textContent='💬';D.body.appendChild(fab);
+ fab.onclick=openP;sh.onclick=closeP;G('kspX').onclick=closeP;G('kspSend').onclick=function(){send()};
+ var ta=G('kspIn');
+ ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
+ ta.addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px';try{if(S.u)localStorage.setItem('kfm_ksp_draft_'+S.u,this.value)}catch(e){}});
+ p.addEventListener('click',function(e){var tb=e.target.closest('[data-tab]');if(tb){setMode(tb.dataset.tab);return}var pb=e.target.closest('[data-peer]');if(pb){openPeer(pb.dataset.peer||null);return}var b=e.target.closest('[data-top]');if(!b)return;var t=TOPICS[+b.dataset.top][2];ta.value=T(t[0],t[1]);ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);ta.dispatchEvent(new Event('input'))});
+ D.addEventListener('keydown',function(e){if(e.key==='Escape'&&S.open)closeP()})}
+function openP(){
+ build();sync();var ta=G('kspIn');
+ try{if(S.u&&ta&&!ta.value)ta.value=localStorage.getItem('kfm_ksp_draft_'+S.u)||''}catch(e){}
+ S.open=true;G('kspShade').classList.add('on');G('ksp').classList.add('on');G('kspBody').dataset.init='';paint();chrome();
+ try{if(typeof closeAll==='function')closeAll()}catch(e){}
+ try{D.body.classList.remove('menu-open','nav-open','side-open')}catch(e){}
+ setTimeout(function(){markSeen();var b=G('kspBody');if(b)b.scrollTop=b.scrollHeight;if(S.u&&ta&&matchMedia('(min-width:641px)').matches)ta.focus()},320)}
+function closeP(){S.open=false;var p=G('ksp'),s=G('kspShade');if(p)p.classList.remove('on');if(s)s.classList.remove('on');chrome()}
+window.kfmSupport={open:openP,close:closeP,unread:allUnread};
+
+/* ---------- menu entry ---------- */
+function install(){
+ build();
+ var side=G('sidebar');if(!side||side.querySelector('[data-ksp]'))return;
+ var g=D.createElement('div');g.className='nav-grp';g.dataset.g='khelp';
+ g.innerHTML='<div class="nav-label"><span data-en="Help" data-bn="সহায়তা">'+T('Help','সহায়তা')+'</span></div><div class="nav-items"><button class="nav-btn" data-ksp="1" type="button"><span class="ico">💬</span><span data-en="Message Admin" data-bn="অ্যাডমিনকে মেসেজ">'+T('Message Admin','অ্যাডমিনকে মেসেজ')+'</span></button></div>';
+ var sc=side.querySelector('.gs-scroll')||side,ap=sc.querySelector('.nav-grp[data-g="ap"]');
+ if(ap)ap.before(g);else sc.appendChild(g);
+ g.querySelector('[data-ksp]').addEventListener('click',function(e){e.preventDefault();e.stopPropagation();openP()});
+ chrome()}
+function boot(){install();sync()}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();
+setInterval(function(){try{if(!G('sidebar')||!G('sidebar').querySelector('[data-ksp]'))install();sync();chrome()}catch(e){}},900);
+})();
+</script>
+
+<style id="kfm-serial-css">
+/* ===== v84: serial menu — each group shows its step number, in working order ===== */
+#sidebar .nav-grp[data-g="khelp"].role-hidden:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){display:block!important}@media(max-width:900px){#sidebar .nav-grp[data-g="khelp"].role-hidden:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){display:contents!important}}
+#sidebar .gs-scroll{counter-reset:kstep}
+#sidebar .gs-scroll>.nav-grp{counter-increment:kstep}
+#sidebar .gs-scroll>.nav-grp>.nav-label::before{content:attr(data-step);flex:none;display:inline-grid;place-items:center;width:20px;height:20px;margin-right:8px;border-radius:7px;font:800 11px/1 system-ui,sans-serif;letter-spacing:0;color:#2b1b12;background:linear-gradient(145deg,#f3cd8d,#d9a24f);box-shadow:0 2px 6px rgba(150,100,20,.25)}
+@media(max-width:900px){#sidebar .gs-scroll>.nav-grp>.nav-label{display:flex!important;align-items:center;padding:10px 6px 4px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.85}#sidebar .gs-scroll>.nav-grp>.nav-label::after{display:none}}
+#sidebar.rail .gs-scroll>.nav-grp>.nav-label::before,.k-rail #sidebar .gs-scroll>.nav-grp>.nav-label::before{margin-right:0}
+</style>
+<script id="kfm-serial-menu">
+/* ===== v84: puts the menu groups and their pages in one easy working order (edit ORDER below to change it) ===== */
+(function(){'use strict';
+if(window.__kfmSerial)return;window.__kfmSerial=1;
+var D=document;
+/* Step order of the menu groups (data-g values). 1 = first. */
+var ORDER=['ws','mg','daily','kfnew','ops','kfdata','kfmine','jr','lg','dc','st','smart','adv','team','bizgrp','khelp','ap'];
+/* Page order inside a group (pages not listed keep their place after these). */
+var PAGES={
+ ws:['dashboard','entry','webpage','datahub'],
+ mg:['debtors','creditors','inventory','operators','reports'],
+ ops:['sales','purchases','expenseregister','income','pos','payroll','vat','fixedassets','bankrec','cashflow','budget','partystatements','audittrail','closings','reversing'],
+ jr:['journal','cashjournal','tbjournal','tbspecial','contra','adjusting','tbtree'],
+ lg:['cashbook','ledger','subledger','gl','accounts','tbledger','chartofaccounts','ledgerclasses'],
+ st:['trialbalance','balance','statements','caprev','cycle','tbreports','tbeq','tbfs','tbcap'],
+ kfdata:['xcontacts','xhandover','xrequests'],
+ kfmine:['kfaccess','myentries','teamwork','expensemix'],
+ bizgrp:['bizbuy','bizcenter','bizwork']
+};
+function idx(g){var i=ORDER.indexOf(g.dataset.g);return i<0?ORDER.length+1:i}
+function apply(){
+ var side=D.getElementById('sidebar');if(!side)return;var sc=side.querySelector('.gs-scroll');if(!sc)return;
+ var gs=[].slice.call(sc.children).filter(function(c){return c.classList&&c.classList.contains('nav-grp')});
+ if(!gs.length)return;
+ var want=gs.map(function(g,i){return{g:g,i:i,k:idx(g)}}).sort(function(a,b){return a.k-b.k||a.i-b.i}).map(function(x){return x.g});
+ var diff=want.some(function(g,i){return g!==gs[i]});
+ var vis=0;want.forEach(function(g){var h=g.offsetParent===null&&getComputedStyle(g).display==='none';var lb=g.querySelector(':scope>.nav-label');if(h){if(lb)lb.removeAttribute('data-step');return}if(lb)lb.setAttribute('data-step',String(++vis))});
+ if(diff){var last=gs[gs.length-1],anchor=last.nextSibling;want.forEach(function(g){sc.insertBefore(g,anchor)})}
+ Object.keys(PAGES).forEach(function(k){
+  var g=sc.querySelector('.nav-grp[data-g="'+k+'"] .nav-items');if(!g)return;
+  var btns=[].slice.call(g.children),rank=function(b){var p=b.dataset&&b.dataset.page,i=PAGES[k].indexOf(p);return i<0?999:i};
+  var w=btns.map(function(b,i){return{b:b,i:i,r:rank(b)}}).sort(function(a,b){return a.r-b.r||a.i-b.i}).map(function(x){return x.b});
+  if(w.some(function(b,i){return b!==btns[i]}))w.forEach(function(b){g.appendChild(b)})})}
+var t=0;function soon(){clearTimeout(t);t=setTimeout(apply,120)}
+function boot(){apply();var sc=D.querySelector('#sidebar .gs-scroll');if(sc&&window.MutationObserver){new MutationObserver(soon).observe(sc,{childList:true})}}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();
+setInterval(function(){try{apply()}catch(e){}},1200);
+window.kfmSerialMenu={apply:apply,order:ORDER};
+})();
+</script>
+
+<style id="kfm-profile-card-css">
+#sidebar .gs-user{cursor:pointer;transition:background .2s,transform .2s,box-shadow .2s}
+#sidebar .gs-user:hover{background:rgba(232,184,109,.22);transform:translateY(-1px);box-shadow:0 6px 16px rgba(150,100,20,.18)}
+#sidebar .gs-user .gs-av{background-size:cover;background-position:center;overflow:hidden}
+#sidebar .gs-user .gs-un small::after{content:" · My profile";opacity:.75}
+</style>
+<script id="kfm-profile-card">
+/* ===== v84: sidebar profile card = My profile (photo, name, opens the profile editor in Settings) ===== */
+(function(){'use strict';
+if(window.__kfmProfCard)return;window.__kfmProfCard=1;
+var D=document;
+function card(){return D.querySelector('#sidebar .gs-user')}
+function paint(){var c=card();if(!c)return;
+ var u;try{u=fbUser}catch(e){}
+ var src=D.querySelector('#userAvatar img'),av=c.querySelector('.gs-av'),nm=c.querySelector('.gs-un b');
+ if(u&&nm){var n=String(u.displayName||(u.email||'').split('@')[0]||'').trim();if(n&&nm.textContent!==n)nm.textContent=n}
+ if(av){if(src&&src.src){var bg='url("'+src.src+'")';if(av.style.backgroundImage!==bg){av.style.backgroundImage=bg;av.dataset.l=av.textContent;av.textContent=''}}
+  else if(av.style.backgroundImage){av.style.backgroundImage='';av.textContent=av.dataset.l||(nm&&nm.textContent[0]||'U').toUpperCase()}}}
+function openProfile(){
+ try{D.documentElement.classList.remove('k-side-open')}catch(e){}
+ try{if(typeof window.showPage==='function')window.showPage('settings')}catch(e){}
+ var tries=0,t=setInterval(function(){var b=D.querySelector('#settings .k23-prof');if(b||++tries>20){clearInterval(t);if(b)b.click()}},120)}
+D.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('#sidebar .gs-user');if(!c||e.target.closest('.gs-out'))return;e.preventDefault();openProfile()});
+D.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('#sidebar .gs-user')){e.preventDefault();openProfile()}});
+setInterval(function(){try{var c=card();if(c&&!c.dataset.pc){c.dataset.pc='1';c.tabIndex=0;c.setAttribute('role','button');c.title='My profile'}paint()}catch(e){}},700);
+})();
+</script>
+<style>#kfmSetProfile.kfm-flash{animation:kfmFlash 1.5s ease}@keyframes kfmFlash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px rgba(232,184,109,.6)}}</style>
+
+<style id="kfm-teamseat-css">html.k-teamseat #sidebar .nav-grp[data-g="bizgrp"],html.k-teamseat [data-page="bizbuy"],html.k-teamseat [data-page="bizcenter"],html.k-teamseat [data-page="bizwork"]{display:none!important}</style>
+<script id="kfm-teamseat-js">
+/* v84: admin's team members never see or open the Business pages (Business Pack / Owner Control Center / My Work) */
+(function(){var H=document.documentElement;function f(){try{H.classList.toggle('k-teamseat',!!(window.kfmSeat&&!window.kfmBizAccess));if(H.classList.contains('k-teamseat')){var p=document.querySelector('.page.active,.page:not(.hide)#bizbuy,.page:not(.hide)#bizcenter,.page:not(.hide)#bizwork');if(p&&/^biz(buy|center|work)$/.test(p.id)&&typeof window.showPage==='function')window.showPage('dashboard')}}catch(e){}}
+setInterval(f,500);f()})();
 </script>
 </body></html>
