@@ -8886,8 +8886,8 @@ if(window.__kfmTeam)return;window.__kfmTeam=1;
 const D=document,G=id=>D.getElementById(id);
 const bn=()=>{try{return settings.lang==='bn'}catch(e){return false}},T=(en,b)=>bn()?b:en;
 /* the permission table shown in the admin panel: add, edit/delete, close period, export & reports, manage users */
-const PERM={owner:[1,1,1,1,1],manager:[1,1,1,1,0],accountant:[1,1,0,1,0],auditor:[0,0,0,1,0],cashier:[1,0,0,0,0],operator:[1,0,0,0,0],viewer:[0,0,0,1,0]};
-const NAME={owner:'Owner',manager:'Manager',accountant:'Accountant',auditor:'Auditor',cashier:'Cashier',operator:'Operator',viewer:'Viewer'};
+const PERM={owner:[1,1,1,1,1],manager:[1,1,1,1,0],accountant:[1,1,0,1,0],auditor:[0,0,0,1,0],cashier:[1,0,0,0,0],operator:[1,0,0,0,0],viewer:[0,0,0,1,0],assistantmgr:[1,1,1,1,0],supervisor:[1,1,0,1,0],bookkeeper:[1,1,0,0,0],teamlead:[1,1,0,0,0],hrofficer:[1,1,0,1,0],salesexec:[1,0,0,0,0],purchaser:[1,0,0,0,0],storekeeper:[1,0,0,0,0],dataentry:[1,0,0,0,0],deliveryman:[1,0,0,0,0]};
+const NAME={owner:'Owner',manager:'Manager',accountant:'Accountant',auditor:'Auditor',cashier:'Cashier',operator:'Operator',viewer:'Viewer',assistantmgr:'Assistant Manager',supervisor:'Supervisor',bookkeeper:'Bookkeeper',teamlead:'Team Lead',hrofficer:'HR & Payroll Officer',salesexec:'Sales Executive',purchaser:'Purchase Officer',storekeeper:'Store Keeper',dataentry:'Data Entry',deliveryman:'Delivery Man'};
 const IX={add:0,edit:1,close:2,export:3,manage:4};
 const REPORTS='kfday,reports,statements,trialbalance,balance,cashflow,caprev,partystatements,tbreports,tbeq,audittrail,xpl,xratio,xfore,xyear'.split(',');
 const SENDS=r=>PERM[r]&&(PERM[r][0]||PERM[r][1]);
@@ -9593,8 +9593,8 @@ function stat(l,v,c){return '<div class="kx-stat"><small>'+l+'</small><b class="
 function line(a,b,c,cls){return '<div class="kx-line"><span>'+a+'<small>'+b+'</small></span><b class="'+(cls||'')+'">'+c+'</b></div>'}
 function panel(t,s,body){return '<div class="panel"><div class="panel-head"><div><h3>'+t+'</h3><p class="muted small">'+s+'</p></div></div>'+body+'</div>'}
 function newest(a,b){return String(b.date).localeCompare(String(a.date))||((b.teamBy&&b.teamBy.at)||0)-((a.teamBy&&a.teamBy.at)||0)}
-var PERM={owner:[1,1,1,1,1],manager:[1,1,1,1,0],accountant:[1,1,0,1,0],auditor:[0,0,0,1,0],cashier:[1,0,0,0,0],operator:[1,0,0,0,0],viewer:[0,0,0,1,0]};
-var NAME={owner:'Owner',manager:'Manager',accountant:'Accountant',auditor:'Auditor',cashier:'Cashier',operator:'Operator',viewer:'Viewer'};
+var PERM={owner:[1,1,1,1,1],manager:[1,1,1,1,0],accountant:[1,1,0,1,0],auditor:[0,0,0,1,0],cashier:[1,0,0,0,0],operator:[1,0,0,0,0],viewer:[0,0,0,1,0],assistantmgr:[1,1,1,1,0],supervisor:[1,1,0,1,0],bookkeeper:[1,1,0,0,0],teamlead:[1,1,0,0,0],hrofficer:[1,1,0,1,0],salesexec:[1,0,0,0,0],purchaser:[1,0,0,0,0],storekeeper:[1,0,0,0,0],dataentry:[1,0,0,0,0],deliveryman:[1,0,0,0,0]};
+var NAME={owner:'Owner',manager:'Manager',accountant:'Accountant',auditor:'Auditor',cashier:'Cashier',operator:'Operator',viewer:'Viewer',assistantmgr:'Assistant Manager',supervisor:'Supervisor',bookkeeper:'Bookkeeper',teamlead:'Team Lead',hrofficer:'HR & Payroll Officer',salesexec:'Sales Executive',purchaser:'Purchase Officer',storekeeper:'Store Keeper',dataentry:'Data Entry',deliveryman:'Delivery Man'};
 var month='';
 function access(el){
  var S=team(),role=S.mode==='seat'?S.role:null,p=PERM[role]||[1,1,1,1,1];
@@ -9654,7 +9654,7 @@ var D=document,G=function(i){return D.getElementById(i)};
 function T(en,b){try{return settings.lang==='bn'?b:en}catch(e){return en}}
 function E(s){return esc(s==null?'':s)}
 function team(){return (window.kfmTeam&&window.kfmTeam.state)||{}}
-var PERM={owner:[1,1,1,1,1],manager:[1,1,1,1,0],accountant:[1,1,0,1,0],auditor:[0,0,0,1,0],cashier:[1,0,0,0,0],operator:[1,0,0,0,0],viewer:[0,0,0,1,0]};
+var PERM={owner:[1,1,1,1,1],manager:[1,1,1,1,0],accountant:[1,1,0,1,0],auditor:[0,0,0,1,0],cashier:[1,0,0,0,0],operator:[1,0,0,0,0],viewer:[0,0,0,1,0],assistantmgr:[1,1,1,1,0],supervisor:[1,1,0,1,0],bookkeeper:[1,1,0,0,0],teamlead:[1,1,0,0,0],hrofficer:[1,1,0,1,0],salesexec:[1,0,0,0,0],purchaser:[1,0,0,0,0],storekeeper:[1,0,0,0,0],dataentry:[1,0,0,0,0],deliveryman:[1,0,0,0,0]};
 function perm(){var S=team(),r=S.mode==='seat'?S.role:null;return PERM[r]||[1,1,1,1,1]}
 function who(){var S=team(),n='';try{n=fbUser.displayName||fbUser.email||''}catch(e){}return{uid:S.uid||'',name:String(n||T('Me','আমি')).slice(0,80),role:S.mode==='seat'?S.role:(S.ownBiz?'owner':'admin'),at:Date.now()}}
 function list(k){if(!Array.isArray(extra[k]))extra[k]=[];return extra[k]}
@@ -9909,9 +9909,9 @@ function genCode(){var s='';try{var a=new Uint8Array(6);crypto.getRandomValues(a
 function greet(){var h=new Date().getHours();return h<5?T('Good night','শুভ রাত্রি'):h<12?T('Good morning','সুপ্রভাত'):h<17?T('Good afternoon','শুভ অপরাহ্ণ'):h<21?T('Good evening','শুভ সন্ধ্যা'):T('Good night','শুভ রাত্রি')}
 
 /* ---------- roles & page catalogue ---------- */
-var ROLES=['manager','accountant','auditor','cashier','operator','viewer'];
-var RN={manager:['Manager','ম্যানেজার'],accountant:['Accountant','হিসাবরক্ষক'],auditor:['Auditor','অডিটর'],cashier:['Cashier','ক্যাশিয়ার'],operator:['Operator','অপারেটর'],viewer:['Viewer','দর্শক']};
-var RD={manager:['Add, edit, close period, reports','যোগ, পরিবর্তন, হিসাব বন্ধ, রিপোর্ট'],accountant:['Add, edit, reports','যোগ, পরিবর্তন, রিপোর্ট'],auditor:['View and reports only','শুধু দেখা ও রিপোর্ট'],cashier:['Add entries only','শুধু এন্ট্রি যোগ'],operator:['Add entries only','শুধু এন্ট্রি যোগ'],viewer:['View and reports only','শুধু দেখা ও রিপোর্ট']};
+var ROLES=['manager','assistantmgr','supervisor','accountant','bookkeeper','auditor','cashier','salesexec','purchaser','storekeeper','hrofficer','teamlead','dataentry','deliveryman','operator','viewer'];
+var RN={manager:['Manager','ম্যানেজার'],accountant:['Accountant','হিসাবরক্ষক'],auditor:['Auditor','অডিটর'],cashier:['Cashier','ক্যাশিয়ার'],operator:['Operator','অপারেটর'],viewer:['Viewer','দর্শক'],assistantmgr:['Assistant Manager','সহকারী ম্যানেজার'],supervisor:['Supervisor','সুপারভাইজার'],bookkeeper:['Bookkeeper','বুককিপার'],teamlead:['Team Lead','টিম লিড'],hrofficer:['HR & Payroll Officer','এইচআর ও বেতন কর্মকর্তা'],salesexec:['Sales Executive','সেলস এক্সিকিউটিভ'],purchaser:['Purchase Officer','ক্রয় কর্মকর্তা'],storekeeper:['Store Keeper','স্টোর কিপার'],dataentry:['Data Entry','ডেটা এন্ট্রি'],deliveryman:['Delivery Man','ডেলিভারি ম্যান']};
+var RD={manager:['Add, edit, close period, reports','যোগ, পরিবর্তন, হিসাব বন্ধ, রিপোর্ট'],accountant:['Add, edit, reports','যোগ, পরিবর্তন, রিপোর্ট'],auditor:['View and reports only','শুধু দেখা ও রিপোর্ট'],cashier:['Add entries only','শুধু এন্ট্রি যোগ'],operator:['Add entries only','শুধু এন্ট্রি যোগ'],viewer:['View and reports only','শুধু দেখা ও রিপোর্ট'],assistantmgr:['Helps the manager: adds, edits and closes periods, no user management.','দেখা, যোগ, পরিবর্তন/মোছা, হিসাব বন্ধ, রিপোর্ট'],supervisor:['Watches daily work, adds and edits entries, can export reports.','দেখা, যোগ, পরিবর্তন/মোছা, রিপোর্ট'],bookkeeper:['Keeps the books: journal, ledger, cash book. No exports.','দেখা, যোগ, পরিবর্তন/মোছা'],teamlead:['Leads a small team: adds and edits entries.','দেখা, যোগ, পরিবর্তন/মোছা'],hrofficer:['Payroll and staff costs, can export payroll reports.','দেখা, যোগ, পরিবর্তন/মোছা, রিপোর্ট'],salesexec:['Records sales and customer receipts only.','দেখা, যোগ'],purchaser:['Records purchases and supplier payments only.','দেখা, যোগ'],storekeeper:['Stock in and out. Adds entries, cannot edit or export.','দেখা, যোগ'],dataentry:['Only adds entries and sees their own entries.','দেখা, যোগ'],deliveryman:['Records deliveries, collections and cash handover.','দেখা, যোগ']};
 function rn(r){return RN[r]?T(RN[r][0],RN[r][1]):(r||'')}
 var CAT=[
  ['Home & accounting','হোম ও হিসাব',[['dashboard','Dashboard','ড্যাশবোর্ড',['kfmap']],['entry','Daily entries','দৈনিক এন্ট্রি'],['cashbook','Cash book','ক্যাশ বই',['kfday','xcount']],['cashjournal','Cash journal','ক্যাশ জার্নাল'],['journal','Journal','জাবেদা'],['ledger','Ledger','খতিয়ান'],['accounts','Accounts','অ্যাকাউন্টস'],['trialbalance','Trial balance','রেওয়ামিল'],['balance','Balance sheet','স্থিতিপত্র'],['reports','Reports','রিপোর্ট',['xcheck','xyear']],['chartofaccounts','Chart of accounts','হিসাবের তালিকা']]],
@@ -9928,7 +9928,17 @@ var PRE={
  auditor:['dashboard','cashbook','cashjournal','journal','ledger','accounts','trialbalance','balance','reports','statements','partystatements','gl','audittrail','teamwork','insights'],
  cashier:['dashboard','entry','cashbook','sales','debtors','receipts','vouchers','pos','myentries','xcontacts','xhandover'],
  operator:['dashboard','entry','pos','inventory','myentries','expensemix','xcontacts','xhandover'],
- viewer:['dashboard','reports','statements','balance','trialbalance']
+ viewer:['dashboard','reports','statements','balance','trialbalance'],
+ assistantmgr:ALLIDS,
+ supervisor:['dashboard','entry','cashbook','sales','purchases','expenseregister','income','debtors','creditors','inventory','pos','reports','statements','partystatements','myentries','expensemix','teamwork','xcontacts','xhandover','xrequests','reminders'],
+ bookkeeper:['dashboard','entry','cashbook','cashjournal','journal','ledger','accounts','trialbalance','debtors','creditors','income','expenseregister','receipts','vouchers','myentries','reminders'],
+ teamlead:['dashboard','entry','cashbook','sales','purchases','inventory','reports','myentries','teamwork','xcontacts','xhandover','xrequests'],
+ hrofficer:['dashboard','entry','payroll','expenseregister','reports','myentries','reminders','xrequests'],
+ salesexec:['dashboard','entry','sales','debtors','receipts','pos','partystatements','myentries','xcontacts'],
+ purchaser:['dashboard','entry','purchases','creditors','inventory','expenseregister','vouchers','myentries','xcontacts','xrequests'],
+ storekeeper:['dashboard','entry','inventory','purchases','myentries','xcontacts','xhandover'],
+ dataentry:['dashboard','entry','myentries'],
+ deliveryman:['dashboard','entry','sales','receipts','myentries','xhandover']
 };
 function expand(map){var out=[];catv().forEach(function(g){g[2].forEach(function(x){if(map[x[0]]){out.push(x[0]);(x[3]||[]).forEach(function(a){out.push(a)})}})});return out}
 function presetMap(role){var m={};(PRE[role]||[]).forEach(function(i){if(okId(i))m[i]=1});return m}
@@ -10476,6 +10486,9 @@ html[data-theme="dark"] #ksp{--k-bg:rgba(32,25,18,.92);--k-tx:#f6ead8;--k-mu:#b9
 .ksp-role.mgr{background:#d9a24f;color:#2b1b12}
 .ksp-un{flex:none;width:11px;height:11px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 3px rgba(229,72,77,.2)}
 .ksp-tb{align-self:flex-start;border:0;background:transparent;color:#b97f2c;font:800 13.5px/1 inherit;font-family:inherit;cursor:pointer;padding:4px 2px}
+.ksp-search{width:100%;border:1px solid var(--k-ln);border-radius:14px;padding:10px 14px;font:inherit;font-size:14.5px;background:var(--k-in);color:var(--k-tx);outline:0;margin-bottom:4px}.ksp-search:focus{border-color:#d9a24f;box-shadow:0 0 0 3px rgba(217,162,79,.25)}
+.ksp-sec{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--k-mu);margin:8px 2px 0}
+#kspBody .ksp-peer{margin-bottom:0;flex:none}
 @media print{#kspFab,#ksp,#kspShade{display:none!important}}
 html.k-noanim #ksp,html.k-noanim #kspShade,.k22-rm #ksp{transition:none}html.k-noanim .ksp-m,html.k-noanim #kspFab.on,.k22-rm .ksp-m{animation:none}
 </style>
@@ -10521,14 +10534,15 @@ function regDir(){var u=S.u||(me()&&me().uid),role=myRole();if(!u||!role||Date.n
 function pairKey(a,b){return a<b?a+'_'+b:b+'_'+a}
 function stopThread(){if(S.tOff){try{S.tOff()}catch(e){}S.tOff=null}S.thread={}}
 function openPeer(id){stopThread();S.peer=id;S.tSent=0;if(!id){paint();return}
- var r=fb.db.ref('teamDM/'+pairKey(S.u,id)).limitToLast(150),f=r.on('value',function(x){S.thread=x.val()||{};if(S.open&&S.mode==='team'&&S.peer===id){paint();tSeen()}},function(){});
+ var r=fb.db.ref('teamDM/'+pairKey(S.u,id)).limitToLast(150),f=r.on('value',function(x){S.thread=x.val()||{};if(S.open&&S.mode!=='admin'&&S.peer===id){paint();tSeen()}},function(){});
  S.tOff=function(){r.off('value',f)};paint();setTimeout(function(){var ta=G('kspIn');if(ta&&matchMedia('(min-width:641px)').matches)ta.focus()},60)}
 function peers(){var o={};Object.keys(S.dir||{}).forEach(function(k){if(k!==S.u&&S.dir[k])o[k]={id:k,name:S.dir[k].name,role:S.dir[k].role}});
  Object.keys(S.inbox||{}).forEach(function(k){var e=S.inbox[k];if(!e)return;o[k]=o[k]||{id:k,name:e.name,role:e.role};o[k].last=e.last;o[k].lastAt=e.lastAt||0;o[k].un=e.lastFrom&&e.lastFrom!==S.u&&(e.lastAt||0)>(Number(e.seen)||0)});
  return Object.keys(o).map(function(k){return o[k]}).sort(function(a,b){var ma=a.role==='manager'?0:1,mb=b.role==='manager'?0:1;return ma-mb||(b.lastAt||0)-(a.lastAt||0)||String(a.name).localeCompare(String(b.name))})}
+function mUnread(){return S.seat?managers().filter(function(x){return x.un}).length:0}
 function tUnread(){return S.seat?Object.keys(S.inbox||{}).filter(function(k){var e=S.inbox[k];return e&&e.lastFrom&&e.lastFrom!==S.u&&(e.lastAt||0)>(Number(e.seen)||0)}).length:0}
 function tNotify(){if(S.tFirst){Object.keys(S.inbox).forEach(function(k){S.tKnown[k]=S.inbox[k].lastAt||0});S.tFirst=false;return}
- Object.keys(S.inbox).forEach(function(k){var e=S.inbox[k],t=e.lastAt||0;if(t>(S.tKnown[k]||0)){S.tKnown[k]=t;if(e.lastFrom&&e.lastFrom!==S.u&&!(S.open&&S.mode==='team'&&S.peer===k))say('💬 '+(e.name||T('Team','টিম'))+': '+String(e.last||'').slice(0,50))}})}
+ Object.keys(S.inbox).forEach(function(k){var e=S.inbox[k],t=e.lastAt||0;if(t>(S.tKnown[k]||0)){S.tKnown[k]=t;if(e.lastFrom&&e.lastFrom!==S.u&&!(S.open&&S.mode!=='admin'&&S.peer===k))say('💬 '+(e.name||T('Team','টিম'))+': '+String(e.last||'').slice(0,50))}})}
 async function tSeen(){var k=S.peer,e=k&&S.inbox[k];if(!e||!(e.lastFrom&&e.lastFrom!==S.u&&(e.lastAt||0)>(Number(e.seen)||0)))return;var n=Date.now();if(n-S.tSent<1500)return;S.tSent=n;
  try{await fb.db.ref('teamInbox/'+S.u+'/'+k+'/seen').set(SV())}catch(x){}}
 async function sendTeam(text){var u=S.u,k=S.peer;if(!u||!k||S.sending)return;var ta=G('kspIn');text=String(text!=null?text:(ta?ta.value:'')).trim().slice(0,1000);if(!text)return;
@@ -10541,16 +10555,27 @@ async function sendTeam(text){var u=S.u,k=S.peer;if(!u||!k||S.sending)return;var
   await fb.db.ref().update(up);if(ta){ta.value='';ta.style.height=''}
  }catch(e){say(T('Could not send: ','পাঠানো যায়নি: ')+(e&&e.message||e));if(ta&&!ta.value)ta.value=text}
  S.sending=false;b=G('kspSend');if(b)b.disabled=false;var bd=G('kspBody');if(bd)setTimeout(function(){bd.scrollTop=bd.scrollHeight},30);if(ta)ta.focus()}
-function roleLbl(r){var m={owner:['Owner','মালিক'],manager:['Manager','ম্যানেজার'],accountant:['Accountant','হিসাবরক্ষক'],auditor:['Auditor','অডিটর'],cashier:['Cashier','ক্যাশিয়ার'],operator:['Operator','অপারেটর'],viewer:['Viewer','দর্শক']}[r];return m?T(m[0],m[1]):H(r||'')}
+function roleLbl(r){var m={owner:['Owner','মালিক'],manager:['Manager','ম্যানেজার'],accountant:['Accountant','হিসাবরক্ষক'],auditor:['Auditor','অডিটর'],cashier:['Cashier','ক্যাশিয়ার'],operator:['Operator','অপারেটর'],viewer:['Viewer','দর্শক'],assistantmgr:['Assistant Manager','সহকারী ম্যানেজার'],supervisor:['Supervisor','সুপারভাইজার'],bookkeeper:['Bookkeeper','বুককিপার'],teamlead:['Team Lead','টিম লিড'],hrofficer:['HR & Payroll Officer','এইচআর ও বেতন কর্মকর্তা'],salesexec:['Sales Executive','সেলস এক্সিকিউটিভ'],purchaser:['Purchase Officer','ক্রয় কর্মকর্তা'],storekeeper:['Store Keeper','স্টোর কিপার'],dataentry:['Data Entry','ডেটা এন্ট্রি'],deliveryman:['Delivery Man','ডেলিভারি ম্যান']}[r];return m?T(m[0],m[1]):H(r||'')}
+function peerRow(x){return '<button type="button" class="ksp-peer'+(x.un?' un':'')+'" data-peer="'+H(x.id)+'"><span class="pav">'+H(String(x.name||'?')[0].toUpperCase())+'</span><span class="pt"><b>'+H(x.name||'Member')+' <i class="ksp-role'+(x.role==='manager'?' mgr':'')+'">'+roleLbl(x.role)+'</i></b><small>'+(x.last?H(x.last):T('Tap to start a chat','চ্যাট শুরু করতে ট্যাপ করুন'))+'</small></span>'+(x.un?'<i class="ksp-un"></i>':'')+'</button>'}
+function peerListHTML(){var L=S.mode==='manager'?managers():peers(),q=String(S.q||'').toLowerCase();
+ if(q)L=L.filter(function(x){return (String(x.name||'')+' '+roleLbl(x.role)+' '+(x.role||'')).toLowerCase().indexOf(q)>-1});
+ if(!L.length)return '<div class="ksp-empty"><span class="big">'+(S.mode==='manager'?'👔':'📥')+'</span>'+(S.mode==='manager'?T('No manager found yet. A manager appears here after opening the app once.','এখনও কোনো ম্যানেজার পাওয়া যায়নি। ম্যানেজার একবার অ্যাপ খুললে এখানে দেখা যাবে।'):(q?T('Nobody matches your search.','কাউকে পাওয়া যায়নি।'):T('No team members yet. They appear after opening the app once.','এখনও কোনো সদস্য নেই। একবার অ্যাপ খুললে এখানে দেখা যাবে।')))+'</div>';
+ var conv=L.filter(function(x){return x.lastAt}),rest=L.filter(function(x){return !x.lastAt}),out='';
+ if(conv.length&&S.mode!=='manager')out+='<div class="ksp-sec">'+T('Conversations','কথোপকথন')+'</div>';
+ out+=conv.map(peerRow).join('');
+ if(rest.length&&S.mode!=='manager')out+='<div class="ksp-sec">'+T('Team members','টিম সদস্য')+' · '+rest.length+'</div>';
+ return out+rest.map(peerRow).join('')}
 function teamHTML(){
  if(!S.seat)return '';
- if(!S.peer){var L=peers();if(!L.length)return '<div class="ksp-empty"><span class="big">👥</span>'+T('No team members found yet. Teammates appear here after they open the app once.','এখনও কোনো টিম সদস্য নেই। তারা একবার অ্যাপ খুললেই এখানে দেখা যাবে।')+'</div>';
-  return '<div class="ksp-note">'+T('Choose who to message. Managers are on top.','কাকে মেসেজ দেবেন বেছে নিন। ম্যানেজার উপরে আছে।')+'</div>'+L.map(function(x){return '<button type="button" class="ksp-peer'+(x.un?' un':'')+'" data-peer="'+H(x.id)+'"><span class="pav">'+H(String(x.name||'?')[0].toUpperCase())+'</span><span class="pt"><b>'+H(x.name||'Member')+' <i class="ksp-role'+(x.role==='manager'?' mgr':'')+'">'+roleLbl(x.role)+'</i></b><small>'+(x.last?H(x.last):T('Tap to start a chat','চ্যাট শুরু করতে ট্যাপ করুন'))+'</small></span>'+(x.un?'<i class="ksp-un"></i>':'')+'</button>'}).join('')}
- var pe=S.dir[S.peer]||S.inbox[S.peer]||{},t=S.thread||{},L2=Object.keys(t).map(function(k){var m=t[k];m.id=k;return m}).filter(function(m){return m&&m.text}).sort(function(a,b){return (a.t||0)-(b.t||0)}),out='<button type="button" class="ksp-tb" data-peer="">← '+T('Team','টিম')+'</button><div class="ksp-note"><b>'+H(pe.name||'Member')+'</b> · '+roleLbl(pe.role)+'</div>',last='';
+ if(!S.peer){return (S.mode==='manager'?'<div class="ksp-note">'+T('Message your manager directly.','সরাসরি ম্যানেজারকে মেসেজ দিন।')+'</div>':'<input id="kspSearch" class="ksp-search" type="search" autocomplete="off" placeholder="'+H(T('Search name or role…','নাম বা রোল খুঁজুন…'))+'" value="'+H(S.q||'')+'">')+'<div id="kspPL">'+peerListHTML()+'</div>'}
+ var pe=S.dir[S.peer]||S.inbox[S.peer]||{},t=S.thread||{},L2=Object.keys(t).map(function(k){var m=t[k];m.id=k;return m}).filter(function(m){return m&&m.text}).sort(function(a,b){return (a.t||0)-(b.t||0)}),out='<button type="button" class="ksp-tb" data-peer="">← '+(S.mode==='manager'?T('Managers','ম্যানেজার'):T('Inbox','ইনবক্স'))+'</button><div class="ksp-note"><b>'+H(pe.name||'Member')+'</b> · '+roleLbl(pe.role)+'</div>',last='';
  if(!L2.length)out+='<div class="ksp-empty"><span class="big">💬</span>'+T('Say hello. Your message goes only to this person.','হ্যালো বলুন। মেসেজটি শুধু এই ব্যক্তির কাছে যাবে।')+'</div>';
  L2.forEach(function(m){var dk=m.t?new Date(m.t).toDateString():'';if(dk&&dk!==last){last=dk;out+='<div class="ksp-day">'+H(dayLabel(m.t))+'</div>'}var mine=m.from===S.u;out+='<div class="ksp-m '+(mine?'me':'ad')+'">'+(mine?'':'<span class="who">'+H(m.fromName||pe.name||'')+'</span>')+H(m.text)+'<small>'+fmtTm(m.t)+'</small></div>'});
  return out}
-function setMode(m){if(m==='team'&&!S.seat)return;S.mode=m;if(m==='admin'){stopThread();S.peer=null}paint();chrome()}
+function managers(){return peers().filter(function(x){return x.role==='manager'})}
+function setMode(m){if(m!=='admin'&&!S.seat)return;S.mode=m;S.q='';stopThread();S.peer=null;
+ if(m==='manager'){var L=managers();if(L.length===1){openPeer(L[0].id);chrome();return}}
+ paint();chrome()}
 function list(){return Object.keys(S.msgs||{}).map(function(k){var m=S.msgs[k];m.id=k;return m}).filter(function(m){return m&&m.text}).sort(function(a,b){return (a.t||0)-(b.t||0)})}
 function allUnread(){return unread()+tUnread()}
 function unread(){var sn=Number(S.meta&&S.meta.userSeen)||0;return list().filter(function(m){return m.role==='admin'&&(m.t||0)>sn}).length}
@@ -10562,11 +10587,11 @@ function changed(){
 
 /* ---------- send / seen ---------- */
 async function markSeen(){
- if(S.mode==='team'&&S.peer&&S.open)tSeen();
+ if(S.mode!=='admin'&&S.peer&&S.open)tSeen();
  var u=S.u;if(!u||!S.open||!unread())return;var key=Date.now();if(key-S.seenSent<1500)return;S.seenSent=key;
  try{await fb.db.ref('supportMeta/'+u+'/userSeen').set(SV())}catch(e){}}
 async function send(txt){
- if(S.mode==='team')return sendTeam(txt);
+ if(S.mode!=='admin')return sendTeam(txt);
  var u=S.u,ta=G('kspIn'),text=String(txt!=null?txt:(ta?ta.value:'')).trim().slice(0,1000);
  if(!text||S.sending)return;
  if(!u||!dbok()){say(T('Sign in to message the admin.','অ্যাডমিনকে মেসেজ দিতে সাইন ইন করুন।'));return}
@@ -10597,14 +10622,15 @@ function bodyHTML(){
  return out}
 function paint(){
  var p=G('ksp');if(!p)return;var bd=G('kspBody');if(!bd)return;
- var tm=S.mode==='team'&&S.seat,tabs=G('kspTabs');if(tabs){tabs.style.display=S.seat?'flex':'none';[].forEach.call(tabs.querySelectorAll('[data-tab]'),function(b){b.classList.toggle('on',b.dataset.tab===(tm?'team':'admin'));var n=b.dataset.tab==='team'?tUnread():unread(),x=b.querySelector('.ksp-tn');if(n){if(!x){x=D.createElement('i');x.className='ksp-tn';b.appendChild(x)}x.textContent=n}else if(x)x.remove()})}
+ var tm=S.mode!=='admin'&&S.seat,tabs=G('kspTabs');if(tabs){tabs.style.display=S.seat?'flex':'none';[].forEach.call(tabs.querySelectorAll('[data-tab]'),function(b){b.classList.toggle('on',b.dataset.tab===(tm?S.mode:'admin'));if(b.dataset.tab==='manager')b.style.display=myRole()==='manager'?'none':'';var n=b.dataset.tab==='team'?tUnread():b.dataset.tab==='manager'?mUnread():unread(),x=b.querySelector('.ksp-tn');if(n){if(!x){x=D.createElement('i');x.className='ksp-tn';b.appendChild(x)}x.textContent=n}else if(x)x.remove()})}
+ if(tm&&!S.peer&&G('kspSearch')&&D.activeElement===G('kspSearch')&&G('kspPL')){G('kspPL').innerHTML=peerListHTML();return}
  var near=bd.scrollHeight-bd.scrollTop-bd.clientHeight<120||!bd.dataset.init;
  bd.innerHTML=tm?teamHTML():bodyHTML();if(near){bd.scrollTop=bd.scrollHeight;bd.dataset.init='1'}
  var ch=G('kspChips');if(ch)ch.style.display=(!tm&&S.u&&!list().length)?'flex':'none';
  var f=G('kspF');if(f)f.style.display=S.u&&(!tm||S.peer)?'flex':'none';
- var tt=D.querySelector('#ksp .ksp-h b');if(tt){tt.textContent=tm?T('Team chat','টিম চ্যাট'):T('Message Admin','অ্যাডমিনকে মেসেজ')}
+ var tt=D.querySelector('#ksp .ksp-h b');if(tt){tt.textContent=tm?(S.mode==='manager'?T('Message Manager','ম্যানেজারকে মেসেজ'):T('Inbox','ইনবক্স')):T('Message Admin','অ্যাডমিনকে মেসেজ')}
  var d=G('kspDot'),st=G('kspSt'),res=S.meta&&S.meta.status==='resolved';
- if(d)d.className='ksp-dot'+(res?' res':'');if(st)st.textContent=tm?T('Message your teammates or manager','টিমমেট বা ম্যানেজারকে মেসেজ দিন'):(res?T('Resolved','সমাধান হয়েছে'):T('Replies appear here','উত্তর এখানে আসবে'))}
+ if(d)d.className='ksp-dot'+(res?' res':'');if(st)st.textContent=tm?(S.mode==='manager'?T('Direct to your manager','সরাসরি ম্যানেজারকে'):T('Your team messages','আপনার টিমের মেসেজ')):(res?T('Resolved','সমাধান হয়েছে'):T('Replies appear here','উত্তর এখানে আসবে'))}
 function chrome(){
  var n=allUnread(),fab=G('kspFab'),ag=G('authGate'),signed=!!S.u&&!(ag&&!ag.classList.contains('hide'));
  if(fab){var sb=G('sidebar'),drawer=!!(sb&&innerWidth<=900&&sb.getBoundingClientRect().right>40);fab.classList.toggle('on',signed&&!S.open&&!drawer);fab.classList.toggle('ring',n>0);var b=fab.querySelector('.ksp-n');if(n){if(!b){b=D.createElement('span');b.className='ksp-n';fab.appendChild(b)}b.textContent=n>9?'9+':n}else if(b)b.remove()}
@@ -10615,7 +10641,7 @@ function build(){
  var sh=D.createElement('div');sh.id='kspShade';
  var p=D.createElement('section');p.id='ksp';p.setAttribute('role','dialog');p.setAttribute('aria-modal','true');p.setAttribute('aria-label','Message Admin');
  p.innerHTML='<div class="ksp-h"><div class="ksp-av">🛡️</div><div class="t"><b data-en="Message Admin" data-bn="অ্যাডমিনকে মেসেজ">'+T('Message Admin','অ্যাডমিনকে মেসেজ')+'</b><small><i class="ksp-dot" id="kspDot"></i><span id="kspSt"></span></small></div><button class="ksp-x" id="kspX" type="button" aria-label="Close">×</button></div>'+
-  '<div class="ksp-tabs" id="kspTabs" style="display:none"><button type="button" data-tab="admin">🛡 '+T('Admin','অ্যাডমিন')+'</button><button type="button" data-tab="team">👥 '+T('Team / Manager','টিম / ম্যানেজার')+'</button></div><div id="kspBody"></div>'+
+  '<div class="ksp-tabs" id="kspTabs" style="display:none"><button type="button" data-tab="admin">🛡 '+T('Admin','অ্যাডমিন')+'</button><button type="button" data-tab="manager" id="kspTabMgr">👔 '+T('Manager','ম্যানেজার')+'</button><button type="button" data-tab="team">📥 '+T('Inbox','ইনবক্স')+'</button></div><div id="kspBody"></div>'+
   '<div class="ksp-chips" id="kspChips">'+TOPICS.map(function(t,i){return '<button type="button" data-top="'+i+'">'+t[0]+' '+T(t[1][0],t[1][1])+'</button>'}).join('')+'</div>'+
   '<div class="ksp-f" id="kspF"><textarea id="kspIn" rows="1" maxlength="1000" enterkeyhint="send" placeholder="'+H(T('Write a message…','মেসেজ লিখুন…'))+'"></textarea><button id="kspSend" type="button">'+T('Send','পাঠান')+'</button></div>';
  D.body.appendChild(sh);D.body.appendChild(p);
@@ -10623,6 +10649,7 @@ function build(){
  fab.onclick=openP;sh.onclick=closeP;G('kspX').onclick=closeP;G('kspSend').onclick=function(){send()};
  var ta=G('kspIn');
  ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
+ p.addEventListener('input',function(e){if(e.target.id==='kspSearch'){S.q=e.target.value;var l=G('kspPL');if(l)l.innerHTML=peerListHTML()}});
  ta.addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px';try{if(S.u)localStorage.setItem('kfm_ksp_draft_'+S.u,this.value)}catch(e){}});
  p.addEventListener('click',function(e){var tb=e.target.closest('[data-tab]');if(tb){setMode(tb.dataset.tab);return}var pb=e.target.closest('[data-peer]');if(pb){openPeer(pb.dataset.peer||null);return}var b=e.target.closest('[data-top]');if(!b)return;var t=TOPICS[+b.dataset.top][2];ta.value=T(t[0],t[1]);ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);ta.dispatchEvent(new Event('input'))});
  D.addEventListener('keydown',function(e){if(e.key==='Escape'&&S.open)closeP()})}

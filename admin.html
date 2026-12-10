@@ -517,6 +517,16 @@ const ROLES={
  cashier:{n:'Cashier',c:'#eb6834',d:'Records sales, receipts and payments only.',p:[1,1,0,0,0,0,0]},
  operator:{n:'Operator',c:'#35d0c1',d:'Data entry for assigned tasks, cannot delete or export.',p:[1,1,0,0,0,0,0]},
  viewer:{n:'Viewer',c:'#93a8ad',d:'Can look at dashboards and reports, nothing else.',p:[1,0,0,0,1,0,0]},
+ assistantmgr:{n:'Assistant Manager',c:'#4a7fd6',d:'Helps the manager: adds, edits and closes periods, no user management.',p:[1,1,1,1,1,0,0]},
+ supervisor:{n:'Supervisor',c:'#2f9e8f',d:'Watches daily work, adds and edits entries, can export reports.',p:[1,1,1,0,1,0,0]},
+ bookkeeper:{n:'Bookkeeper',c:'#16a58a',d:'Keeps the books: journal, ledger, cash book. No exports.',p:[1,1,1,0,0,0,0]},
+ teamlead:{n:'Team Lead',c:'#7a6bd1',d:'Leads a small team: adds and edits entries.',p:[1,1,1,0,0,0,0]},
+ hrofficer:{n:'HR & Payroll Officer',c:'#d6598a',d:'Payroll and staff costs, can export payroll reports.',p:[1,1,1,0,1,0,0]},
+ salesexec:{n:'Sales Executive',c:'#e0832b',d:'Records sales and customer receipts only.',p:[1,1,0,0,0,0,0]},
+ purchaser:{n:'Purchase Officer',c:'#b9822f',d:'Records purchases and supplier payments only.',p:[1,1,0,0,0,0,0]},
+ storekeeper:{n:'Store Keeper',c:'#8a6d3b',d:'Stock in and out. Adds entries, cannot edit or export.',p:[1,1,0,0,0,0,0]},
+ dataentry:{n:'Data Entry',c:'#4fb3d9',d:'Only adds entries and sees their own entries.',p:[1,1,0,0,0,0,0]},
+ deliveryman:{n:'Delivery Man',c:'#6fbf4a',d:'Records deliveries, collections and cash handover.',p:[1,1,0,0,0,0,0]},
  none:{n:'— No role',c:'#93a8ad',d:'',p:[0,0,0,0,0,0,0]}
 };
 const PERMS=['View data','Add entries','Edit / delete','Close period','Export & reports','Manage users','Payments & settings'];
@@ -567,7 +577,7 @@ const extraGroups=[
   const defaultAccess=(rank)=>accessGroups.flatMap(g=>g.items).filter(x=>x[2]<=rank).map(x=>x[0]);
   const tierNames={starter:'Starter',basic:'Basic',pro:'Pro',ultra:'Ultra'};const tierFeatures={starter:['Dashboard & overview','Daily entries and cash book','Journal, ledger and trial balance'],basic:['Everything in Starter','Debtors and creditors','Sales, purchases and expense registers','Income, receipts, vouchers and statements'],pro:['Everything in Basic','Inventory and point of sale','Payroll, fixed assets and VAT','Budgets, bank reconciliation and cash flow','Adjusting, closing and audit tools'],ultra:['Everything in Pro','Operator and team tools','Business data hub and web page','Full textbook formats and advanced reports','All current KFM features']};
   const inp=(id,l,v,ph,type)=>`<div class="f"><label for="${id}">${l}</label><input id="${id}" type="${type||'text'}" value="${esc(v||'')}" placeholder="${esc(ph||'')}" autocomplete="off"></div>`;
-  const ROLE_LIST=[['owner','Owner'],['manager','Manager'],['accountant','Accountant'],['auditor','Auditor'],['cashier','Cashier'],['operator','Operator'],['viewer','Viewer']];
+  const ROLE_LIST=[['owner','Owner'],['manager','Manager'],['accountant','Accountant'],['auditor','Auditor'],['cashier','Cashier'],['operator','Operator'],['viewer','Viewer'],['assistantmgr','Assistant Manager'],['supervisor','Supervisor'],['bookkeeper','Bookkeeper'],['teamlead','Team Lead'],['hrofficer','HR & Payroll Officer'],['salesexec','Sales Executive'],['purchaser','Purchase Officer'],['storekeeper','Store Keeper'],['dataentry','Data Entry'],['deliveryman','Delivery Man']];
   const allKeys=accessGroups.flatMap(g=>g.items).map(x=>x[0]);
   const roleC=c.roleAccess||{};
   const roleAllowed=id=>{const o=roleC[id];if(!o)return roleKeys;if(!Array.isArray(o.access))return Number(o.accessV)>=2?[]:roleKeys;const l=o.access;if(l.includes('_v3'))return l.filter(k=>k!=='_v3');return l.concat(Object.keys(parentOf).filter(k=>l.includes(parentOf[k])))};
@@ -1195,8 +1205,8 @@ D.documentElement.style.setProperty('--frost-img','url('+art('forest')+')')})();
 /* ===== Admin: share the books with the team and see what members added ===== */
 (function(){
 'use strict';
-const NAME={owner:'Owner',manager:'Manager',accountant:'Accountant',auditor:'Auditor',cashier:'Cashier',operator:'Operator',viewer:'Viewer'};
-const CAN={owner:'দেখা, যোগ, পরিবর্তন/মোছা, হিসাব বন্ধ, রিপোর্ট, ইউজার',manager:'দেখা, যোগ, পরিবর্তন/মোছা, হিসাব বন্ধ, রিপোর্ট',accountant:'দেখা, যোগ, পরিবর্তন/মোছা, রিপোর্ট',auditor:'দেখা, রিপোর্ট',cashier:'দেখা, যোগ',operator:'দেখা, যোগ',viewer:'দেখা, রিপোর্ট'};
+const NAME={owner:'Owner',manager:'Manager',accountant:'Accountant',auditor:'Auditor',cashier:'Cashier',operator:'Operator',viewer:'Viewer',assistantmgr:'Assistant Manager',supervisor:'Supervisor',bookkeeper:'Bookkeeper',teamlead:'Team Lead',hrofficer:'HR & Payroll Officer',salesexec:'Sales Executive',purchaser:'Purchase Officer',storekeeper:'Store Keeper',dataentry:'Data Entry',deliveryman:'Delivery Man'};
+const CAN={owner:'দেখা, যোগ, পরিবর্তন/মোছা, হিসাব বন্ধ, রিপোর্ট, ইউজার',manager:'দেখা, যোগ, পরিবর্তন/মোছা, হিসাব বন্ধ, রিপোর্ট',accountant:'দেখা, যোগ, পরিবর্তন/মোছা, রিপোর্ট',auditor:'দেখা, রিপোর্ট',cashier:'দেখা, যোগ',operator:'দেখা, যোগ',viewer:'দেখা, রিপোর্ট',assistantmgr:'দেখা, যোগ, পরিবর্তন/মোছা, হিসাব বন্ধ, রিপোর্ট',supervisor:'দেখা, যোগ, পরিবর্তন/মোছা, রিপোর্ট',bookkeeper:'দেখা, যোগ, পরিবর্তন/মোছা',teamlead:'দেখা, যোগ, পরিবর্তন/মোছা',hrofficer:'দেখা, যোগ, পরিবর্তন/মোছা, রিপোর্ট',salesexec:'দেখা, যোগ',purchaser:'দেখা, যোগ',storekeeper:'দেখা, যোগ',dataentry:'দেখা, যোগ',deliveryman:'দেখা, যোগ'};
 const Q={uid:null,info:null,books:null,err:'',who:'',q:'',offs:[],offBooks:null,book:null};
 const parse=s=>{try{return JSON.parse(s)}catch(e){return null}};
 const amt=e=>Object.values(e.v||{}).reduce((s,v)=>s+Math.abs(v),0)/2;
@@ -1852,7 +1862,7 @@ setInterval(function(){try{if(tab==='biz')attach()}catch(e){}},2000);
 /* ===== v84: Admin > Messages — every user's messages, reply, resolve, start a chat with anyone ===== */
 (function(){'use strict';
 if(window.__kfmMsgAdmin)return;window.__kfmMsgAdmin=1;
-var M={meta:{},thread:{},sel:null,q:'',f:'all',view:'list',off:[],uid:null,tOff:null,loaded:false,err:'',known:{},first:true,adding:false,sending:false};
+var M={bc:false,meta:{},thread:{},sel:null,q:'',f:'all',view:'list',off:[],uid:null,tOff:null,loaded:false,err:'',known:{},first:true,adding:false,sending:false};
 var CANNED=[['Thanks, checking now','Thank you for your message. I am checking it now and will reply soon.'],['Payment received','Your payment has been received and your plan is active. Thank you!'],['Need TrxID','Please send the bKash/Nagad Transaction ID (TrxID) and the amount you paid.'],['Fixed','This is fixed now. Please close the app, open it again and check.']];
 function nm(uid){var m=M.meta[uid]||{},u=(users().filter(function(x){return x.uid===uid})[0])||{};return m.name||u.name||m.email||u.email||'User '+uid.slice(0,5)}
 function em(uid){var m=M.meta[uid]||{},u=(users().filter(function(x){return x.uid===uid})[0])||{};return m.email||u.email||''}
@@ -1913,11 +1923,27 @@ function paintChat(){var c=$('msChat');if(!c)return;var near=c.scrollHeight-c.sc
 function headHTML(){var u=M.sel,m=M.meta[u]||{},U=(users().filter(function(x){return x.uid===u})[0])||{},pend=Object.keys(ST.payments[u]||{}).filter(function(k){return ST.payments[u][k].status==='pending'}).length;
  var st=U.adm?'admin':U.st||'none';
  return '<button class="btn ms-back" data-msback="1">← Back</button><div class="ms-av">'+esc((nm(u)[0]||'?').toUpperCase())+'</div><div class="t"><h3>'+esc(nm(u))+'</h3><small>'+esc(em(u))+' · plan: '+esc(st)+(pend?' · <b>'+pend+' payment(s) waiting</b>':'')+'</small></div><div class="acts">'+(pend?'<button class="btn" data-go="payments">৳ Payments</button>':'')+'<button class="btn" data-msst="'+esc(u)+'">'+(m.status==='resolved'?'↺ Reopen':'✓ Resolve')+'</button><button class="btn" data-msdel="'+esc(u)+'">🗑</button></div>'}
+function audience(k){var U=users().filter(function(u){return !u.adm});if(k==='all')return U;if(k==='staff')return U.filter(function(u){return u.role});if(k.indexOf('role:')===0){var r=k.slice(5);return U.filter(function(u){return u.role===r})}return []}
+function bcHTML(){var opts='<option value="all">Everyone ('+audience('all').length+')</option><option value="staff">All team members with a role ('+audience('staff').length+')</option>'+
+  Object.keys(ROLES).filter(function(k){return k!=='admin'&&k!=='none'}).map(function(k){return '<option value="role:'+k+'">'+esc(ROLES[k].n)+' ('+audience('role:'+k).length+')</option>'}).join('');
+ return '<div class="ms-new"><b style="display:block;margin-bottom:8px">📢 Broadcast message</b><select id="msAud">'+opts+'</select><textarea id="msBc" rows="3" maxlength="1000" placeholder="Write one message for the whole group. Each person gets it in their own Message Admin chat." style="width:100%;resize:vertical;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;margin-bottom:8px"></textarea><div style="display:flex;gap:8px"><button class="btn primary" data-msbc="1">Send</button><button class="btn" data-msbcx="1">Cancel</button></div></div>'}
+async function broadcast(){var k=($('msAud')||{}).value,txt=String(($('msBc')||{}).value||'').trim().slice(0,1000),L=audience(k||'all');
+ if(!txt)return toast('Write a message first');if(!L.length)return toast('Nobody is in this group');
+ if(!confirm('Send this message to '+L.length+' user'+(L.length===1?'':'s')+'?'))return;
+ var TS=firebase.database.ServerValue.TIMESTAMP,done=0;
+ try{for(var i=0;i<L.length;i+=60){var up={};L.slice(i,i+60).forEach(function(u){var id=db.ref('support/'+u.uid).push().key,b='supportMeta/'+u.uid+'/';
+   up['support/'+u.uid+'/'+id]={from:me.uid,fromName:'Admin',role:'admin',text:txt,t:TS};
+   up[b+'name']=String(u.name||u.email||'User').slice(0,80);if(u.email)up[b+'email']=String(u.email).slice(0,200);
+   up[b+'last']=txt.slice(0,160);up[b+'lastAt']=TS;up[b+'lastRole']='admin';up[b+'adminSeen']=TS;up[b+'status']='open'});
+   await db.ref().update(up);done+=Math.min(60,L.length-i)}
+  M.bc=false;toast('Sent to '+done+' user'+(done===1?'':'s'));render()}
+ catch(e){toast('Sent to '+done+' of '+L.length+'. Failed: '+e.message)}}
 function vMsg(){
  var users_=users().filter(function(u){return !u.adm}).sort(function(a,b){return (a.name||a.email).localeCompare(b.name||b.email)});
- var h='<div class="ms'+(M.view==='chat'?' chat':'')+'" id="msRoot"><div class="card ms-l"><div class="ms-lh"><h3>Inbox <span class="ms-tag" id="msCount">'+threads().length+'</span><span style="flex:1"></span><button class="btn" data-msnew="1" style="padding:6px 12px">＋ New</button></h3>'+
+ var h='<div class="ms'+(M.view==='chat'?' chat':'')+'" id="msRoot"><div class="card ms-l"><div class="ms-lh"><h3>Inbox <span class="ms-tag" id="msCount">'+threads().length+'</span><span style="flex:1"></span><button class="btn" data-msbcx="1" style="padding:6px 10px" title="Message many users at once">📢</button><button class="btn" data-msnew="1" style="padding:6px 12px">＋ New</button></h3>'+
   '<input id="msQ" placeholder="Search name, email or message" value="'+esc(M.q)+'"><div class="ms-fl">'+chip('all','All')+chip('unread','Unread')+chip('open','Open')+chip('resolved','Resolved')+'</div></div>'+
   (M.adding?'<div class="ms-new"><select id="msUser"><option value="">Choose a user…</option>'+users_.map(function(u){return '<option value="'+esc(u.uid)+'">'+esc((u.name?u.name+' · ':'')+(u.email||u.uid))+'</option>'}).join('')+'</select><div style="display:flex;gap:8px"><button class="btn primary" data-msgo="1">Start chat</button><button class="btn" data-msnew="1">Cancel</button></div></div>':'')+
+  (M.bc?bcHTML():'')+
   '<div id="msList">'+listHTML()+'</div></div>'+
   '<div class="card ms-c">'+(M.sel?'<div class="ms-ch" id="msHead">'+headHTML()+'</div><div id="msChat">'+chatHTML()+'</div><div class="ms-q">'+CANNED.map(function(c,i){return '<button data-msq="'+i+'">'+esc(c[0])+'</button>'}).join('')+'</div><div class="ms-f"><textarea id="msIn" rows="1" maxlength="1000" placeholder="Write a reply… (Enter to send, Shift+Enter for a new line)"></textarea><button class="btn primary" data-mssend="1">Send</button></div>':'<div class="ms-empty" style="margin:auto"><b>💬</b>Choose a conversation on the left,<br>or press ＋ New to message any user.</div>')+'</div></div>';
  return h}
@@ -1931,7 +1957,7 @@ render=function(){attach();badge();if(tab!=='msg'){_r.apply(this,arguments);retu
  $('ttl').textContent=TITLES.msg[0];$('sub').textContent=TITLES.msg[1];qa('[data-t]').forEach(function(b){b.classList.toggle('on',b.dataset.t==='msg')});
  var f=document.activeElement;if(f&&$('view').contains(f)&&/^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName)&&$('msRoot')){paintList();if(M.sel)paintChat();return}
  $('view').innerHTML=vMsg();var c=$('msChat');if(c){c.scrollTop=c.scrollHeight;c.dataset.i='1'}};
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ms],[data-msf],[data-msq],[data-mssend],[data-msst],[data-msdel],[data-msnew],[data-msgo],[data-msback]');if(!b)return;
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ms],[data-msf],[data-msq],[data-mssend],[data-msst],[data-msdel],[data-msnew],[data-msgo],[data-msback],[data-msbc],[data-msbcx]');if(!b)return;
  if(!$('view').contains(b))return;
  if(b.dataset.ms){openThread(b.dataset.ms);return}
  if(b.dataset.msf){M.f=b.dataset.msf;render();return}
@@ -1939,12 +1965,20 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  if(b.dataset.mssend){send();return}
  if(b.dataset.msst){var m=M.meta[b.dataset.msst]||{};setStatus(b.dataset.msst,m.status==='resolved'?'open':'resolved');return}
  if(b.dataset.msdel){del(b.dataset.msdel);return}
- if(b.dataset.msnew){M.adding=!M.adding;render();return}
+ if(b.dataset.msnew){M.adding=!M.adding;if(M.adding)M.bc=false;render();return}
+ if(b.dataset.msbcx){M.bc=!M.bc;if(M.bc)M.adding=false;render();return}
+ if(b.dataset.msbc){broadcast();return}
  if(b.dataset.msgo){var u=($('msUser')||{}).value;if(!u)return toast('Choose a user');M.adding=false;if(!M.meta[u]){M.meta[u]={name:nm(u),email:em(u)}}openThread(u);return}
  if(b.dataset.msback){M.view='list';M.sel=null;watchThread(null);render()}});
 document.addEventListener('input',function(e){if(e.target.id==='msQ'){M.q=e.target.value;paintList()}if(e.target.id==='msIn'){var t=e.target;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,140)+'px'}});
 document.addEventListener('keydown',function(e){if(e.target.id==='msIn'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
-setInterval(function(){try{attach()}catch(e){}},2000);
+var DS={},DSbad=0;
+/* keeps the team directory (teamDir) in step with the roles you assign, so "Message Manager" and Inbox list people without waiting for them to open the app */
+function syncDir(){if(!isAdmin||!me||Date.now()<DSbad)return;var up={},seen={},n=0,TS=firebase.database.ServerValue.TIMESTAMP;
+ users().forEach(function(u){if(u.adm||!u.role||u.role==='none')return;seen[u.uid]=1;var nm=String(u.name||(u.email||'').split('@')[0]||'Member').slice(0,80),k=u.role+'|'+nm;if(DS[u.uid]===k)return;up['teamDir/'+u.uid]={name:nm,role:u.role,at:TS};DS[u.uid]=k;n++});
+ Object.keys(DS).forEach(function(uid){if(!seen[uid]){up['teamDir/'+uid]=null;delete DS[uid];n++}});
+ if(n)db.ref().update(up).catch(function(){DS={};DSbad=Date.now()+60000})}
+setInterval(function(){try{attach();syncDir()}catch(e){}},2000);
 })();
 </script>
 
