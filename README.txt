@@ -124,3 +124,9 @@ v83c - BUSINESS PACK ACCESS (admin.html + index.html + database_rules.json)
 2. Menu order: "Manager" (Manager dashboard) is now the FIRST group, then Overview, Setup, Daily work, New, Transactions, Shared with admin, My work, Journals, Ledgers, Documents, Reports, Smart tools, Advanced, Team, Business, Help, App. In "Shared with admin" the order is Cash handover, Expense requests, Customers & suppliers.
 3. The small step numbers beside the menu group names are removed (the order stays). The only number left is the red badge on Manager dashboard when cash or a request is waiting.
 4. Manager dashboard, Add user form and member card use the same blue colour.
+
+v86 changes (11 Dec 2026)
+- admin.html > Settings: new "Appearance" section at the top, same as the app: Light / Dark / Auto, 23 colour themes + "Your colour", Animations, Striped rows, Compact tables. The colour theme changes the whole admin panel (background, buttons, highlights). "Default" keeps the old look.
+- Messages (admin) and Message Admin (app): new round + button next to the message box. Choose Photo, Camera or File. Photos are shrunk automatically; other files up to 400 KB. A preview shows before sending, and the other side taps the picture or file to open or download it.
+- IMPORTANT: publish database_rules.json again (Firebase Console > Realtime Database > Rules > Publish). Without it, sending a file is refused.
+- Business Pack: employees can no longer message the Super Admin (the app's message button and menu entry now read "Message Owner" and open the owner chat). The owner still has the Super Admin chat. database_rules.json also blocks it, so publish it again.
