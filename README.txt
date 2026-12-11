@@ -101,3 +101,26 @@ v83c - BUSINESS PACK ACCESS (admin.html + index.html + database_rules.json)
 11. PUBLISH database_rules.json again (new roles are allowed in the rules).
 12. An admin account that uses the main app can message the admin and reply in its own chat (rules updated; publish database_rules.json again).
 13. TEAM LIST AUTO-FILL: when you open the admin app, it writes every role holder into teamDir, so Manager and Inbox show people even before they open the app. Needs the updated database_rules.json.
+
+
+=== v85 additions (11 Dec 2026) ===
+1. ADMIN > USERS > "＋ Add user": one form that creates the login (email + password), the role, the access days and a full member profile: PHOTO (upload or camera, cropped to ID size), full name, father's name, mother's name, DATE OF BIRTH, gender, blood group, ID number, phone, address, emergency contact, member number (auto from 10001), department/title, joining date, note. A live member-card preview updates as you type.
+2. After creating you get the login details (copy button) and can print the card. Every row in Users also has "Details & card" to add or edit the same details for existing users and print their card (Print > Save as PDF works too). Photos show in the Users list; search also finds the member number.
+3. Printable MEMBER CARD in the style of an admit card: navy header, orange band with the role, photo box, number/name/father/role/date of birth, phone/email/blood/joined/valid-until table, address, signature line.
+4. COLOURFUL BUTTONS (index.html + admin.html): the golden buttons are now a flowing gold > orange > pink > violet > blue gradient with a light sweep; ordinary buttons have glass faces with a rainbow rim, each in a different colour; delete buttons are coral-red; active menu items and tabs are colourful too. Respects "animations off" and phone "reduce motion".
+5. PUBLISH database_rules.json again (new "userCards" node). Without it the new form cannot save the details.
+6. Upload index.html, admin.html, database_rules.json (and the other files), then close and reopen the app (twice if the old look shows).
+7. Note: the new user is created with the Firebase email/password sign-in, so it must be enabled (it already is for the app). The admin stays signed in while the account is created.
+
+=== v85b additions - MANAGER DASHBOARD + CASH HANDOVER RECEIVING (index.html) ===
+1. New page "Manager dashboard" (menu group "Manager", first in the menu). Shown to the Manager, Assistant Manager and Owner of a team book, and to the admin. A Manager lands on it once each time the app is opened.
+2. It shows: money in hand now, cash waiting to be received, received today / this month / in total, money in and out today, expense requests waiting (approve or reject right there), team activity today, and recently received cash. Quick buttons open New entry, Handovers, Requests, Team activity, Reports and Cash book. A red badge on the menu item counts what is waiting, and the Manager gets a pop-up when new cash is handed over.
+3. CASH HANDOVER now works in two steps. Anyone with the page (cashier, operator, delivery man, store keeper...) counts the cash and presses "Hand over to manager": it is saved as Waiting. The Manager (or Assistant Manager, Owner, admin) presses Receive, counts the cash, and confirms the amount. Only then is it counted as received and added to the manager's cash totals. If the counted amount differs, the difference is shown. The Manager can also reject with a reason. Nobody can receive their own handover. Every receive/reject is written to the activity log with name and time.
+4. Older handover records (before v85b) are kept and shown as "Old record"; they are not added to the received totals.
+5. Nothing to change in Firebase rules for this part. Upload index.html and reopen the app.
+
+=== v85c - one classic colour + serial menu (index.html, admin.html) ===
+1. Buttons are now ONE classic colour (royal blue, light to dark shade of the same colour) instead of rainbow. Delete buttons stay red. To change the colour, edit the 4 values --kb1, --kb2, --kb3, --kbs at the top of <style id="kfm-colourful"> in index.html and admin.html.
+2. Menu order: "Manager" (Manager dashboard) is now the FIRST group, then Overview, Setup, Daily work, New, Transactions, Shared with admin, My work, Journals, Ledgers, Documents, Reports, Smart tools, Advanced, Team, Business, Help, App. In "Shared with admin" the order is Cash handover, Expense requests, Customers & suppliers.
+3. The small step numbers beside the menu group names are removed (the order stays). The only number left is the red badge on Manager dashboard when cash or a request is waiting.
+4. Manager dashboard, Add user form and member card use the same blue colour.

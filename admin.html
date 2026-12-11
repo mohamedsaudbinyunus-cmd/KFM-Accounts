@@ -397,7 +397,7 @@ const $=id=>document.getElementById(id),qa=(s,r)=>[...(r||document).querySelecto
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAY=864e5;
 let auth,db,me=null,isAdmin=false,tab='overview',offs=[];
-const ST={profiles:{},subs:{},payments:{},admins:{},roles:{},config:{},adminAccess:{},presence:{}};
+const ST={profiles:{},userCards:{},subs:{},payments:{},admins:{},roles:{},config:{},adminAccess:{},presence:{}};
 let UI={pf:'pending',uf:'all',uq:'',pq:'',aq:'',an:0,ap:0,ac:false,as:0};
 try{const t=localStorage.getItem('kfm_admin_theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
 
@@ -413,9 +413,9 @@ function csv(name,rows){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'
 /* ---------- derived data ---------- */
 function users(){
   return Object.keys(ST.profiles).map(uid=>{
-    const p=ST.profiles[uid]||{},s=ST.subs[uid]||{},exp=Number(s.expiresAt)||0,adm=ST.admins[uid]===true;
+    const p=ST.profiles[uid]||{},c=ST.userCards[uid]||{},s=ST.subs[uid]||{},exp=Number(s.expiresAt)||0,adm=ST.admins[uid]===true;
     const st=adm?'admin':exp>Date.now()?'active':exp?'expired':'none';
-    return{uid,email:p.email||'',name:p.name||'',phone:p.phone||'',business:p.business||'',role:adm?'admin':(ST.roles[uid]||'none'),createdAt:p.createdAt||0,lastSeen:p.lastSeen||0,exp,st,adm}
+    return{uid,email:p.email||'',name:c.name||p.name||'',phone:c.phone||p.phone||'',photo:c.photo||'',memberNo:c.memberNo||'',business:p.business||'',role:adm?'admin':(ST.roles[uid]||'none'),createdAt:p.createdAt||0,lastSeen:p.lastSeen||0,exp,st,adm}
   });
 }
 function pays(){
@@ -542,15 +542,15 @@ function vRoles(){
 function vUsers(){
   let L=users().sort((a,b)=>b.createdAt-a.createdAt);
   if(UI.uf!=='all')L=L.filter(u=>u.st===UI.uf);
-  const qv=UI.uq.toLowerCase();if(qv)L=L.filter(u=>(u.email+' '+u.name+' '+u.phone+' '+u.business+' '+u.uid).toLowerCase().includes(qv));
+  const qv=UI.uq.toLowerCase();if(qv)L=L.filter(u=>(u.email+' '+u.name+' '+u.phone+' '+u.business+' '+u.uid+' '+u.memberNo).toLowerCase().includes(qv));
   $('view').innerHTML=`
   <div class="bar"><div class="seg" id="useg">${[['all','All'],['active','Active'],['expired','Expired'],['none','No plan'],['admin','Admins']].map(a=>`<button data-f="${a[0]}" class="${UI.uf===a[0]?'on':''}">${a[1]}</button>`).join('')}</div>
-   <input id="uq" type="search" placeholder="Search name, email, phone, business…" value="${esc(UI.uq)}"><button class="btn" id="ucsv">⇩ CSV</button></div>
+   <input id="uq" type="search" placeholder="Search name, email, phone, business…" value="${esc(UI.uq)}"><button class="btn" id="ucsv">⇩ CSV</button><button class="btn pri" data-addu="1">＋ Add user</button></div>
   <div class="tw card"><table><thead><tr><th>User</th><th>Contact</th><th>Joined</th><th>Last seen</th><th>Role</th><th>Plan</th><th>Valid until</th><th></th></tr></thead><tbody>
-  ${L.map(u=>`<tr><td><b>${esc(u.name||'—')}</b><small>${esc(u.email)}</small>${u.business?`<small>${esc(u.business)}</small>`:''}</td><td>${esc(u.phone||'—')}</td><td>${fd(u.createdAt)}</td><td>${ago(u.lastSeen)}</td><td>${roleSel(u)}</td><td>${uchip(u)}</td>
+  ${L.map(u=>`<tr><td><div class="uav-row"><span class="uav">${u.photo?`<img src="${esc(u.photo)}" alt="">`:esc((u.name||u.email||'?').trim().charAt(0).toUpperCase())}</span><div><b>${esc(u.name||'—')}</b>${u.memberNo?`<small>No. ${esc(u.memberNo)}</small>`:''}<small>${esc(u.email)}</small>${u.business?`<small>${esc(u.business)}</small>`:''}</div></div></td><td>${esc(u.phone||'—')}</td><td>${fd(u.createdAt)}</td><td>${ago(u.lastSeen)}</td><td>${roleSel(u)}</td><td>${uchip(u)}</td>
    <td>${u.adm?'Free (admin)':u.exp?fd(u.exp)+`<small>${u.exp>Date.now()?Math.ceil((u.exp-Date.now())/DAY)+' days left':'ended '+ago(u.exp)}</small>`:'—'}</td>
    <td><div class="acts">${u.adm?'':`<button class="btn sm" data-ex="${u.uid}|365">+1 year</button><button class="btn sm" data-ex="${u.uid}|ask">+ days…</button><button class="btn sm" data-ex="${u.uid}|set">Set date</button>${u.exp?`<button class="btn bad sm" data-ex="${u.uid}|revoke">Revoke</button>`:''}`}
-   <button class="btn sm" data-vd="${u.uid}">View data</button><button class="btn sm" data-adm="${u.uid}">${u.adm?'Remove admin':'Make admin'}</button></div></td></tr>`).join('')||'<tr><td colspan="8" class="empty">No users match.</td></tr>'}
+   <button class="btn sm" data-card="${u.uid}">🪪 Details &amp; card</button><button class="btn sm" data-vd="${u.uid}">View data</button><button class="btn sm" data-adm="${u.uid}">${u.adm?'Remove admin':'Make admin'}</button></div></td></tr>`).join('')||'<tr><td colspan="8" class="empty">No users match.</td></tr>'}
   </tbody></table></div>`;
   qa('#useg button').forEach(b=>b.onclick=()=>{UI.uf=b.dataset.f;render()});
   $('uq').oninput=e=>{UI.uq=e.target.value;const p=e.target.selectionStart;render();const i=$('uq');i.focus();i.setSelectionRange(p,p)};
@@ -729,7 +729,7 @@ function init(){
     }catch(e){$('dMsg').textContent='Could not check admin status: '+e.message+' — publish the rules from database.rules.json first.';$('dEmail').textContent=u.email;$('dUid').textContent=u.uid;show('denied');return}
     if(!isAdmin){$('dEmail').textContent=u.email||'';$('dUid').textContent=u.uid;show('denied');return}
     $('we').textContent=u.email;$('wa').textContent=(u.email||'A')[0].toUpperCase();show('app');
-    ['profiles','subs','payments','admins','roles','config','adminAccess','presence'].forEach(k=>sub(k,k));
+    ['profiles','subs','payments','admins','roles','config','adminAccess','presence','userCards'].forEach(k=>sub(k,k));
     render();
   });
   $('authForm').addEventListener('submit',async e=>{e.preventDefault();$('gerr').textContent='';$('go').disabled=true;try{await auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value)}catch(x){$('gerr').textContent=x.code==='auth/invalid-credential'||x.code==='auth/wrong-password'?'Wrong email or password.':(x.message||'Sign-in failed')}finally{$('go').disabled=false}});
@@ -1982,5 +1982,226 @@ setInterval(function(){try{attach();syncDir()}catch(e){}},2000);
 })();
 </script>
 
+
+<style id="kfm-adduser-css">
+/* ===== KFM v85: Add user + member card ===== */
+.uav-row{display:flex;align-items:center;gap:11px}
+.uav{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:16px;color:#fff;background:linear-gradient(135deg,#4283e6,#153a7c);overflow:hidden;box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px rgba(31,79,163,.45)}
+.uav img{width:100%;height:100%;object-fit:cover;display:block}
+.mdl-b.kwide{width:min(1040px,100%);max-height:94vh;overflow:auto;padding:0}
+.au-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 22px;background:linear-gradient(115deg,#1b2f5a,#24427f);color:#fff;border-radius:18px 18px 0 0}
+.au-head h3{color:#fff;font-size:18px;margin:0}
+.au-head small{display:block;opacity:.8;font-weight:500;margin-top:2px}
+.au-x{border:0;background:#ffffff26;color:#fff;width:34px;height:34px;border-radius:50%;font-size:18px;line-height:1}
+.au-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;padding:20px 22px 24px;align-items:start}
+@media(max-width:860px){.au-body{grid-template-columns:1fr;padding:16px}.au-prev{order:-1}}
+.au-sec{margin:0 0 16px;padding:14px;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--surface2) 70%,transparent)}
+.au-sec>h4{margin:0 0 11px;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+.au-sec>h4 i{font-style:normal;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;color:#fff;font-size:13px;background:linear-gradient(135deg,#4283e6,#153a7c)}
+.au-g{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:520px){.au-g{grid-template-columns:1fr}}
+.au-g .f.full{grid-column:1/-1}
+.au-g .f{margin-bottom:11px}
+.au-photo{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.au-ph{width:96px;height:120px;border-radius:14px;border:2px dashed color-mix(in srgb,var(--muted) 55%,transparent);display:grid;place-items:center;overflow:hidden;color:var(--muted);font-weight:800;font-size:12px;text-align:center;background:var(--surface)}
+.au-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.au-pbtn{display:flex;gap:8px;flex-wrap:wrap}
+.au-pbtn input[type=file]{display:none}
+.au-pw{display:flex;gap:8px}
+.au-pw input{flex:1}
+.au-prev{position:sticky;top:78px}
+.au-prev>h4{margin:0 0 10px;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.au-foot{position:sticky;bottom:0;z-index:3;display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;padding:13px 22px;background:var(--surface);border-top:1px solid var(--line);border-radius:0 0 18px 18px}
+.au-err{color:#e5484d;font-weight:700;font-size:13px;margin:0 22px 0;min-height:0}
+.au-done{padding:26px 22px;text-align:center}
+.au-done .big{font-size:46px}
+.au-cred{margin:14px auto;max-width:430px;text-align:left;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--surface2);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.7;word-break:break-all}
+/* ---- the card itself ---- */
+.kc{--kn:#1b2f5a;--ko:#ec5a0c;width:100%;max-width:760px;margin:0 auto;border-radius:16px;overflow:hidden;background:#fff;color:#1c2437;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali",sans-serif;box-shadow:0 14px 40px rgba(20,30,70,.22);border:1px solid #d9deea;container-type:inline-size}
+.kc *{box-sizing:border-box}
+.kc-top{display:flex;align-items:center;gap:4.2cqw;padding:3.6cqw 4cqw;background:linear-gradient(115deg,var(--kn),#2b3d77 70%,#4a3a99);color:#fff}
+.kc-logo{width:13cqw;height:13cqw;flex:0 0 13cqw;border-radius:50%;background:#fff;border:.9cqw solid var(--ko);display:grid;place-items:center;overflow:hidden}
+.kc-logo img{width:86%;height:86%;object-fit:contain}
+.kc-top b{display:block;font-size:5.6cqw;line-height:1.05;letter-spacing:.01em;font-weight:900;text-transform:uppercase}
+.kc-top span{display:block;font-size:2.6cqw;margin-top:.9cqw;font-weight:650;opacity:.95}
+.kc-top small{display:block;font-size:2cqw;margin-top:.5cqw;opacity:.75}
+.kc-band{background:linear-gradient(90deg,#f26a12,var(--ko));color:#fff;text-align:center;font-weight:900;letter-spacing:.06em;text-transform:uppercase;font-size:3.1cqw;padding:1.7cqw 2cqw}
+.kc-mid{display:grid;grid-template-columns:1fr 24cqw;gap:3cqw;padding:3cqw 4cqw 2cqw;align-items:start}
+.kc-rows{display:grid;gap:.9cqw}
+.kc-r{display:grid;grid-template-columns:27% 1fr;border:1px solid #e5e9f2;border-radius:1.4cqw;overflow:hidden;background:#fff}
+.kc-r>span{background:#eef2fa;font-weight:800;font-size:2.5cqw;padding:1.5cqw 2cqw;color:#1c2a4d}
+.kc-r>em{font-style:normal;font-size:2.8cqw;padding:1.5cqw 2cqw;font-weight:650;min-height:5.9cqw;overflow-wrap:anywhere}
+.kc-r.no>em{color:var(--ko);font-weight:900;letter-spacing:.04em}
+.kc-ph{border:.5cqw solid var(--kn);border-radius:1.2cqw;aspect-ratio:4/5;background:#f1f4fb;display:grid;place-items:center;color:#7a859f;font-weight:900;letter-spacing:.08em;font-size:2.6cqw;overflow:hidden;outline:.35cqw dashed #b8c1d9;outline-offset:-1.3cqw}
+.kc-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.kc-tb{margin:1cqw 4cqw 0;border-radius:1.2cqw;overflow:hidden;border:1px solid #e5e9f2}
+.kc-tb .h,.kc-tb .v{display:grid;grid-template-columns:1fr 1.6fr 1fr 1fr 1fr}
+.kc-tb .h b{background:var(--kn);color:#fff;font-size:2.3cqw;padding:1.3cqw 1.8cqw;font-weight:800}
+.kc-tb .v span{font-size:2.3cqw;padding:1.5cqw 1.8cqw;font-weight:600;border-right:1px solid #edf0f6;overflow-wrap:anywhere;min-height:5.2cqw}
+.kc-tb .w{padding:1.4cqw 1.8cqw;font-size:2.3cqw;border-top:1px solid #edf0f6;background:#fafbfe}
+.kc-tb .w b{color:#1c2a4d}
+.kc-ft{display:flex;justify-content:space-between;align-items:flex-end;gap:3cqw;padding:2.2cqw 4cqw 3cqw;font-size:2.1cqw;color:#5a6580}
+.kc-sg{text-align:center;min-width:24cqw}
+.kc-sg i{display:block;border-top:1px solid #1c2a4d;margin-bottom:.6cqw}
+@media print{body{margin:0}.kc{box-shadow:none;max-width:none}}
+</style>
+<style id="kfm-colourful">
+/* ===== KFM v85c: classic ONE-colour buttons (change --kb1/--kb2/--kb3/--kbs to recolour) ===== */
+:root{--kb1:#4283e6;--kb2:#1f4fa3;--kb3:#153a7c;--kbs:31,79,163}
+@keyframes kfmShine{0%{transform:translateX(-120%) skewX(-18deg)}60%,100%{transform:translateX(220%) skewX(-18deg)}}
+html:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) :is(.btn.pri,.btn.primary,.btn.pri.sm,.side .nav.on,.tabs button.on,.seg button.on),
+html:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] #gate :is(.btn.pri,.btn.primary,button[type=submit]){background-image:linear-gradient(135deg,var(--kb1),var(--kb2) 58%,var(--kb3))!important;background-size:100% 100%!important;background-color:var(--kb2)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 1px 1px rgba(0,0,0,.22);border-color:transparent!important;box-shadow:0 8px 20px rgba(var(--kbs),.28),0 1px 0 rgba(255,255,255,.28) inset!important;position:relative;overflow:hidden}
+html:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) :is(.btn.primary,button.primary,.btn.pri)::after{content:"";position:absolute;inset:0 auto 0 0;width:34%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-120%) skewX(-18deg);animation:kfmShine 4.5s ease-in-out infinite;pointer-events:none}
+@media(hover:hover){html:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) :is(.btn.pri,.btn.primary,.btn.pri.sm,.side .nav.on,.tabs button.on,.seg button.on):hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 12px 26px rgba(var(--kbs),.38),0 1px 0 rgba(255,255,255,.3) inset!important}}
+html:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) .btn:not(.primary):not(.pri):not(.primary):not(.bad){color:var(--text)!important;font-weight:700;border:1.4px solid rgba(var(--kbs),.55)!important;background:var(--surface)!important;transition:transform .16s,box-shadow .2s,background .2s}
+@media(hover:hover){html:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) .btn:not(.primary):not(.pri):not(.primary):not(.bad):hover{background:rgba(var(--kbs),.10)!important;border-color:rgb(var(--kbs))!important;transform:translateY(-1px);box-shadow:0 8px 18px rgba(var(--kbs),.18)!important}}
+html:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) .btn:is(.danger,.bad){border:1.4px solid #c8323d!important;color:#c8323d!important;font-weight:750;background:var(--surface)!important}
+@media(hover:hover){html:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) .btn:is(.danger,.bad):hover{background:#c8323d!important;color:#fff!important}}
+html:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) :is(#k25Fab,.fab){background-image:linear-gradient(135deg,var(--kb1),var(--kb3))!important;color:#fff!important}
+@media(prefers-reduced-motion:reduce){.btn.primary::after,button.primary::after,.btn.pri::after{display:none!important}}
+html:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) .nav.on i{color:#fff!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body:has(#app:not(.hide)) .bd{background:#c8323d!important;color:#fff!important}
+</style>
+<script id="kfm-adduser">
+/* ===== KFM v85: Add user (photo, DOB, details) + printable member card ===== */
+(function(){
+'use strict';
+var BLOOD=['','A+','A-','B+','B-','AB+','AB-','O+','O-'];
+var GENDER=[['','Select'],['Male','Male'],['Female','Female'],['Other','Other']];
+var CARD_CSS=null;
+function e(s){return esc(s)}
+function today(){return new Date().toISOString().slice(0,10)}
+function fmtD(v){if(!v)return '';var d=new Date(v+'T00:00:00');return isNaN(d)?e(v):d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}
+function age(v){if(!v)return '';var b=new Date(v+'T00:00:00');if(isNaN(b))return '';var n=new Date(),a=n.getFullYear()-b.getFullYear(),m=n.getMonth()-b.getMonth();if(m<0||(m===0&&n.getDate()<b.getDate()))a--;return a>=0&&a<130?a:''}
+function roleName(k){return (ROLES[k]||{}).n||k||''}
+function nextNo(){var mx=10000;Object.keys(ST.userCards||{}).forEach(function(k){var n=parseInt(String((ST.userCards[k]||{}).memberNo||'').replace(/\D/g,''),10);if(n>mx)mx=n});return String(mx+1)}
+function logoURL(){try{return new URL('kfm-user-logo.png',location.href).href}catch(x){return 'kfm-user-logo.png'}}
+function genPw(){var c='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789',o='',a=new Uint32Array(10);(window.crypto||window.msCrypto).getRandomValues(a);for(var i=0;i<10;i++)o+=c[a[i]%c.length];return o}
+
+/* ---------- the card (used for the live preview AND for printing) ---------- */
+function cardHTML(d){
+  var A=age(d.dob),dob=d.dob?fmtD(d.dob)+(A!==''?' ('+A+' yrs)':''):'';
+  var photo=d.photo?'<img src="'+e(d.photo)+'" alt="">':'PHOTO';
+  var valid=d.valid?fmtD(d.valid):'';
+  return '<div class="kc"><div class="kc-top"><div class="kc-logo"><img src="'+e(logoURL())+'" alt=""></div><div><b>Kangaroo Fresh Mart</b><span>KFM Accounts &bull; Team &amp; Member Card</span><small>'+e(d.business||'Kangaroo Fresh Mart')+'</small></div></div>'
+  +'<div class="kc-band">Identity Card &bull; '+e(roleName(d.role)||'Member')+'</div>'
+  +'<div class="kc-mid"><div class="kc-rows">'
+  +'<div class="kc-r no"><span>Member No.</span><em>'+e(d.memberNo||'—')+'</em></div>'
+  +'<div class="kc-r"><span>Name</span><em>'+e(d.name||'')+'</em></div>'
+  +'<div class="kc-r"><span>Father’s Name</span><em>'+e(d.fatherName||'')+'</em></div>'
+  +'<div class="kc-r"><span>Role</span><em>'+e(roleName(d.role))+(d.dept?' &middot; '+e(d.dept):'')+'</em></div>'
+  +'<div class="kc-r"><span>Date of Birth</span><em>'+dob+'</em></div></div>'
+  +'<div class="kc-ph">'+photo+'</div></div>'
+  +'<div class="kc-tb"><div class="h"><b>Phone</b><b>Email</b><b>Blood</b><b>Joined</b><b>Valid until</b></div>'
+  +'<div class="v"><span>'+e(d.phone||'')+'</span><span>'+e(d.email||'')+'</span><span>'+e(d.blood||'')+'</span><span>'+fmtD(d.joinDate)+'</span><span>'+valid+'</span></div>'
+  +'<div class="w"><b>Address:</b> '+e(d.address||'')+(d.emName||d.emPhone?' &nbsp;&bull;&nbsp; <b>Emergency:</b> '+e(d.emName||'')+' '+e(d.emPhone||''):'')+'</div></div>'
+  +'<div class="kc-ft"><span>&bull; Carry this card daily &bull; Keep it safe &bull; Report loss to the admin</span><div class="kc-sg"><i></i>Authorised signature</div></div></div>';
+}
+function cssText(){
+  if(CARD_CSS!==null)return CARD_CSS;
+  var st=document.getElementById('kfm-adduser-css');CARD_CSS=st?st.textContent:'';return CARD_CSS}
+function printCards(list){
+  var w=window.open('','_blank');if(!w){toast('Allow pop-ups to print the card.');return}
+  var body=list.map(function(d){return '<div class="pg">'+cardHTML(d)+'</div>'}).join('');
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Member card</title><style>'+cssText()+'html,body{background:#fff;margin:0}body{padding:14px}.pg{max-width:760px;margin:0 auto 16px;page-break-inside:avoid;break-inside:avoid}.kc{box-shadow:none}@page{size:A4;margin:10mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>'+body+'</body></html>');
+  w.document.close();
+  var go=function(){try{w.focus();w.print()}catch(x){}};
+  var imgs=[].slice.call(w.document.images),left=imgs.length;
+  if(!left){setTimeout(go,250);return}
+  var done=function(){if(--left<=0)setTimeout(go,150)};imgs.forEach(function(i){if(i.complete)done();else{i.onload=done;i.onerror=done}});
+  setTimeout(go,3500);
+}
+
+/* ---------- photo: pick -> centre-crop 4:5 -> small JPEG ---------- */
+function shrink(file){return new Promise(function(res,rej){
+  if(!file||!/^image\//.test(file.type))return rej(new Error('Choose an image file.'));
+  var fr=new FileReader();fr.onerror=function(){rej(new Error('Could not read the photo.'))};
+  fr.onload=function(){var im=new Image();im.onerror=function(){rej(new Error('Could not use this photo.'))};
+   im.onload=function(){var W=240,H=300,r=W/H,sw=im.width,sh=im.height,cw=sw,ch=sw/r;if(ch>sh){ch=sh;cw=sh*r}
+    var sx=(sw-cw)/2,sy=Math.max(0,(sh-ch)/2.6),c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,sx,sy,cw,ch,0,0,W,H);
+    var q=.85,out=c.toDataURL('image/jpeg',q);while(out.length>70000&&q>.4){q-=.1;out=c.toDataURL('image/jpeg',q)}res(out)};
+   im.src=fr.result};fr.readAsDataURL(file)})}
+
+/* ---------- the form ---------- */
+function field(id,label,val,attrs,cls){return '<div class="f'+(cls?' '+cls:'')+'"><label for="'+id+'">'+label+'</label><input id="'+id+'" value="'+e(val||'')+'" '+(attrs||'')+'></div>'}
+function sel(id,label,opts,val,cls){return '<div class="f'+(cls?' '+cls:'')+'"><label for="'+id+'">'+label+'</label><select id="'+id+'">'+opts.map(function(o){var v=Array.isArray(o)?o[0]:o,t=Array.isArray(o)?o[1]:(o||'—');return '<option value="'+e(v)+'"'+(v===val?' selected':'')+'>'+e(t)+'</option>'}).join('')+'</select></div>'}
+function sec(ico,title,inner){return '<div class="au-sec"><h4><i>'+ico+'</i>'+title+'</h4>'+inner+'</div>'}
+
+function openForm(uid){
+  var edit=!!uid,u=edit?(users().filter(function(x){return x.uid===uid})[0]||null):null;
+  if(edit&&!u){toast('User not found');return}
+  var c=edit?(ST.userCards[uid]||{}):{},p=edit?(ST.profiles[uid]||{}):{};
+  var D={photo:c.photo||'',name:c.name||p.name||'',fatherName:c.fatherName||'',motherName:c.motherName||'',dob:c.dob||'',gender:c.gender||'',blood:c.blood||'',idNo:c.idNo||'',
+   phone:c.phone||p.phone||'',email:edit?(p.email||c.email||''):'',address:c.address||'',emName:c.emName||'',emPhone:c.emPhone||'',
+   role:edit?(u.adm?'admin':(ST.roles[uid]||'')):'cashier',memberNo:c.memberNo||(edit?'':nextNo()),dept:c.dept||'',joinDate:c.joinDate||(edit&&p.createdAt?new Date(p.createdAt).toISOString().slice(0,10):today()),note:c.note||'',business:p.business||''};
+  var roleOpts=Object.keys(ROLES).filter(function(k){return k!=='admin'&&k!=='none'}).map(function(k){return [k,ROLES[k].n]});
+  roleOpts.unshift(['','— No role (own books only)']);
+  var roleCtl=(edit&&u.adm)?'<div class="f"><label>Role</label><input value="Admin" disabled></div>':sel('au_role','Role / designation',roleOpts,D.role);
+  var html='<div class="au-head"><div><h3>'+(edit?'Details &amp; member card':'Add a new user')+'</h3><small>'+(edit?e(D.name||D.email):'Creates the login, role and member card in one go')+'</small></div><button class="au-x" type="button" data-mc="1" aria-label="Close">✕</button></div>'
+  +'<div id="auMain"><div class="au-body"><div>'
+  +sec('📷','Photo','<div class="au-photo"><div class="au-ph" id="auPh">'+(D.photo?'<img src="'+e(D.photo)+'" alt="">':'PHOTO<br>4 : 5')+'</div><div><div class="au-pbtn"><label class="btn sm" style="cursor:pointer">🖼 Upload<input type="file" id="auFile" accept="image/*"></label><label class="btn sm" style="cursor:pointer">📸 Camera<input type="file" id="auCam" accept="image/*" capture="user"></label><button type="button" class="btn sm bad" id="auPhX">Remove</button></div><small style="color:var(--muted);display:block;margin-top:8px">The photo is cropped to ID size and kept small.</small></div></div>')
+  +sec('🪪','Personal details','<div class="au-g">'+field('au_name','Full name *',D.name,'maxlength="120" autocomplete="off"','full')+field('au_father','Father’s name',D.fatherName,'maxlength="120"')+field('au_mother','Mother’s name',D.motherName,'maxlength="120"')
+   +field('au_dob','Date of birth',D.dob,'type="date" max="'+today()+'"')+sel('au_gender','Gender',GENDER,D.gender)+sel('au_blood','Blood group',BLOOD,D.blood)+field('au_idno','National ID / other ID no.',D.idNo,'maxlength="60"')+'</div>')
+  +sec('☎','Contact','<div class="au-g">'+field('au_phone','Phone',D.phone,'type="tel" maxlength="40"')+(edit?field('au_email','Email (login)',D.email,'disabled'):field('au_email','Email (used to sign in) *','','type="email" maxlength="200" autocomplete="off"'))+field('au_addr','Address',D.address,'maxlength="300"','full')+field('au_emn','Emergency contact name',D.emName,'maxlength="120"')+field('au_emp','Emergency contact phone',D.emPhone,'type="tel" maxlength="40"')+'</div>')
+  +sec('💼','Work','<div class="au-g">'+roleCtl+field('au_no','Member / employee no.',D.memberNo,'maxlength="30"')+field('au_dept','Department / title',D.dept,'maxlength="80"')+field('au_join','Joining date',D.joinDate,'type="date"')
+   +(edit?'':field('au_days','Access valid for (days, 0 = none)','365','type="number" min="0" max="3650"'))+field('au_note','Note',D.note,'maxlength="400"','full')+'</div>')
+  +(edit?'':sec('🔑','Login password','<div class="f"><label for="au_pw">Password * (at least 6 characters)</label><div class="au-pw"><input id="au_pw" type="text" autocomplete="new-password" maxlength="60" value="'+e(genPw())+'"><button type="button" class="btn" id="auGen">🎲 New</button></div></div><small style="color:var(--muted)">You will see the login details after creating, so you can share them.</small>'))
+  +'</div><div class="au-prev"><h4>Live card preview</h4><div id="auCard"></div></div></div>'
+  +'<div class="au-err" id="auErr"></div><div class="au-foot"><button class="btn" type="button" data-mc="1">Cancel</button><button class="btn" type="button" id="auPrint">🖨 Print card</button><button class="btn pri" type="button" id="auSave">'+(edit?'Save details':'Create user')+'</button></div></div>';
+  var m=mdl(html);m.querySelector('.mdl-b').classList.add('kwide');
+  var $q=function(id){return m.querySelector('#'+id)},val=function(id){var x=$q(id);return x?String(x.value||'').trim():''};
+  function gather(){var rk=$q('au_role')?val('au_role'):D.role;var days=$q('au_days')?Number(val('au_days')):0;var valid='';
+    if(edit){var s=ST.subs[uid]||{};if(s.expiresAt)valid=new Date(Number(s.expiresAt)).toISOString().slice(0,10)}else if(days>0)valid=new Date(Date.now()+days*864e5).toISOString().slice(0,10);
+    return {photo:D.photo,name:val('au_name'),fatherName:val('au_father'),motherName:val('au_mother'),dob:val('au_dob'),gender:val('au_gender'),blood:val('au_blood'),idNo:val('au_idno'),phone:val('au_phone'),email:edit?D.email:val('au_email').toLowerCase(),address:val('au_addr'),emName:val('au_emn'),emPhone:val('au_emp'),role:rk,memberNo:val('au_no'),dept:val('au_dept'),joinDate:val('au_join'),note:val('au_note'),valid:valid,business:D.business}}
+  function paint(){$q('auCard').innerHTML=cardHTML(gather());var ph=$q('auPh');ph.innerHTML=D.photo?'<img src="'+e(D.photo)+'" alt="">':'PHOTO<br>4 : 5'}
+  paint();m.addEventListener('input',paint);m.addEventListener('change',paint);
+  function pick(inp){inp.onchange=function(){var f=inp.files&&inp.files[0];if(!f)return;shrink(f).then(function(d){D.photo=d;paint()}).catch(function(x){toast(x.message)});inp.value=''}}
+  pick($q('auFile'));pick($q('auCam'));$q('auPhX').onclick=function(){D.photo='';paint()};
+  if($q('auGen'))$q('auGen').onclick=function(){$q('au_pw').value=genPw()};
+  $q('auPrint').onclick=function(){printCards([gather()])};
+  var err=function(t){$q('auErr').textContent=t||''};
+  function toRecord(g){var o={name:g.name,updatedAt:Date.now()};['photo','fatherName','motherName','dob','gender','blood','idNo','phone','email','address','emName','emPhone','memberNo','dept','joinDate','note'].forEach(function(k){if(g[k])o[k]=g[k]});return o}
+  function check(g){if(!g.name)return 'Please enter the full name.';if(g.dob&&g.dob>today())return 'Date of birth cannot be in the future.';if(!edit){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g.email))return 'Enter a valid email address.';if(val('au_pw').length<6)return 'The password needs at least 6 characters.'}return ''}
+  var busy=false;
+  $q('auSave').onclick=async function(){
+    if(busy)return;var g=gather(),bad=check(g);if(bad){err(bad);return}err('');busy=true;var btn=$q('auSave'),old=btn.textContent;btn.disabled=true;btn.textContent='Saving…';
+    try{
+      if(edit){
+        var up={};up['userCards/'+uid]=toRecord(g);
+        if(!(u&&u.adm)){var cur=ST.roles[uid]||'';if(g.role!==cur)up['roles/'+uid]=g.role||null}
+        await db.ref().update(up);toast('Details saved ✓');m.remove();return}
+      var pw=val('au_pw'),days=Number(val('au_days'))||0,app2=null,uid2;
+      try{
+        app2=firebase.apps.filter(function(a){return a.name==='kfm-create'})[0]||firebase.initializeApp(FB,'kfm-create');
+        var a2=app2.auth();try{await a2.setPersistence(firebase.auth.Auth.Persistence.NONE)}catch(x){}
+        var cr=await a2.createUserWithEmailAndPassword(g.email,pw);uid2=cr.user.uid;
+        await app2.database().ref('profiles/'+uid2).set({createdAt:firebase.database.ServerValue.TIMESTAMP,email:g.email,name:g.name,phone:g.phone||'',business:''});
+      }finally{try{if(app2)await app2.auth().signOut()}catch(x){}}
+      var up2={};up2['userCards/'+uid2]=toRecord(g);if(g.role)up2['roles/'+uid2]=g.role;
+      if(days>0)up2['subs/'+uid2]={expiresAt:Date.now()+days*864e5,plan:'yearly',updatedAt:Date.now(),note:('Added by admin: '+days+' days').slice(0,300)};
+      await db.ref().update(up2);
+      showDone(g,pw,days);
+    }catch(x){
+      var c2=x&&x.code||'';
+      err(c2==='auth/email-already-in-use'?'This email already has an account. Find the user in the list and press “Details & card” to add their photo and details.':c2==='auth/weak-password'?'The password is too weak. Use at least 6 characters.':c2==='auth/invalid-email'?'This email address is not valid.':(c2==='auth/operation-not-allowed'?'Email sign-up is switched off in Firebase Authentication.':'Could not save: '+((x&&x.message)||x)));
+      btn.disabled=false;btn.textContent=old;busy=false;return}
+    busy=false;
+  };
+  function showDone(g,pw,days){
+    var site=location.href.replace(/admin\.html.*$/,'index.html'),txt='KFM Accounts login\nName: '+g.name+'\nSite: '+site+'\nEmail: '+g.email+'\nPassword: '+pw;
+    $q('auMain').innerHTML='<div class="au-done"><div class="big">🎉</div><h3>'+e(g.name)+' is ready</h3><p class="sub">Account, role'+(days>0?', '+days+' days of access':'')+' and member card are saved.</p><div class="au-cred">Site: '+e(site)+'<br>Email: '+e(g.email)+'<br>Password: '+e(pw)+'</div><div style="display:flex;gap:9px;justify-content:center;flex-wrap:wrap"><button class="btn" id="auCopy">📋 Copy login details</button><button class="btn" id="auPr2">🖨 Print card</button><button class="btn pri" data-mc="1">Done</button></div><p class="sub" style="margin-top:12px">Ask them to change the password after the first sign-in.</p></div>';
+    $q('auCopy').onclick=function(){try{navigator.clipboard.writeText(txt);toast('Copied ✓')}catch(x){prompt('Copy:',txt)}};
+    $q('auPr2').onclick=function(){printCards([g])};
+  }
+}
+
+/* card for an existing user straight from the list */
+document.addEventListener('click',function(ev){
+  var a=ev.target.closest&&ev.target.closest('[data-addu]');if(a){ev.preventDefault();if(isAdmin)openForm(null);return}
+  var b=ev.target.closest&&ev.target.closest('[data-card]');if(b){ev.preventDefault();if(isAdmin)openForm(b.dataset.card)}
+});
+window.kfmUserCard={open:openForm,print:printCards,html:cardHTML};
+})();
+</script>
 </body>
 </html>

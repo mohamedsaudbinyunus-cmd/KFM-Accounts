@@ -9679,15 +9679,37 @@ function contacts(el){
  G('cQ').oninput=function(){el._q=this.value;var p=this.selectionStart;contacts(el);var i=G('cQ');i.focus();i.setSelectionRange(p,p)};
  el.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){if(!confirm(T('Delete this contact?','মুছবেন?')))return;extra.xcontacts=list('xcontacts').filter(function(x){return x.id!==b.dataset.del});store();contacts(el)}});
 }
-/* ---- 2. Cash handover ---- */
+/* ---- 2. Cash handover: the person hands the cash over, the MANAGER receives it, then it is added ---- */
+function mgrRole(){var S=team();return S.mode==='seat'?(S.role==='manager'||S.role==='assistantmgr'||S.role==='owner'):true}
+function isOwnHv(x){var S=team();return S.mode==='seat'&&x.by&&x.by.uid&&x.by.uid===S.uid}
+function rnd(n){return Math.round((Number(n)||0)*100)/100}
+function logHv(a,x,amt){try{(extra.log=extra.log||[]).push({t:Date.now(),op:who().name,a:a,d:(x.by?x.by.name:'')+' · '+(x.date||''),m:amt})}catch(e){}}
+function hvReceive(id,done){var x=list('xhandover').filter(function(y){return y.id===id})[0];if(!x||x.status!=='pending')return;
+ if(!mgrRole()){toast(T('Only the manager can receive cash.','শুধু ম্যানেজার ক্যাশ গ্রহণ করতে পারবেন।'));return}
+ if(isOwnHv(x)){toast(T('You cannot receive your own handover.','নিজের হস্তান্তর নিজে গ্রহণ করা যাবে না।'));return}
+ var a=prompt(T('Count the cash you are receiving from ','যে ক্যাশ গ্রহণ করছেন তা গুনে লিখুন — ')+(x.by?x.by.name:'')+' ('+money(x.cash)+'):',x.cash);if(a===null)return;a=Number(a);
+ if(!isFinite(a)||a<0){toast(T('Enter the cash you counted.','গোনা ক্যাশের পরিমাণ লিখুন।'));return}
+ x.status='received';x.recvAmt=rnd(a);x.recv=who();logHv('Cash received',x,x.recvAmt);store();
+ toast(rnd(a)===rnd(x.cash)?T('Cash received and added ✓','ক্যাশ গ্রহণ করা হয়েছে এবং যোগ হয়েছে ✓'):T('Received with a difference: ','পার্থক্যসহ গ্রহণ: ')+money(rnd(a)-rnd(x.cash)));
+ if(done)done()}
+function hvReject(id,done){var x=list('xhandover').filter(function(y){return y.id===id})[0];if(!x||x.status!=='pending')return;
+ if(!mgrRole()){toast(T('Only the manager can reject.','শুধু ম্যানেজার বাতিল করতে পারবেন।'));return}
+ var r=prompt(T('Why are you rejecting this handover? (optional)','বাতিলের কারণ (ঐচ্ছিক)'),'');if(r===null)return;
+ x.status='rejected';x.recv=who();x.reason=String(r||'').slice(0,160);logHv('Cash rejected',x,x.cash);store();toast(T('Handover rejected.','হস্তান্তর বাতিল।'));if(done)done()}
+window.kfmCash={receive:hvReceive,reject:hvReject,canReceive:mgrRole,mine:isOwnHv};
+function hvChip(x){var s=x.status;return s==='received'?'<span class="kx-chip ok">'+T('Received','গ্রহণ করা হয়েছে')+'</span>':s==='rejected'?'<span class="kx-chip no">'+T('Rejected','বাতিল')+'</span>':s==='pending'?'<span class="kx-chip">⏳ '+T('Waiting for manager','ম্যানেজারের অপেক্ষায়')+'</span>':'<span class="kx-chip">'+T('Old record','পুরনো রেকর্ড')+'</span>'}
 function handover(el){
- var L=list('xhandover').slice().sort(function(a,b){return (b.by&&b.by.at||0)-(a.by&&a.by.at||0)}),can=perm()[1],today=new Date().toISOString().slice(0,10);
+ var L=list('xhandover').slice().sort(function(a,b){return (b.by&&b.by.at||0)-(a.by&&a.by.at||0)}),can=perm()[1],today=new Date().toISOString().slice(0,10),rcv=mgrRole();
  var books=0;try{books=['ca','ba','bk','ng','sv'].reduce(function(s,k){return s+Number(total(k)||0)},0)}catch(e){}
- el.innerHTML=FORM+head(T('Cash handover','ক্যাশ হস্তান্তর'),T('Count the cash at the end of a shift. The difference from the books is shown for the admin.','শিফট শেষে ক্যাশ গুনে লিখুন। হিসাবের সাথে পার্থক্য অ্যাডমিন দেখবেন।'),
-  '<div class="kx-grid"><div class="kx-stat"><small>'+T('Money in the books now','হিসাবে এখন টাকা')+'</small><b>'+money(books)+'</b></div></div><div class="kx-form">'+field('hDate',T('Date','তারিখ'),'date','',today)+field('hCash',T('Cash counted','গোনা ক্যাশ'),'number','0')+field('hNote',T('Note','নোট'))+'</div><div class="kx-tools"><button class="btn primary" data-save type="button">'+T('Submit handover','জমা দিন')+'</button></div>'+
-  (L.length?L.slice(0,60).map(function(x){var d=Math.round((x.cash-x.books)*100)/100;return '<div class="kx-row"><span><b>'+E(x.date)+'</b> · '+money(x.cash)+'<small>'+T('Books','হিসাব')+': '+money(x.books)+' · '+T('Difference','পার্থক্য')+': <b class="'+(d===0?'kx-in':'kx-out')+'">'+(d>0?'+':'')+money(d)+'</b>'+(x.note?' · '+E(x.note):'')+'</small><small>'+by(x)+'</small></span>'+(can?'<button class="btn" data-del="'+x.id+'" type="button">'+T('Delete','মুছুন')+'</button>':'')+'</div>'}).join(''):'<p class="muted">'+T('No handovers yet.','কোনো হস্তান্তর নেই।')+'</p>')+'</div>');
+ var pend=L.filter(function(x){return x.status==='pending'}),got=L.filter(function(x){return x.status==='received'});
+ var gotSum=got.reduce(function(s,x){return s+(Number(x.recvAmt!=null?x.recvAmt:x.cash)||0)},0);
+ el.innerHTML=FORM+head(T('Cash handover','ক্যাশ হস্তান্তর'),T('Count your cash and hand it to the manager. It is added only after the manager receives it.','ক্যাশ গুনে ম্যানেজারকে দিন। ম্যানেজার গ্রহণ করলেই তা যোগ হবে।'),
+  '<div class="kx-grid"><div class="kx-stat"><small>'+T('Money in the books now','হিসাবে এখন টাকা')+'</small><b>'+money(books)+'</b></div><div class="kx-stat"><small>'+T('Waiting for the manager','ম্যানেজারের অপেক্ষায়')+'</small><b>'+pend.length+' · '+money(pend.reduce(function(s,x){return s+x.cash},0))+'</b></div><div class="kx-stat"><small>'+T('Received by the manager','ম্যানেজার গ্রহণ করেছেন')+'</small><b>'+money(gotSum)+'</b></div></div><div class="kx-form">'+field('hDate',T('Date','তারিখ'),'date','',today)+field('hCash',T('Cash counted and handed over','গোনা ও হস্তান্তরের ক্যাশ'),'number','0')+field('hNote',T('Note','নোট'))+'</div><div class="kx-tools"><button class="btn primary" data-save type="button">'+T('Hand over to manager','ম্যানেজারকে হস্তান্তর')+'</button></div>'+
+  (L.length?L.slice(0,60).map(function(x){var d=Math.round((x.cash-x.books)*100)/100,rd=x.status==='received'&&x.recvAmt!=null?rnd(x.recvAmt-x.cash):0;return '<div class="kx-row"><span><b>'+E(x.date)+'</b> · '+money(x.cash)+' '+hvChip(x)+'<small>'+T('Books','হিসাব')+': '+money(x.books)+' · '+T('Difference','পার্থক্য')+': <b class="'+(d===0?'kx-in':'kx-out')+'">'+(d>0?'+':'')+money(d)+'</b>'+(x.note?' · '+E(x.note):'')+'</small><small>'+by(x)+'</small>'+(x.recv?'<small>'+(x.status==='rejected'?T('Rejected by ','বাতিল করেছেন: '):T('Received by ','গ্রহণ করেছেন: '))+E(x.recv.name)+' · '+ago(x.recv.at)+(x.status==='received'?' · '+money(x.recvAmt):'')+(rd?' · <b class="kx-out">'+T('Difference','পার্থক্য')+' '+(rd>0?'+':'')+money(rd)+'</b>':'')+(x.reason?' · '+E(x.reason):'')+'</small>':'')+'</span><span>'+(rcv&&x.status==='pending'&&!isOwnHv(x)?'<button class="btn primary" data-rcv="'+x.id+'" type="button">✓ '+T('Receive','গ্রহণ')+'</button> <button class="btn" data-rej="'+x.id+'" type="button">✕</button> ':'')+((can||(isOwnHv(x)&&x.status==='pending'))?'<button class="btn" data-del="'+x.id+'" type="button">'+T('Delete','মুছুন')+'</button>':'')+'</span></div>'}).join(''):'<p class="muted">'+T('No handovers yet.','কোনো হস্তান্তর নেই।')+'</p>')+'</div>');
  addBtnState(el);
- var s=el.querySelector('[data-save]');if(s)s.onclick=function(){var c=Number(G('hCash').value);if(!isFinite(c)||G('hCash').value===''||c<0){toast(T('Enter the counted cash.','গোনা ক্যাশ লিখুন।'));return}list('xhandover').push({id:newId(),date:G('hDate').value||today,cash:Math.round(c*100)/100,books:Math.round(books*100)/100,note:G('hNote').value.trim(),by:who()});store();handover(el)};
+ var s=el.querySelector('[data-save]');if(s)s.onclick=function(){var c=Number(G('hCash').value);if(!isFinite(c)||G('hCash').value===''||c<=0){toast(T('Enter the cash you are handing over.','হস্তান্তরের ক্যাশ লিখুন।'));return}list('xhandover').push({id:newId(),date:G('hDate').value||today,cash:rnd(c),books:rnd(books),note:G('hNote').value.trim(),status:'pending',to:'manager',by:who()});store();toast(T('Sent. Waiting for the manager to receive it.','পাঠানো হয়েছে। ম্যানেজারের গ্রহণের অপেক্ষায়।'));handover(el)};
+ el.querySelectorAll('[data-rcv]').forEach(function(b){b.onclick=function(){hvReceive(b.dataset.rcv,function(){handover(el)})}});
+ el.querySelectorAll('[data-rej]').forEach(function(b){b.onclick=function(){hvReject(b.dataset.rej,function(){handover(el)})}});
  el.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){if(!confirm(T('Delete?','মুছবেন?')))return;extra.xhandover=list('xhandover').filter(function(x){return x.id!==b.dataset.del});store();handover(el)}});
 }
 /* ---- 3. Expense requests (admin approves) ---- */
@@ -10684,7 +10706,7 @@ setInterval(function(){try{if(!G('sidebar')||!G('sidebar').querySelector('[data-
 #sidebar .nav-grp[data-g="khelp"].role-hidden:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){display:block!important}@media(max-width:900px){#sidebar .nav-grp[data-g="khelp"].role-hidden:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e){display:contents!important}}
 #sidebar .gs-scroll{counter-reset:kstep}
 #sidebar .gs-scroll>.nav-grp{counter-increment:kstep}
-#sidebar .gs-scroll>.nav-grp>.nav-label::before{content:attr(data-step);flex:none;display:inline-grid;place-items:center;width:20px;height:20px;margin-right:8px;border-radius:7px;font:800 11px/1 system-ui,sans-serif;letter-spacing:0;color:#2b1b12;background:linear-gradient(145deg,#f3cd8d,#d9a24f);box-shadow:0 2px 6px rgba(150,100,20,.25)}
+#sidebar .gs-scroll>.nav-grp>.nav-label::before{content:none!important;display:none!important;flex:none;place-items:center;width:20px;height:20px;margin-right:8px;border-radius:7px;font:800 11px/1 system-ui,sans-serif;letter-spacing:0;color:#2b1b12;background:linear-gradient(145deg,#f3cd8d,#d9a24f);box-shadow:0 2px 6px rgba(150,100,20,.25)}
 @media(max-width:900px){#sidebar .gs-scroll>.nav-grp>.nav-label{display:flex!important;align-items:center;padding:10px 6px 4px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.85}#sidebar .gs-scroll>.nav-grp>.nav-label::after{display:none}}
 #sidebar.rail .gs-scroll>.nav-grp>.nav-label::before,.k-rail #sidebar .gs-scroll>.nav-grp>.nav-label::before{margin-right:0}
 </style>
@@ -10694,7 +10716,7 @@ setInterval(function(){try{if(!G('sidebar')||!G('sidebar').querySelector('[data-
 if(window.__kfmSerial)return;window.__kfmSerial=1;
 var D=document;
 /* Step order of the menu groups (data-g values). 1 = first. */
-var ORDER=['ws','mg','daily','kfnew','ops','kfdata','kfmine','jr','lg','dc','st','smart','adv','team','bizgrp','khelp','ap'];
+var ORDER=['mgr','ws','mg','daily','kfnew','ops','kfdata','kfmine','jr','lg','dc','st','smart','adv','team','bizgrp','khelp','ap'];
 /* Page order inside a group (pages not listed keep their place after these). */
 var PAGES={
  ws:['dashboard','entry','webpage','datahub'],
@@ -10703,7 +10725,8 @@ var PAGES={
  jr:['journal','cashjournal','tbjournal','tbspecial','contra','adjusting','tbtree'],
  lg:['cashbook','ledger','subledger','gl','accounts','tbledger','chartofaccounts','ledgerclasses'],
  st:['trialbalance','balance','statements','caprev','cycle','tbreports','tbeq','tbfs','tbcap'],
- kfdata:['xcontacts','xhandover','xrequests'],
+ kfdata:['xhandover','xrequests','xcontacts'],
+ mgr:['mgrdash'],
  kfmine:['kfaccess','myentries','teamwork','expensemix'],
  bizgrp:['bizbuy','bizcenter','bizwork']
 };
@@ -10763,5 +10786,139 @@ setInterval(function(){try{var c=card();if(c&&!c.dataset.pc){c.dataset.pc='1';c.
 /* v84: admin's team members never see or open the Business pages (Business Pack / Owner Control Center / My Work) */
 (function(){var H=document.documentElement;function f(){try{H.classList.toggle('k-teamseat',!!(window.kfmSeat&&!window.kfmBizAccess));if(H.classList.contains('k-teamseat')){var p=document.querySelector('.page.active,.page:not(.hide)#bizbuy,.page:not(.hide)#bizcenter,.page:not(.hide)#bizwork');if(p&&/^biz(buy|center|work)$/.test(p.id)&&typeof window.showPage==='function')window.showPage('dashboard')}}catch(e){}}
 setInterval(f,500);f()})();
+</script>
+<style id="kfm-colourful">
+/* ===== KFM v85c: classic ONE-colour buttons (change --kb1/--kb2/--kb3/--kbs to recolour) ===== */
+:root{--kb1:#4283e6;--kb2:#1f4fa3;--kb3:#153a7c;--kbs:31,79,163}
+@keyframes kfmShine{0%{transform:translateX(-120%) skewX(-18deg)}60%,100%{transform:translateX(220%) skewX(-18deg)}}
+html:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body:has(.layout:not(.hide)) :is(.btn.primary,button.primary,.btn.pri,.bz-btn.gold,.db-chip.on,.mk-chip.on,#sidebar .nav-btn.active,.tb-tile.on),
+html:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] #authGate :is(.ap-go,button[type=submit],.btn.primary){background-image:linear-gradient(135deg,var(--kb1),var(--kb2) 58%,var(--kb3))!important;background-size:100% 100%!important;background-color:var(--kb2)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;text-shadow:0 1px 1px rgba(0,0,0,.22);border-color:transparent!important;box-shadow:0 8px 20px rgba(var(--kbs),.28),0 1px 0 rgba(255,255,255,.28) inset!important;position:relative;overflow:hidden}
+html:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body:has(.layout:not(.hide)) :is(.btn.primary,button.primary,.btn.pri)::after{content:"";position:absolute;inset:0 auto 0 0;width:34%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-120%) skewX(-18deg);animation:kfmShine 4.5s ease-in-out infinite;pointer-events:none}
+@media(hover:hover){html:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body:has(.layout:not(.hide)) :is(.btn.primary,button.primary,.btn.pri,.bz-btn.gold,.db-chip.on,.mk-chip.on,#sidebar .nav-btn.active,.tb-tile.on):hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 12px 26px rgba(var(--kbs),.38),0 1px 0 rgba(255,255,255,.3) inset!important}}
+html:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body:has(.layout:not(.hide)) .btn:not(.primary):not(.pri):not(.danger):not(.bad):not(.ghost):not(.light):not(.trans){color:var(--text)!important;font-weight:700;border:1.4px solid rgba(var(--kbs),.55)!important;background:var(--surface)!important;transition:transform .16s,box-shadow .2s,background .2s}
+@media(hover:hover){html:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body:has(.layout:not(.hide)) .btn:not(.primary):not(.pri):not(.danger):not(.bad):not(.ghost):not(.light):not(.trans):hover{background:rgba(var(--kbs),.10)!important;border-color:rgb(var(--kbs))!important;transform:translateY(-1px);box-shadow:0 8px 18px rgba(var(--kbs),.18)!important}}
+html:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body:has(.layout:not(.hide)) .btn:is(.danger,.bad){border:1.4px solid #c8323d!important;color:#c8323d!important;font-weight:750;background:var(--surface)!important}
+@media(hover:hover){html:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body:has(.layout:not(.hide)) .btn:is(.danger,.bad):hover{background:#c8323d!important;color:#fff!important}}
+html:root:root:root:root:root:root:root:root:root:root:root:root[data-theme] body:has(.layout:not(.hide)) :is(#k25Fab,.fab){background-image:linear-gradient(135deg,var(--kb1),var(--kb3))!important;color:#fff!important}
+@media(prefers-reduced-motion:reduce){.btn.primary::after,button.primary::after,.btn.pri::after{display:none!important}}
+</style>
+
+<style id="kfm-mgr-css">
+/* ===== v85 Manager dashboard ===== */
+#sidebar .nav-grp.md-off{display:none!important}
+.md-badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#c8323d;color:#fff;font-size:11.5px;font-weight:900;display:inline-grid;place-items:center;animation:mdPulse 1.8s ease-in-out infinite}
+@keyframes mdPulse{50%{transform:scale(1.15)}}
+.md{display:grid;gap:16px}
+.md-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:22px;border-radius:22px;color:#fff;background:linear-gradient(120deg,#16294f,#1f4fa3);box-shadow:0 18px 40px rgba(25,50,110,.28);position:relative;overflow:hidden}
+.md-hero:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#ffffff22,transparent 70%)}
+.md-hero small{opacity:.8;font-weight:700}
+.md-hero h2{margin:4px 0 8px;font-size:26px;color:#fff;-webkit-text-fill-color:#fff;background:none}
+.md-hero-b{text-align:right;position:relative;z-index:1}.md-hero-b span{display:block;opacity:.8;font-size:12.5px;font-weight:700}.md-hero-b b{font-size:32px;letter-spacing:-.02em}
+.md-chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:800;background:rgba(214,168,60,.22)}
+.md-chip-w{background:rgba(255,255,255,.22);color:#fff}
+.md-quick{display:flex;gap:8px;flex-wrap:wrap}
+.md-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+.md-t{position:relative;padding:14px 14px 13px;border-radius:18px;background:var(--surface,#fff);border:1px solid var(--line,#e6dcc0);box-shadow:0 8px 22px rgba(60,40,0,.07);overflow:hidden}
+.md-t:before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:linear-gradient(90deg,#4283e6,#153a7c)}
+.md-t i{font-style:normal;font-size:20px}.md-t small{display:block;margin-top:4px;color:var(--muted,#7a6f55);font-weight:750;font-size:12px}.md-t b{display:block;font-size:22px;margin-top:2px;letter-spacing:-.01em}.md-t em{font-style:normal;font-size:11.5px;opacity:.7}
+
+.md-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:860px){.md-cols{grid-template-columns:1fr}.md-hero-b{text-align:left}}
+.md-wide{grid-column:1/-1}
+.md-card{padding:16px;border-radius:20px;background:var(--surface,#fff);border:1px solid var(--line,#e6dcc0);box-shadow:0 8px 22px rgba(60,40,0,.06)}
+.md-card h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
+.md-n{background:#c8323d;color:#fff;border-radius:99px;padding:1px 9px;font-size:12px}
+.md-r{display:flex;align-items:center;gap:11px;padding:10px 0;border-top:1px solid var(--line,#e6dcc0);flex-wrap:wrap}.md-r:first-of-type{border-top:0}
+.md-av{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;background:linear-gradient(135deg,#4283e6,#153a7c)}.md-av2{background:linear-gradient(135deg,#4283e6,#153a7c)}.md-av3{background:linear-gradient(135deg,#2f9e6a,#1b7a4e)}
+.md-rb{flex:1;min-width:140px}.md-rb small{display:block;opacity:.7;font-size:12px}
+.md-amt{font-weight:900;font-size:16px}
+.md-act{display:flex;gap:6px}
+.md-empty{margin:6px 0}
+.md-b{margin:9px 0}.md-b>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:13px}.md-bar{height:8px;border-radius:99px;background:rgba(120,90,20,.12);margin-top:5px;overflow:hidden}.md-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4283e6,#153a7c)}
+</style>
+<script id="kfm-mgr-js">
+/* ===== v85: MANAGER DASHBOARD (cash handovers are received here) ===== */
+(function(){'use strict';
+var D=document,G=function(i){return D.getElementById(i)},CASH=['ca','ba','bk','ng','sv'];
+function T(en,b){try{return settings.lang==='bn'?b:en}catch(e){return en}}
+function E(s){return esc(s==null?'':s)}
+function team(){return (window.kfmTeam&&window.kfmTeam.state)||{}}
+function list(k){return Array.isArray(extra&&extra[k])?extra[k]:[]}
+function r2(n){return Math.round((Number(n)||0)*100)/100}
+function ymd(d){var z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)}
+function hm(t){return t?new Date(t).toLocaleString(undefined,{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):''}
+function myName(){var n='';try{n=fbUser.displayName||fbUser.email||''}catch(e){}return String(n).split('@')[0]}
+function isMgr(){var t=team(),adm=false;try{adm=!!S.admin}catch(e){}
+ if(adm)return true;
+ if(t.mode==='seat')return t.role==='manager'||t.role==='assistantmgr'||t.role==='owner';
+ return list('xhandover').length>0||list('xrequests').length>0}
+function cashDelta(e){return CASH.reduce(function(s,k){return s+Number((e.v||{})[k]||0)},0)}
+function amtOfE(e){return Object.keys(e.v||{}).reduce(function(s,k){return s+Math.abs(Number(e.v[k])||0)},0)/2}
+
+function data(){
+ var today=ymd(new Date()),month=today.slice(0,7),hv=list('xhandover'),rq=list('xrequests'),en=(typeof entries!=='undefined'&&entries)||[];
+ var inT=0,outT=0,team_={};
+ en.forEach(function(e){if(e.date!==today)return;var c=cashDelta(e);if(c>0)inT+=c;else if(c<0)outT-=c;var k=e.by||'—',o=team_[k]=team_[k]||{n:0,a:0};o.n++;o.a+=amtOfE(e)});
+ var held=0;try{held=CASH.reduce(function(s,k){return s+Number(total(k)||0)},0)}catch(e){}
+ var pend=hv.filter(function(x){return x.status==='pending'}).sort(function(a,b){return (a.by&&a.by.at||0)-(b.by&&b.by.at||0)});
+ var got=hv.filter(function(x){return x.status==='received'}).sort(function(a,b){return (b.recv&&b.recv.at||0)-(a.recv&&a.recv.at||0)});
+ var amt=function(x){return Number(x.recvAmt!=null?x.recvAmt:x.cash)||0};
+ var gT=got.filter(function(x){return x.recv&&ymd(new Date(x.recv.at))===today}),gM=got.filter(function(x){return x.recv&&ymd(new Date(x.recv.at)).slice(0,7)===month});
+ return{today:today,inT:r2(inT),outT:r2(outT),held:r2(held),pend:pend,pendSum:r2(pend.reduce(function(s,x){return s+Number(x.cash)||0},0)),got:got,gotToday:r2(gT.reduce(function(s,x){return s+amt(x)},0)),gotTodayN:gT.length,gotMonth:r2(gM.reduce(function(s,x){return s+amt(x)},0)),gotAll:r2(got.reduce(function(s,x){return s+amt(x)},0)),
+  req:rq.filter(function(x){return x.status==='pending'}),team:Object.keys(team_).map(function(k){return[k,team_[k]]}).sort(function(a,b){return b[1].a-a[1].a}).slice(0,6)}}
+
+function who(){var S=team(),n=myName();return{uid:S.uid||'',name:String(n||T('Me','আমি')).slice(0,80),role:S.mode==='seat'?S.role:'admin',at:Date.now()}}
+function decide(id,st){var x=list('xrequests').filter(function(y){return y.id===id})[0];if(!x)return;x.status=st;x.decided=who();try{save()}catch(e){}draw(true)}
+
+function tile(ico,label,val,sub,cls){return '<div class="md-t '+(cls||'')+'"><i>'+ico+'</i><small>'+label+'</small><b>'+val+'</b>'+(sub?'<em>'+sub+'</em>':'')+'</div>'}
+function html(){
+ var d=data(),S=team(),nm=myName(),h=new Date().getHours(),hi=h<5?T('Good night','শুভ রাত্রি'):h<12?T('Good morning','সুপ্রভাত'):h<17?T('Good afternoon','শুভ অপরাহ্ণ'):h<21?T('Good evening','শুভ সন্ধ্যা'):T('Good night','শুভ রাত্রি');
+ var role=S.mode==='seat'?(S.role==='assistantmgr'?T('Assistant Manager','সহকারী ম্যানেজার'):S.role==='owner'?T('Owner','মালিক'):T('Manager','ম্যানেজার')):T('Manager view','ম্যানেজার ভিউ');
+ var can=window.kfmCash&&window.kfmCash.canReceive&&window.kfmCash.canReceive();
+ var pendRows=d.pend.length?d.pend.map(function(x){var own=window.kfmCash&&window.kfmCash.mine(x);var df=r2(x.cash-x.books);return '<div class="md-r"><div class="md-av">'+E((x.by&&x.by.name||'?').charAt(0).toUpperCase())+'</div><div class="md-rb"><b>'+E(x.by&&x.by.name||'')+'</b> <span class="md-chip">'+E(x.by&&x.by.role||'')+'</span><small>'+E(x.date)+' · '+hm(x.by&&x.by.at)+(x.note?' · '+E(x.note):'')+'</small></div><div class="md-amt">'+money(x.cash)+'</div><div class="md-act">'+(can&&!own?'<button class="btn primary small" data-mdrcv="'+x.id+'" type="button">✓ '+T('Receive','গ্রহণ')+'</button><button class="btn small" data-mdrej="'+x.id+'" type="button">✕</button>':'<small class="muted">'+(own?T('Your own handover','আপনার নিজের'):T('Manager only','শুধু ম্যানেজার'))+'</small>')+'</div></div>'}).join(''):'<p class="muted md-empty">'+T('No cash is waiting. Everything handed over has been received. ✓','কোনো ক্যাশ অপেক্ষায় নেই। সব গ্রহণ করা হয়েছে। ✓')+'</p>';
+ var reqRows=d.req.length?d.req.slice(0,6).map(function(x){return '<div class="md-r"><div class="md-av md-av2">📨</div><div class="md-rb"><b>'+E(x.what)+'</b><small>'+E(x.by&&x.by.name||'')+' · '+hm(x.by&&x.by.at)+'</small></div><div class="md-amt">'+money(x.amount)+'</div><div class="md-act"><button class="btn primary small" data-mdok="'+x.id+'" type="button">✓</button><button class="btn small" data-mdno="'+x.id+'" type="button">✕</button></div></div>'}).join(''):'<p class="muted md-empty">'+T('No expense requests waiting.','কোনো খরচের অনুরোধ নেই।')+'</p>';
+ var teamRows=d.team.length?d.team.map(function(p){var mx=d.team[0][1].a||1;return '<div class="md-b"><div><span>'+E(p[0])+'</span><b>'+p[1].n+' · '+money(r2(p[1].a))+'</b></div><div class="md-bar"><i style="width:'+Math.max(6,Math.round(p[1].a/mx*100))+'%"></i></div></div>'}).join(''):'<p class="muted md-empty">'+T('No entries today yet.','আজ এখনও কোনো এন্ট্রি নেই।')+'</p>';
+ var gotRows=d.got.length?d.got.slice(0,6).map(function(x){var df=x.recvAmt!=null?r2(x.recvAmt-x.cash):0;return '<div class="md-r"><div class="md-av md-av3">✓</div><div class="md-rb"><b>'+E(x.by&&x.by.name||'')+'</b><small>'+T('Received ','গ্রহণ ')+hm(x.recv&&x.recv.at)+(x.recv?' · '+E(x.recv.name):'')+(df?' · <span class="kx-out">'+(df>0?'+':'')+money(df)+'</span>':'')+'</small></div><div class="md-amt">'+money(x.recvAmt!=null?x.recvAmt:x.cash)+'</div></div>'}).join(''):'<p class="muted md-empty">'+T('Nothing received yet.','এখনও কিছু গ্রহণ করা হয়নি।')+'</p>';
+ var go=function(p,ico,t){return '<button class="btn" data-mdgo="'+p+'" type="button">'+ico+' '+t+'</button>'};
+ return '<div class="md"><div class="md-hero"><div><small>'+E(new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}))+'</small><h2>'+hi+(nm?', '+E(nm):'')+' 👋</h2><span class="md-chip md-chip-w">'+role+'</span></div><div class="md-hero-b"><span>'+T('Money in hand now','এখন হাতে টাকা')+'</span><b>'+money(d.held)+'</b></div></div>'
+ +'<div class="md-quick">'+go('entry','＋',T('New entry','নতুন এন্ট্রি'))+go('xhandover','🤝',T('Handovers','হস্তান্তর'))+go('xrequests','📨',T('Requests','অনুরোধ'))+go('teamwork','👣',T('Team activity','টিমের কাজ'))+go('reports','▥',T('Reports','রিপোর্ট'))+go('cashbook','☰',T('Cash book','ক্যাশ বই'))+'</div>'
+ +'<div class="md-tiles">'+tile('⏳',T('Cash waiting for you','আপনার জন্য অপেক্ষায়'),money(d.pendSum),d.pend.length+' '+T('handover(s)','টি হস্তান্তর'),'t1')+tile('✅',T('Received today','আজ গ্রহণ'),money(d.gotToday),d.gotTodayN+' '+T('received','টি গ্রহণ'),'t2')+tile('🗓',T('Received this month','এ মাসে গ্রহণ'),money(d.gotMonth),'','t3')+tile('🏦',T('Total cash received','মোট গ্রহণ করা ক্যাশ'),money(d.gotAll),T('added to the manager’s cash','ম্যানেজারের ক্যাশে যোগ'),'t4')+tile('⬇',T('Money in today','আজ টাকা এসেছে'),money(d.inT),'','t5')+tile('⬆',T('Money out today','আজ টাকা গেছে'),money(d.outT),'','t6')+tile('📨',T('Expense requests','খরচের অনুরোধ'),d.req.length,T('waiting','অপেক্ষায়'),'t7')+'</div>'
+ +'<div class="md-cols"><section class="md-card md-wide"><h3>🤝 '+T('Cash waiting to be received','গ্রহণের অপেক্ষায় ক্যাশ')+(d.pend.length?' <span class="md-n">'+d.pend.length+'</span>':'')+'</h3>'+pendRows+'</section>'
+ +'<section class="md-card"><h3>📨 '+T('Expense requests','খরচের অনুরোধ')+'</h3>'+reqRows+'</section>'
+ +'<section class="md-card"><h3>👥 '+T('Team today','আজ টিম')+'</h3>'+teamRows+'</section>'
+ +'<section class="md-card md-wide"><h3>✅ '+T('Recently received','সম্প্রতি গ্রহণ')+'</h3>'+gotRows+'</section></div></div>'}
+
+var last='';
+function draw(force){var el=G('mgrdash');if(!el||el.classList.contains('hide'))return;var a=D.activeElement;if(a&&el.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
+ var h=html();if(!force&&h===last)return;last=h;el.innerHTML=h}
+function after(){last='';draw(true);badge()}
+D.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#mgrdash [data-mdrcv],#mgrdash [data-mdrej],#mgrdash [data-mdok],#mgrdash [data-mdno],#mgrdash [data-mdgo]');if(!b)return;
+ if(b.dataset.mdrcv){window.kfmCash.receive(b.dataset.mdrcv,after)}else if(b.dataset.mdrej){window.kfmCash.reject(b.dataset.mdrej,after)}
+ else if(b.dataset.mdok){decide(b.dataset.mdok,'approved')}else if(b.dataset.mdno){decide(b.dataset.mdno,'rejected')}
+ else if(b.dataset.mdgo){try{showPage(b.dataset.mdgo)}catch(x){}}});
+
+var seen=-1;
+function badge(){var btn=D.querySelector('#sidebar [data-page="mgrdash"]');var n=list('xhandover').filter(function(x){return x.status==='pending'}).length+list('xrequests').filter(function(x){return x.status==='pending'}).length;
+ if(btn){var b=btn.querySelector('.md-badge');if(n){if(!b){b=D.createElement('span');b.className='md-badge';btn.appendChild(b)}b.textContent=n}else if(b)b.remove()}
+ var hv=list('xhandover').filter(function(x){return x.status==='pending'}).length;
+ if(seen>=0&&hv>seen&&isMgr()&&window.kfmCash&&window.kfmCash.canReceive()){var x=list('xhandover').filter(function(y){return y.status==='pending'}).sort(function(a,b){return (b.by&&b.by.at||0)-(a.by&&a.by.at||0)})[0];try{toast('💰 '+T('New cash handover: ','নতুন ক্যাশ হস্তান্তর: ')+(x&&x.by?x.by.name:'')+' · '+money(x?x.cash:0))}catch(e){}}
+ seen=hv}
+
+function show(){var ok=isMgr(),g=D.querySelector('#sidebar .nav-grp[data-g="mgr"]');if(g&&g.classList.contains('md-off')===ok)g.classList.toggle('md-off',!ok)}
+var opened=false;
+function install(){var main=G('main'),side=G('sidebar');if(!main||!side||G('mgrdash'))return;
+ try{PAGE_TIER.mgrdash=1}catch(e){}
+ var s=D.createElement('section');s.className='page hide';s.id='mgrdash';main.appendChild(s);
+ var g=D.createElement('div');g.className='nav-grp';g.dataset.g='mgr';
+ g.innerHTML='<div class="nav-label"><span data-en="Manager" data-bn="ম্যানেজার">'+T('Manager','ম্যানেজার')+'</span></div><div class="nav-items"><button class="nav-btn" data-page="mgrdash"><span class="ico">🧭</span><span data-en="Manager dashboard" data-bn="ম্যানেজার ড্যাশবোর্ড">'+T('Manager dashboard','ম্যানেজার ড্যাশবোর্ড')+'</span></button></div>';
+ var sc=side.querySelector('.gs-scroll')||side,first=sc.querySelector('.nav-grp');if(first)first.before(g);else sc.appendChild(g);
+ g.querySelector('.nav-btn').addEventListener('click',function(){showPage('mgrdash')});
+ var sp=window.showPage;window.showPage=function(p){var r=sp.apply(this,arguments);if(p==='mgrdash'){try{last='';draw(true)}catch(e){console.error(e)}}return r};
+ var ra=window.renderAll;if(ra)window.renderAll=function(){var r=ra.apply(this,arguments);try{draw()}catch(e){}return r};
+ setInterval(function(){try{show();badge();draw();
+   var S=team();if(!opened&&S.mode==='seat'&&(S.role==='manager'||S.role==='assistantmgr')&&window.kfmSeat&&typeof currentPage!=='undefined'){opened=true;var k='kfm_mgr_opened';if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');if(currentPage==='dashboard')showPage('mgrdash')}}}catch(e){}},2000);
+ show();badge()}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',function(){setTimeout(install,0)});else setTimeout(install,0);
+})();
 </script>
 </body></html>
