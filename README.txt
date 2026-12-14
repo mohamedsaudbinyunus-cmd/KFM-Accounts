@@ -147,3 +147,8 @@ v87 changes
 - Voice messages: mic button in Support chat (user and admin Messages) and in Business chat.
 - Business chat: business owner and employees talk to each other and to the whole team. Employees can never message the Super Admin (support is closed to employees; Business chat is private to the business).
 - Not included: voice in team-to-team (non-business) direct messages.
+
+v87 update 2
+- Every team member (Manager, Accountant, Cashier, ...) now lands on, and can only open, THEIR OWN role dashboard. Nobody can open another role's dashboard. The owner/main account keeps the new main dashboard.
+- The floating chat buttons are gone. One "Messages" button sits in the top bar (and one "Messages" menu entry). It opens Business chat (owner/employees), and owners find "Admin support" inside the same list. Users with no business open Admin support directly.
+- iPhone: the status-bar area (clock/battery) now has a solid strip so page content no longer shows behind it.
