@@ -10760,7 +10760,7 @@ function build(){
  if(G('ksp'))return;
  var sh=D.createElement('div');sh.id='kspShade';
  var p=D.createElement('section');p.id='ksp';p.setAttribute('role','dialog');p.setAttribute('aria-modal','true');p.setAttribute('aria-label','Message Admin');
- p.innerHTML='<div class="ksp-h"><div class="ksp-av">🛡️</div><div class="t"><b data-en="Message Admin" data-bn="অ্যাডমিনকে মেসেজ">'+T('Message Admin','অ্যাডমিনকে মেসেজ')+'</b><small><i class="ksp-dot" id="kspDot"></i><span id="kspSt"></span></small></div><button class="ksp-x" id="kspX" type="button" aria-label="Close">×</button></div>'+
+ p.innerHTML='<div class="ksp-h"><div class="ksp-av">🛡️</div><div class="t"><b data-en="Message Admin" data-bn="অ্যাডমিনকে মেসেজ">'+T('Message Admin','অ্যাডমিনকে মেসেজ')+'</b><small><i class="ksp-dot" id="kspDot"></i><span id="kspSt"></span></small></div><button class="ksp-x" id="kspX" type="button" aria-label="Close">‹</button></div>'+
   '<div class="ksp-tabs" id="kspTabs" style="display:none"><button type="button" data-tab="admin">🛡 '+T('Admin','অ্যাডমিন')+'</button><button type="button" data-tab="manager" id="kspTabMgr">👔 '+T('Manager','ম্যানেজার')+'</button><button type="button" data-tab="team">📥 '+T('Inbox','ইনবক্স')+'</button></div><div id="kspBody"></div>'+
   '<div class="ksp-chips" id="kspChips">'+TOPICS.map(function(t,i){return '<button type="button" data-top="'+i+'">'+t[0]+' '+T(t[1][0],t[1][1])+'</button>'}).join('')+'</div>'+
   '<div class="ksp-pv" id="kspPv"></div><div class="ksp-f" id="kspF"><div class="ksp-plus" id="kspPlus"><button type="button" class="ksp-pb" data-plus="1" aria-label="'+H(T('Send a photo or file','ছবি বা ফাইল পাঠান'))+'" title="'+H(T('Send a photo or file','ছবি বা ফাইল পাঠান'))+'">＋</button><div class="ksp-menu" role="menu"><button type="button" data-pick="img"><i style="--c:#34c759">🖼</i><span>'+T('Photo','ছবি')+'<small>'+T('Choose from gallery','গ্যালারি থেকে বাছুন')+'</small></span></button><button type="button" data-pick="cam"><i style="--c:#007aff">📷</i><span>'+T('Camera','ক্যামেরা')+'<small>'+T('Take a picture now','এখনই ছবি তুলুন')+'</small></span></button><button type="button" data-pick="doc"><i style="--c:#ff9500">📄</i><span>'+T('File','ফাইল')+'<small>'+T('PDF, Excel, Word… up to 400 KB','PDF, Excel, Word… সর্বোচ্চ ৪০০ KB')+'</small></span></button></div></div><input type="file" id="kspFile" hidden><textarea id="kspIn" rows="1" maxlength="1000" enterkeyhint="send" placeholder="'+H(T('Write a message…','মেসেজ লিখুন…'))+'"></textarea><button id="kspMic" type="button" aria-label="Voice message" title="Voice message" style="border:0;background:transparent;font-size:20px;cursor:pointer;padding:0 6px">🎤</button><button id="kspSend" type="button">'+T('Send','পাঠান')+'</button></div>';
@@ -11239,6 +11239,59 @@ body:has(.layout:not(.hide)) #k7Msg{display:grid}
 #k7Msg.in-top{position:relative;left:auto;right:auto;top:auto;display:inline-grid;width:40px;height:40px;flex:0 0 auto;box-shadow:none;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff}
 #k7Msg.in-top .i{filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
 @media(min-width:901px){#k7Msg.in-top{left:auto;right:auto}}
+
+/* ---- v87: real line icons ---- */
+.k7i{width:1.18em;height:1.18em;display:inline-block;vertical-align:-.22em;flex:none;overflow:visible}
+.k7iw{display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle}
+.nav-btn .ico .k7i,.nav-btn .ico.k7iw .k7i{width:19px;height:19px;vertical-align:middle}
+button .k7iw+*,.k7-btn .k7iw{margin-right:0}
+.k7-tile .ic .k7i,.k7-ico .k7i,.k7-av .k7i{width:22px;height:22px}
+.k7-hero .k7i{width:1.1em;height:1.1em}
+
+/* ---- v87: WhatsApp-style chat (header pill, + / pill input / green mic) ---- */
+html body #kbc,html body #ksp{--chat-bg:#f2eee5;--chat-ink:#16130e;--chat-green:#1fa463}
+html[data-theme=dark] body #kbc,html[data-theme=dark] body #ksp{--chat-bg:#14161a;--chat-ink:#f1ece2}
+html body #kbc .h{background:var(--chat-bg);color:var(--chat-ink);padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;gap:10px}
+html body #kbc .h #kbcX{order:-1;width:46px;height:46px;flex:none;border-radius:50%;background:color-mix(in srgb,#fff 70%,transparent);border:1px solid rgba(0,0,0,.1);color:var(--chat-ink);display:grid;place-items:center;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+html body #kbc .h #kbcX .k7i{width:22px;height:22px}
+html body #kbc .h .hp{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:6px 18px 6px 6px;border-radius:99px;background:color-mix(in srgb,#fff 72%,transparent);border:1px solid rgba(0,0,0,.1);box-shadow:0 2px 10px rgba(0,0,0,.06);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html body #kbc .h .av{width:44px;height:44px;background:linear-gradient(145deg,var(--k7-a2),var(--k7-a));color:#fff;font-size:19px}
+html body #kbc .h .t b{font-size:16.5px;color:var(--chat-ink)}html body #kbc .h .t small{color:#6d675c;opacity:1;font-size:12.5px}
+html[data-theme=dark] body #kbc .h #kbcX,html[data-theme=dark] body #kbc .h .hp{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14)}
+html[data-theme=dark] body #kbc .h .t small{color:#aaa296}
+html body #kbc .body{background:var(--chat-bg)}
+html body #kbc .f{background:var(--chat-bg);align-items:center;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));border-top:0}
+html body #kbc .f textarea{min-height:46px;border-radius:99px;padding:12px 18px;background:#fff;border:1px solid rgba(0,0,0,.14);line-height:1.25}
+html body #kbc .f .ib.g{background:transparent;color:var(--chat-ink);width:42px;height:42px}
+html body #kbc .f .ib.g .k7i{width:27px;height:27px}
+html body #kbc .f #kbcPlus .k7i{width:32px;height:32px;stroke-width:1.6}
+html body #kbc .f #kbcMic,html body #kbc .f #kbcSend{width:50px;height:50px;background:var(--chat-green);color:#fff;box-shadow:0 3px 10px rgba(31,164,99,.35)}
+html body #kbc .f #kbcMic .k7i,html body #kbc .f #kbcSend .k7i{width:25px;height:25px}
+html body #kbc .f:not(.k7-has) #kbcSend,html body #kbc .f.k7-has #kbcMic,html body #kbc .f.k7-has #kbcCam{display:none}
+html[data-theme=dark] body #kbc .f textarea{background:#23272e;border-color:rgba(255,255,255,.14)}
+html body #kbc .menu button{display:flex;align-items:center;gap:10px}
+
+html body #ksp .ksp-h{background:var(--chat-bg);color:var(--chat-ink);padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;gap:10px;align-items:center}
+html body #ksp .ksp-h .ksp-x{order:-1;width:46px;height:46px;flex:none;border-radius:50%;background:color-mix(in srgb,#fff 70%,transparent);border:1px solid rgba(0,0,0,.1);color:var(--chat-ink);display:grid;place-items:center;padding:0}
+html body #ksp .ksp-h .ksp-x .k7i{width:22px;height:22px}
+html body #ksp .ksp-h .ksp-av{border-radius:50%;color:#fff;width:46px;height:46px}
+html body #ksp .ksp-h .t{color:var(--chat-ink)}
+html body #ksp .ksp-f{background:var(--chat-bg);align-items:center;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));border-top:0}
+html body #ksp .ksp-f textarea#kspIn{min-height:46px;border-radius:99px;padding:12px 18px;background:#fff;border:1px solid rgba(0,0,0,.14)}
+html body #ksp .ksp-f .ksp-pb{background:transparent;border:0;color:var(--chat-ink);width:42px;height:42px;display:grid;place-items:center;padding:0;box-shadow:none}
+html body #ksp .ksp-f .ksp-pb .k7i{width:32px;height:32px;stroke-width:1.6}
+html body #ksp .ksp-f #kspMic,html body #ksp .ksp-f #kspSend{width:50px;height:50px;border-radius:50%;border:0;background:var(--chat-green);color:#fff;display:grid;place-items:center;padding:0;box-shadow:0 3px 10px rgba(31,164,99,.35);font-size:0}
+html body #ksp .ksp-f #kspMic .k7i,html body #ksp .ksp-f #kspSend .k7i{width:25px;height:25px}
+html body #ksp .ksp-f:not(.k7-has) #kspSend,html body #ksp .ksp-f.k7-has #kspMic{display:none!important}
+html[data-theme=dark] body #ksp .ksp-f textarea#kspIn{background:#23272e;border-color:rgba(255,255,255,.14)}
+.ksp-menu button i .k7i,#kbc .menu .k7i{width:20px;height:20px}
+
+/* ---- v87: fixed top bar (never scrolls away on iPhone) + readable hero text ---- */
+body:has(.layout:not(.hide)) .topbar{position:fixed!important;top:0;left:0;right:0;z-index:9200!important;box-sizing:border-box}
+body:has(.layout:not(.hide)){padding-top:var(--k7-tb,64px)!important}
+html body .k7-hero,html body .k7-hero small,html body .k7-hero h2,html body .k7-hero p,html body .k7-hero b,html body .k7-hero span{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body .k7-hero h2{text-shadow:0 1px 10px rgba(0,0,0,.25)}
+html body .k7-hero small{opacity:.88}
 
 </style>
 <script id="kfm-v87-k7core">
@@ -11765,7 +11818,7 @@ function alerts(S){var a=[],r=K.role();
 var LINKS=[['k7pnl','📈',T('Profit & loss','লাভ-ক্ষতি')],['k7trend','📉',T('Trend','ধারা')],['k7cat','🍩',T('Categories','খাত')],['k7heat','🗓',T('Calendar','ক্যালেন্ডার')],['k7week','🗒',T('Weekly','সাপ্তাহিক')],['k7runway','🛫',T('Runway','রানওয়ে')],['k7nw','🏦',T('Net worth','নিট সম্পদ')],['k7target','🎯',T('Targets','লক্ষ্য')],['k7budget','🧮',T('Budgets','বাজেট')],['k7close','🔒',T('Closing','ক্লোজিং')],['k7att','⏱',T('Attendance','উপস্থিতি')],['k7deliv','🚚',T('Deliveries','ডেলিভারি')],['k7po','🛒',T('Orders','অর্ডার')],['k7stock','📦',T('Stock','স্টক')],['k7notice','📌',T('Notices','নোটিশ')],['k7audit','🛡',T('Audit','অডিট')]];
 K.reg('home7',{ico:'🏠',en:'Home',bn:'হোম',group:'k7dash',isnew:1,render:function(el){
  var S=snap(),nw=0;try{nw=assetTotal()-liabilityTotal()}catch(e){}var al=alerts(S),mom=S.prev.net?Math.round((S.cur.net-S.prev.net)/Math.abs(S.prev.net)*100):null,tg=N(S.tg.income),seat=K.isSeat();
- var acts=K.act('entry','＋',T('New entry','নতুন এন্ট্রি'))+K.act('cashbook','☰',T('Cash book','ক্যাশ বই'))+K.act('reports','▥',T('Reports','রিপোর্ট'))+K.act('k7pnl','📈',T('Profit & loss','লাভ-ক্ষতি'))+(window.kfmBizChat&&kfmBizChat.ctx()?K.act('chat','💬',T('Team chat','টিম চ্যাট')):'')+(seat&&K.role()!=='manager'&&K.role()!=='assistantmgr'?K.act('rdash','🎛',T('My dashboard','আমার ড্যাশবোর্ড')):'');
+ var acts=K.act('entry','＋',T('New entry','নতুন এন্ট্রি'))+K.act('cashbook','☰',T('Cash book','ক্যাশ বই'))+K.act('reports','▥',T('Reports','রিপোর্ট'))+K.act('k7pnl','📈',T('Profit & loss','লাভ-ক্ষতি'))+(window.kfmBizChat&&kfmBizChat.ctx()?K.act('chat','💬',T('Messages','মেসেজ')):'')+(seat&&K.role()!=='manager'&&K.role()!=='assistantmgr'?K.act('rdash','🎛',T('My dashboard','আমার ড্যাশবোর্ড')):'');
  return K.hero(K.dateLine(),K.greet()+', '+E(K.myName())+' 👋',T('Here is how your business stands right now.','আপনার ব্যবসা এখন কেমন চলছে।'),{chip:'<span class="k7-chip">'+(seat?E(K.roleName(K.role())):T('Account holder','অ্যাকাউন্ট মালিক'))+'</span> '+(mom!=null?'<span class="k7-chip">'+(mom>=0?'▲':'▼')+' '+Math.abs(mom)+'% '+T('profit vs last month','মুনাফা গত মাসের তুলনায়')+'</span>':''),big:[T('Money in hand','হাতে টাকা'),M(S.held),T('Net worth ','নিট সম্পদ ')+M(R(nw))],acts:acts})+
  '<div class="k7-grid">'+['tin','tout','mprofit','recv','pay','inv'].map(function(t){return TILES[t](S)}).join('')+'</div>'+
  '<div class="k7-cols"><div class="c7">'+PANELS.cashTrend(S)+'</div><div class="c5">'+K.card(T('Needs your attention','আপনার নজর দরকার'),al.length?al.slice(0,6).map(function(x){return K.row(x[0],x[1],'','<span class="k7-chip '+x[3]+'">→</span>',{go:x[2],wrap:1})}).join(''):K.empty('🌟',T('Everything looks good!','সব ঠিক আছে!')),{right:al.length||''})+'</div></div>'+
@@ -12015,8 +12068,8 @@ async function send(voice){if(!S.c||!S.peer||S.sending)return;var ta=G('kbcIn'),
 /* ---------- panel ---------- */
 function build(){if(G('kbc'))return;
  var sh=D.createElement('div');sh.id='kbcShade';var p=D.createElement('section');p.id='kbc';p.setAttribute('role','dialog');p.setAttribute('aria-modal','true');
- p.innerHTML='<div class="h"><div class="av" id="kbcAv">💬</div><div class="t"><b id="kbcT"></b><small id="kbcSub"></small></div><button type="button" id="kbcX" aria-label="Close">×</button></div><div class="body" id="kbcBody"></div><div class="pv" id="kbcPv"></div>'+
-  '<div class="f" id="kbcF"><div class="menu" id="kbcMenu"><button type="button" data-pick="img">🖼 '+T('Photo','ছবি')+'</button><button type="button" data-pick="cam">📷 '+T('Camera','ক্যামেরা')+'</button><button type="button" data-pick="doc">📄 '+T('File (max 400 KB)','ফাইল (সর্বোচ্চ ৪০০ KB)')+'</button></div><button type="button" class="ib g" id="kbcPlus" aria-label="'+H(T('Attach','সংযুক্ত'))+'">＋</button><textarea id="kbcIn" rows="1" maxlength="1000" placeholder="'+H(T('Type a message…','মেসেজ লিখুন…'))+'"></textarea><button type="button" class="ib g" id="kbcMic" aria-label="'+H(T('Voice message','ভয়েস মেসেজ'))+'">🎤</button><button type="button" class="ib" id="kbcSend" aria-label="'+H(T('Send','পাঠান'))+'">➤</button></div><input type="file" id="kbcFile" hidden>';
+ p.innerHTML='<div class="h"><button type="button" id="kbcX" aria-label="Close">‹</button><div class="hp"><div class="av" id="kbcAv">💬</div><div class="t"><b id="kbcT"></b><small id="kbcSub"></small></div></div></div><div class="body" id="kbcBody"></div><div class="pv" id="kbcPv"></div>'+
+  '<div class="f" id="kbcF"><div class="menu" id="kbcMenu"><button type="button" data-pick="img">🖼 '+T('Photo','ছবি')+'</button><button type="button" data-pick="cam">📷 '+T('Camera','ক্যামেরা')+'</button><button type="button" data-pick="doc">📄 '+T('File (max 400 KB)','ফাইল (সর্বোচ্চ ৪০০ KB)')+'</button></div><button type="button" class="ib g" id="kbcPlus" aria-label="'+H(T('Attach','সংযুক্ত'))+'">＋</button><textarea id="kbcIn" rows="1" maxlength="1000" placeholder="'+H(T('Type a message…','মেসেজ লিখুন…'))+'"></textarea><button type="button" class="ib g" id="kbcCam" data-pick="cam" aria-label="Camera">📷</button><button type="button" class="ib" id="kbcMic" aria-label="'+H(T('Voice message','ভয়েস মেসেজ'))+'">🎤</button><button type="button" class="ib" id="kbcSend" aria-label="'+H(T('Send','পাঠান'))+'">➤</button></div><input type="file" id="kbcFile" hidden>';
  D.body.appendChild(sh);D.body.appendChild(p);
  var fab=D.createElement('button');fab.id='kbcFab';fab.type='button';fab.title=T('Messages','মেসেজ');fab.textContent='🧑‍🤝‍🧑';D.body.appendChild(fab);fab.onclick=open;sh.onclick=close;G('kbcX').onclick=close;
  G('kbcSend').onclick=function(){send()};var ta=G('kbcIn');ta.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});ta.addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'});
@@ -12053,13 +12106,118 @@ function ctx(){try{return window.kfmBizChat&&kfmBizChat.ctx()}catch(e){return nu
 function open(){var c=ctx();try{if(c&&window.kfmBizChat){kfmBizChat.open();return}if(window.kfmSupport){kfmSupport.open();return}}catch(e){console.error(e)}}
 function unread(){var n=0;try{n+=window.kfmBizChat?kfmBizChat.unread():0}catch(e){}try{if(!(ctx()&&ctx().emp))n+=window.kfmSupport?kfmSupport.unread():0}catch(e){}return n}
 function build(){if(G('k7Msg'))return;var b=D.createElement('button');b.id='k7Msg';b.type='button';b.setAttribute('aria-label','Messages');b.title=bn()?'মেসেজ':'Messages';b.innerHTML='<span class="i">💬</span>';b.onclick=function(e){e.stopPropagation();open()};var ta=D.querySelector('.topbar .top-actions');if(ta){b.className='in-top';ta.insertBefore(b,ta.firstChild)}else D.body.appendChild(b)}
-function paint(){build();try{var tb=D.querySelector('.topbar');if(tb){var c=getComputedStyle(tb).backgroundColor;if(c&&c!=='rgba(0, 0, 0, 0)')D.documentElement.style.setProperty('--k7-top',c)}}catch(e){}var b=G('k7Msg');if(!b)return;var ta=D.querySelector('.topbar .top-actions');if(ta&&b.parentNode!==ta){b.className='in-top';ta.insertBefore(b,ta.firstChild)}var n=unread(),x=b.querySelector('.n');if(n){if(!x){x=D.createElement('span');x.className='n';b.appendChild(x)}x.textContent=n>9?'9+':n}else if(x)x.remove();
+function paint(){build();try{var tb0=D.querySelector('.topbar');if(tb0&&tb0.offsetHeight)D.documentElement.style.setProperty('--k7-tb',tb0.offsetHeight+'px')}catch(e){}try{var tb=D.querySelector('.topbar');if(tb){var c=getComputedStyle(tb).backgroundColor;if(c&&c!=='rgba(0, 0, 0, 0)')D.documentElement.style.setProperty('--k7-top',c)}}catch(e){}var b=G('k7Msg');if(!b)return;var ta=D.querySelector('.topbar .top-actions');if(ta&&b.parentNode!==ta){b.className='in-top';ta.insertBefore(b,ta.firstChild)}var n=unread(),x=b.querySelector('.n');if(n){if(!x){x=D.createElement('span');x.className='n';b.appendChild(x)}x.textContent=n>9?'9+':n}else if(x)x.remove();
  var open_=!!(G('ksp')&&G('ksp').classList.contains('on'))||!!(G('kbc')&&G('kbc').classList.contains('on'));b.classList.toggle('k7-hide',open_)}
 /* sidebar row (existing "Message Admin / Message Owner") now opens the unified entry */
 D.addEventListener('click',function(e){var r=e.target.closest&&e.target.closest('#sidebar .nav-btn[data-ksp],#sidebar [data-kbc-nav]');if(!r)return;e.stopImmediatePropagation();e.preventDefault();try{if(window.innerWidth<=900){var cl=D.querySelector('#sidebar .gs-x,.menu-close');cl&&cl.click()}}catch(x){}open()},true);
-window.kfmMessages={open:open,unread:unread};
+window.addEventListener('resize',function(){try{paint()}catch(e){}});window.addEventListener('orientationchange',function(){setTimeout(paint,300)});window.kfmMessages={open:open,unread:unread};
 function boot(){paint();setInterval(function(){try{paint()}catch(e){}},1500)}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',function(){setTimeout(boot,0)});else setTimeout(boot,0);
+})();
+
+</script>
+<script id="kfm-v87-k7icons">
+/* ===== v87 REAL ICONS: line icons (SVG) replace emoji icons across the app ===== */
+(function(){'use strict';
+if(window.kfmIcons)return;
+var D=document;
+var P={
+plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+back:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M5 12h14M13 6l6 6-6 6"/>',left:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+up:'<path d="M12 19V5M6 11l6-6 6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',
+mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/>',
+send:'<path d="M21 3L10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/>',
+camera:'<path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.6"/>',
+image:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 2.5-2.5L20 18"/>',
+file:'<path d="M7 3h7l5 5v12a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+clip:'<path d="M20 11.5l-8 8a5 5 0 01-7-7l8.5-8.5a3.3 3.3 0 014.7 4.7L9.5 17.2a1.7 1.7 0 01-2.4-2.4L15 7"/>',
+chat:'<path d="M20 12a8 8 0 01-11.6 7.1L4 20l1-4.2A8 8 0 1120 12z"/>',
+users:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M17 14.5c2.4 0 4.2 1.7 4.2 4.5"/>',
+user:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>',
+box:'<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/>',
+clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+pin:'<path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 00-13 0c0 5.4 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+cart:'<path d="M3 4h2.5l2 11h10.5l2-8H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+calc:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>',
+trendup:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',trenddown:'<path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/>',
+trophy:'<path d="M8 4h8v6a4 4 0 01-8 0zM8 6H4.5c0 3 1.5 4.5 3.5 4.7M16 6h3.5c0 3-1.5 4.5-3.5 4.7M12 14v4M8.5 20h7"/>',
+medal:'<circle cx="12" cy="15" r="5"/><path d="M9 3l3 6 3-6M12 12.5v5"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>',
+truck:'<path d="M3 6h11v10H3zM14 9h4l3 3.5V16h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+moto:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l3-7h5l4 7M10 10l-1-3H6"/>',
+coins:'<ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',
+wallet:'<path d="M4 7.5A2.5 2.5 0 016.5 5H18a1 1 0 011 1v2"/><rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><circle cx="16.5" cy="13.5" r="1.1"/>',
+card:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/>',
+receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
+warn:'<path d="M12 4l9 15.5H3z"/><path d="M12 10v4.5M12 17.5h.01"/>',
+shield:'<path d="M12 3l7.5 3v5.5c0 4.6-3.1 8.2-7.5 9.5-4.4-1.3-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12l2.4 2.4 4-4.4"/>',
+lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/>',
+note:'<path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19z"/><path d="M14.5 6l3.5 3.5"/>',
+target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.1"/>',
+bars:'<path d="M5 20V11M12 20V4M19 20v-7"/>',
+compass:'<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+pie:'<path d="M12 3.5v8.5h8.5A8.5 8.5 0 0012 3.5z"/><path d="M10.5 5A8.5 8.5 0 1019 13.5H10.5z"/>',
+repeat:'<path d="M4 11V9a3 3 0 013-3h12l-3-3M20 13v2a3 3 0 01-3 3H5l3 3"/>',
+cal:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+plane:'<path d="M3 13l18-9-6 17-3-7z"/><path d="M12 14l9-10"/>',
+bank:'<path d="M3 9.5L12 4l9 5.5M5 10v7M10 10v7M14 10v7M19 10v7M3 20h18"/>',
+inbox:'<path d="M3.5 13l2.7-7.5a1 1 0 011-.7h9.6a1 1 0 011 .7l2.7 7.5v5a1 1 0 01-1 1h-15a1 1 0 01-1-1z"/><path d="M3.5 13h5l1 2.5h5l1-2.5h5"/>',
+book:'<path d="M5 4.5A1.5 1.5 0 016.5 3H19v16H6.5A1.5 1.5 0 005 20.5z"/><path d="M5 20.5A1.5 1.5 0 006.5 22H19v-3M9 7.5h6"/>',
+menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+printer:'<path d="M7 9V3.5h10V9M7 17H4.5V10a1 1 0 011-1h13a1 1 0 011 1v7H17"/><rect x="7" y="14" width="10" height="6.5" rx="1"/>',
+home:'<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
+spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
+sunrise:'<path d="M3 18h18M6.5 18a5.5 5.5 0 0111 0M12 5v3M5 9l1.8 1.8M19 9l-1.8 1.8"/>',
+scale:'<path d="M12 4v16M7 20h10M5 8h14M5 8l-2.5 6a3 3 0 005 0zM19 8l-2.5 6a3 3 0 005 0z"/>',
+keyboard:'<rect x="3" y="6.5" width="18" height="11" rx="2.5"/><path d="M7 10.5h.01M10 10.5h.01M13 10.5h.01M16 10.5h.01M8 14h8"/>',
+dial:'<circle cx="12" cy="12" r="8.5"/><path d="M12 12l4-4M7.5 14.5h.01M8.5 9.5h.01M12 7h.01M16 14.5h.01"/>',
+folder:'<path d="M3.5 6.5a1.5 1.5 0 011.5-1.5h4l2 2.5h7a1.5 1.5 0 011.5 1.5v9a1.5 1.5 0 01-1.5 1.5H5a1.5 1.5 0 01-1.5-1.5z"/>',
+flame:'<path d="M12 3c1 3.5 5.5 5.5 5.5 10.5a5.5 5.5 0 01-11 0c0-2.2 1-3.6 2.2-4.8.2 1.4.9 2.3 1.8 2.8C10 8.6 10.8 5.6 12 3z"/>',
+drop:'<path d="M12 3.5s6 6.2 6 10.5a6 6 0 01-12 0c0-4.3 6-10.5 6-10.5z"/>',
+save:'<path d="M5 3.5h11l3.5 3.5V19a1.5 1.5 0 01-1.5 1.5H5A1.5 1.5 0 013.5 19V5A1.5 1.5 0 015 3.5z"/><path d="M8 3.5V9h7V3.5M8 20.5v-6h8v6"/>',
+moon:'<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>',
+play:'<path d="M7 4.5l12 7.5-12 7.5z"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
+mega:'<path d="M4 10v4h3l8 4V6L7 10zM18 9.5a3.5 3.5 0 010 5"/>',
+flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+crown:'<path d="M3.5 18l-1-10 5 4 4.5-7 4.5 7 5-4-1 10zM4 21h16"/>',
+search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+brief:'<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V6a1.5 1.5 0 011.5-1.5h3A1.5 1.5 0 0115 6v1.5M3.5 13h17"/>',
+bag:'<path d="M5.5 8h13l1 12h-15z"/><path d="M9 8V6.5a3 3 0 016 0V8"/>',
+grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+gift:'<rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5V20h14v-7.5M12 8.5V20M12 8.5C10 8.5 8 7.5 8 6s2-2.5 4 2.5c2-5 4-3.5 4-2s-2 2.5-4 2.5z"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/>',
+dot:'<circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/>',
+hand:'<path d="M8 12V6.5a1.5 1.5 0 013 0V11M11 11V4.5a1.5 1.5 0 013 0V11M14 11V6a1.5 1.5 0 013 0v7.5c0 4-2.4 7-6 7-2.7 0-4.2-1.5-5.6-4L4 13a1.5 1.5 0 012.6-1.4L8 14"/>',
+archive:'<rect x="3.5" y="4.5" width="17" height="4.5" rx="1"/><path d="M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9M10 13h4"/>',
+download:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+lifebuoy:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.6"/><path d="M6 6l3.4 3.4M18 6l-3.4 3.4M6 18l3.4-3.4M18 18l-3.4-3.4"/>',
+refresh:'<path d="M20 11a8 8 0 00-14.5-4M4 4v4h4M4 13a8 8 0 0014.5 4M20 20v-4h-4"/>',
+tri:'<path d="M6 15l6-7 6 7z" fill="currentColor"/>'
+};
+var M={'→':'right','←':'left','📦':'box','🗃':'box','🗂':'folder','⏱':'clock','⏰':'clock','⏳':'clock','📌':'pin','✓':'check','✅':'check','🤝':'users','🛒':'cart','🧮':'calc','👥':'users','🧑‍🤝‍🧑':'users','📈':'trendup','📉':'trenddown','🏆':'trophy','🥇':'medal','🥈':'medal','🥉':'medal','🏖':'sun','🚚':'truck','🛵':'moto','💬':'chat','💰':'coins','💵':'coins','💸':'coins','💳':'card','🏦':'bank','🏬':'bank','🧾':'receipt','⚠️':'warn','⚠':'warn','🛡':'shield','🛡️':'shield','🔒':'lock','📝':'note','✍️':'note','🗒':'note','⬇️':'down','⬇':'down','⬆️':'up','⬆':'up','🎯':'target','▥':'bars','📊':'bars','🧭':'compass','🎤':'mic','🍩':'pie','🔁':'repeat','↻':'refresh','🗓':'cal','📅':'cal','📆':'cal','🛫':'plane','📭':'inbox','📨':'inbox','📥':'download','📤':'inbox','📜':'file','📄':'file','📘':'book','📗':'book','📒':'book','📕':'book','📚':'book','☰':'menu','✕':'x','📎':'clip','🖨':'printer','🏠':'home','🎉':'spark','🌟':'spark','🌅':'sunrise','⚖':'scale','⚖️':'scale','⌨️':'keyboard','⌨':'keyboard','🎛':'dial','➤':'send','🖼':'image','📷':'camera','🧑':'user','🧑‍💼':'user','🧑‍✈️':'user','🔥':'flame','💧':'drop','💾':'save','💤':'moon','▶':'play','■':'stop','📣':'mega','🏁':'flag','🚩':'flag','👑':'crown','🔎':'search','👁':'eye','💼':'brief','🛍':'bag','🔴':'dot','👋':'spark','✨':'spark','⌕':'search','◐':'sun','☾':'moon','⇥':'right','🎁':'gift','⚙':'gear','⚙️':'gear','🗜':'archive','⇩':'download','🛟':'lifebuoy'};
+var keys=Object.keys(M).sort(function(a,b){return b.length-a.length});
+var RE=new RegExp('('+keys.map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|')+')\uFE0F?','g');
+/* standalone-only symbols (only when they are the whole text of an element, so normal text is untouched) */
+var WHOLE={'⌂':'home','▤':'book','✎':'note','▦':'grid','⌕':'search','☰':'menu','＋':'plus','×':'x','+':'plus','‹':'back','✕':'x'};
+function svg(n){return '<svg class="k7i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+(P[n]||P.dot)+'</svg>'}
+var SKIP='script,style,textarea,input,select,option,svg,[contenteditable],[data-emoji],.ksp-t,.ksp-tx,.ksp-cap,.kbc-tx,.kbc-t,.kv-x,.k7-txt,.k7-user';
+function skip(n){var e=n.parentElement;if(!e)return true;if(e.closest&&e.closest(SKIP))return true;var m=e.closest&&e.closest('.ksp-m,#kbc .m');return !!(m&&!e.closest('.ksp-fc,#kbc .fc,.kv'))}
+function fix(tn){if(skip(tn))return;var s=tn.nodeValue;if(!s)return;var t=s.trim();
+ if(WHOLE[t]&&tn.parentElement&&tn.parentElement.children.length===0&&/^(BUTTON|I|SPAN|A|DIV)$/.test(tn.parentElement.tagName)&&tn.parentElement.textContent.trim()===t){var sp=D.createElement('span');sp.className='k7iw';sp.innerHTML=svg(WHOLE[t]);tn.parentNode.replaceChild(sp,tn);return}
+ RE.lastIndex=0;if(!RE.test(s))return;RE.lastIndex=0;var frag=D.createDocumentFragment(),last=0,m;
+ while((m=RE.exec(s))){if(m.index>last)frag.appendChild(D.createTextNode(s.slice(last,m.index)));var sp2=D.createElement('span');sp2.className='k7iw';sp2.innerHTML=svg(M[m[1]]);frag.appendChild(sp2);last=m.index+m[0].length}
+ if(last<s.length)frag.appendChild(D.createTextNode(s.slice(last)));tn.parentNode.replaceChild(frag,tn)}
+function scan(root){if(!root||root.nodeType===8)return;if(root.nodeType===3){fix(root);return}if(root.nodeType!==1)return;if(root.closest&&root.closest(SKIP))return;
+ var w=D.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){return n.nodeValue&&n.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}}),a=[],n;while((n=w.nextNode()))a.push(n);a.forEach(fix)}
+var q=[],sched=false;function flush(){sched=false;var l=q;q=[];var seen=new Set();l.forEach(function(n){if(!seen.has(n)&&n.isConnected!==false){seen.add(n);try{scan(n)}catch(e){}}})}
+function push(n){q.push(n);if(!sched){sched=true;(window.requestAnimationFrame||setTimeout)(flush)}}
+function start(){scan(D.body);var mo=new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData'){push(m.target)}else m.addedNodes.forEach(function(n){push(n)})})});mo.observe(D.body,{childList:true,subtree:true,characterData:true})}
+/* composer: mic shows while empty, send shows once there is text or an attachment (WhatsApp style) */
+function comp(){[['kbcF','kbcIn','kbcPv'],['kspF','kspIn','kspPv']].forEach(function(a){var f=D.getElementById(a[0]),t=D.getElementById(a[1]);if(!f||!t)return;var pv=D.getElementById(a[2]);var has=!!t.value.trim()||!!(pv&&pv.children.length&&pv.offsetHeight>0);f.classList.toggle('k7-has',has)})}
+window.kfmIcons={svg:svg,names:Object.keys(P),scan:scan};
+function boot(){start();setInterval(comp,250);D.addEventListener('input',comp,true)}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 
 </script>

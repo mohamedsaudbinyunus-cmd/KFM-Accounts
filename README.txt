@@ -152,3 +152,11 @@ v87 update 2
 - Every team member (Manager, Accountant, Cashier, ...) now lands on, and can only open, THEIR OWN role dashboard. Nobody can open another role's dashboard. The owner/main account keeps the new main dashboard.
 - The floating chat buttons are gone. One "Messages" button sits in the top bar (and one "Messages" menu entry). It opens Business chat (owner/employees), and owners find "Admin support" inside the same list. Users with no business open Admin support directly.
 - iPhone: the status-bar area (clock/battery) now has a solid strip so page content no longer shows behind it.
+
+v87 update 3
+- All icons are now real line icons (SVG), not emoji, in the menu, dashboards, new pages and chats. Text typed by users inside messages is left as typed.
+- Chat redesigned like WhatsApp: back button + name pill at the top; "+" , rounded input, camera, and a green mic button that turns into a green send button when you type. Same style in Admin support chat and Business chat.
+
+v87 update 4
+- The top bar (menu, Messages, search, profile) is now fixed at the top on every page, so the menu button never covers the content while scrolling (iPhone).
+- Dashboard banner text is now always white and readable on every theme colour (green, gold, ...).
