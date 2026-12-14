@@ -160,3 +160,6 @@ v87 update 3
 v87 update 4
 - The top bar (menu, Messages, search, profile) is now fixed at the top on every page, so the menu button never covers the content while scrolling (iPhone).
 - Dashboard banner text is now always white and readable on every theme colour (green, gold, ...).
+
+v87 update 5
+- Top bar now starts below the iPhone clock / Dynamic Island (safe area), solid colour, always visible while scrolling.

@@ -11293,6 +11293,12 @@ html body .k7-hero,html body .k7-hero small,html body .k7-hero h2,html body .k7-
 html body .k7-hero h2{text-shadow:0 1px 10px rgba(0,0,0,.25)}
 html body .k7-hero small{opacity:.88}
 
+/* ---- v87 fix: top bar content sits BELOW the iPhone clock / Dynamic Island ---- */
+html body:has(.layout:not(.hide)) .topbar{padding-top:calc(env(safe-area-inset-top,0px) + 10px)!important;padding-bottom:10px!important;min-height:calc(env(safe-area-inset-top,0px) + 60px);align-items:center}
+body:has(.layout:not(.hide))::before{display:none!important}
+html body:has(.layout:not(.hide)) .topbar{background-color:color-mix(in srgb,var(--k7-a3,#3a2e10) 28%,#0c0c0c)!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+html body:has(.layout:not(.hide)) .topbar{background:color-mix(in srgb,var(--k7-a3,#3a2e10) 40%,#0c0c0c)!important}
+
 </style>
 <script id="kfm-v87-k7core">
 /* ===== v87 CORE: helpers, data, charts, page registry, menu ===== */
