@@ -1,4 +1,4 @@
-KFM Accounts - full app (final, v78)
+KFM Accounts - full app (final, v87)
 1) Firebase Console > Realtime Database > Rules: paste database_rules.json and Publish (do this first).
 2) Upload EVERY file in this folder to your hosting, in the same folder (replace the old ones).
 3) Open the site and press Ctrl+Shift+R (phone: close the app and open again).
@@ -130,3 +130,20 @@ v86 changes (11 Dec 2026)
 - Messages (admin) and Message Admin (app): new round + button next to the message box. Choose Photo, Camera or File. Photos are shrunk automatically; other files up to 400 KB. A preview shows before sending, and the other side taps the picture or file to open or download it.
 - IMPORTANT: publish database_rules.json again (Firebase Console > Realtime Database > Rules > Publish). Without it, sending a file is refused.
 - Business Pack: employees can no longer message the Super Admin (the app's message button and menu entry now read "Message Owner" and open the owner chat). The owner still has the Super Admin chat. database_rules.json also blocks it, so publish it again.
+- Cash handover: the manager can now delete any handover (with a confirm that shows who/date/amount, and an entry in the activity log). Month selector (‹ month ›, drop-down, "All time", "This month") with monthly totals: received, handed over, difference, rejected. Manager sees the waiting list first; others see the hand-over form first.
+- Manager dashboard: Delete (🗑) on waiting and received rows, and the same month selector on "Received cash"; the "Received" tile follows the chosen month.
+- Menus: important items are now at the top. App: Manager, Overview, Message, Business, Cash handover (Shared with admin). Admin: Overview, Businesses, Messages, Payments, Users, Team, Console, then the rest.
+- Admin menu is now in serial order with numbered headings: 1 Daily work (Overview, Businesses, Messages, Payments, Users), 2 People & access (Team books, Roles, Security, User data), 3 Money (Billing, Renewals, Reports, Bulk actions), 4 Tools (Console, Live timeline, Notify, Tools, AI assistant), 5 System (Settings). "দলের হিসাব" is now "Team books" in the English admin.
+- Admin Overview: a new quick-action row (Messages, Payments, Users, Businesses, Renewals, Reports with live counts) sits under the numbers; "Needs attention" and "Latest payments" now come before the big market chart.
+- Business Pack pages: the admin's "Business Pack access" list (Settings > Team > Business Pack access, or the new "Choose pages" button on the Businesses tab) now controls the business OWNER too, not only employees. A page you switch off is hidden for the owner even if the owner also has a paid plan. New "Essentials only" preset button. Press Save in Settings after choosing.
+
+v87 changes
+- Publish the NEW database_rules.json first (Firebase > Realtime Database > Rules). It adds Business Chat, voice messages and Business Pack access v3.
+- Every switch (app and admin) now follows the chosen theme colour.
+- New main dashboard (Dashboards > Home) with cash, KPIs, trends, alerts, targets and shortcuts. The old one is still reachable ("Classic dashboard").
+- Separate dashboard per team role (Manager, Accountant, Auditor, Cashier, HR, Sales, Purchase, Store keeper, Data entry, Delivery, ...): menu "Dashboards" > "<Role> dashboard".
+- 18 new pages: P&L, trend, category analyzer, spending calendar, weekly report, cash runway, net worth, monthly targets, category budgets, daily closing, attendance, leave, notice board, team leaderboard, delivery tracker, purchase orders, stock log, audit checklist.
+- Admin > Settings > Business Pack access now lists EVERY page of the app (not only 62), plus the new pages. Save once to apply (stored as accessV 3). Plans, trial and roles also list the new pages; until you save, the new pages stay available as before.
+- Voice messages: mic button in Support chat (user and admin Messages) and in Business chat.
+- Business chat: business owner and employees talk to each other and to the whole team. Employees can never message the Super Admin (support is closed to employees; Business chat is private to the business).
+- Not included: voice in team-to-team (non-business) direct messages.
