@@ -985,6 +985,15 @@
           ".validate": false
         }
       }
+    },
+    "favs": {
+      "$uid": {
+        ".read": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid || (auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && root.child('admins').child(auth.uid).val() === true)",
+        ".write": "auth != null && auth.token.firebase.sign_in_provider !== 'anonymous' && auth.uid === $uid",
+        "$i": {
+          ".validate": "$i.matches(/^[0-9]{1,2}$/) && newData.isString() && newData.val().length <= 40"
+        }
+      }
     }
   }
 }

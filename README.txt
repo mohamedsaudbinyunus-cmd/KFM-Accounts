@@ -1,3 +1,6 @@
+v90 NEW: database_rules.json has a new path favs/<uid>. Favourite pages are saved online per user and follow them to any device.
+  >> Publish the new database_rules.json in Firebase Console > Realtime Database > Rules (without it favourites stay on one device; nothing breaks).
+
 KFM Accounts - full app (final, v87)
 1) Firebase Console > Realtime Database > Rules: paste database_rules.json and Publish (do this first).
 2) Upload EVERY file in this folder to your hosting, in the same folder (replace the old ones).
@@ -163,3 +166,22 @@ v87 update 4
 
 v87 update 5
 - Top bar now starts below the iPhone clock / Dynamic Island (safe area), solid colour, always visible while scrolling.
+
+v88 - Easy Home + All pages
+- Home: Total assets, Liabilities, Net worth; Cash / bKash / Nagad / Bank / Savings cards (tap to open the account);
+  Money in / Money out buttons; charts (balance trend 7/30/90 days, assets donut, income vs expense, spending donut);
+  My shortcuts; Latest entries.
+- All pages: every page you can open, with search, group chips and a star to pin shortcuts to Home.
+  Reach it from the sidebar (top), the top bar, or the phone dock ("All pages").
+
+v88b
+- Main dashboard (Home / Dashboard) is only for the account holder (admin). Team members (Accountant, Cashier, Manager, etc.)
+  cannot open it; they get their own role dashboard ("My dashboard"; Managers also get the Manager dashboard).
+- Left menu shows only your favourite pages (pin with the star in "All pages"). A button at the top switches to the full menu;
+  typing in "Search menu" also searches everything.
+
+v88c
+- Printing fixed for every page (Journal, Ledger, Reports...): prints only that page's data with a small header
+  (business name, page title, date), white background, no menu/dashboard/buttons, Edit/Delete column removed,
+  table headings repeat on each page, landscape automatically for wide tables. Works with Ctrl+P too.
+- Home layout: all rows/boxes now line up with equal heights and widths.
