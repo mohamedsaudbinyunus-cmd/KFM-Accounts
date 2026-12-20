@@ -1,8 +1,10 @@
-KFM Accounts v91
+KFM Accounts v92  (Apple design edition)
 - User app : index.html
 - Admin app: kfm-ctl-bf551150187669bd.html   (secret file name. Never link to it publicly. Bookmark it.)
-  To change the secret name: rename the file; nothing else needs editing.
-- Real data is NOT in these files any more. Everything is read from Firebase after login.
+- v92 admin: classic outline line icons (SF Symbols / Instagram style) replace all emoji and glyph icons.
+- v92 changes: one unified Apple-style design (SF type, #f5f5f7 canvas, white cards, one blue accent, dark mode),
+  new sign-in screens for both apps (inset grouped fields, segmented Personal/Business control, clean Business Pack card),
+  iMessage-style chat bubbles in the user app chat and admin Messages. Old gold / black sphere login layers removed.
+  No logic, database or rules were changed.
+- Real data is NOT in these files. Everything is read from Firebase after login.
 - Publish database_rules.json in Firebase Console > Realtime Database > Rules.
-- Recommended in Firebase Console: restrict the Web API key to your domain, turn on App Check,
-  enable email-enumeration protection, and keep the admin login on a strong password with 2-step.
