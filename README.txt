@@ -29,3 +29,5 @@ v94 changes (phone <-> laptop sync fix):
 - FIXED: sync timestamps now use Firebase server time, so a wrong phone/laptop clock can no longer make one device ignore the other.
 - FIXED: "Checking..." no longer hangs forever; after 10 seconds it says it cannot verify and points to the Sync check.
 Upload ALL files (replace old ones). Close the app fully and open it twice.
+
+v95: "Checking..." now resolves in 3 seconds (connection pre-warmed). Admin page: login opens YOUR OWN books automatically; new "My data" tab button; admin check has an 8s timeout with a clear error.

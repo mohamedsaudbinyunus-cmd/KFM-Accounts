@@ -1,8 +1,8 @@
-/* KFM Accounts service worker v94
+/* KFM Accounts service worker v95
    - App shell is cached so the app opens offline.
    - HTML is network-first (you always get the newest version when online).
    - Firebase / other sites are never touched. */
-const VERSION = 'kfm-v94';
+const VERSION = 'kfm-v95';
 const SHELL = ['./', './index.html', './manifest.webmanifest?v=6', './icon-v3-192.png', './icon-v3-512.png', './kfm-user-logo.png?v=2'];
 
 self.addEventListener('install', (e) => {
