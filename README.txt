@@ -19,3 +19,13 @@ v93 changes (fix + polish):
 - FIXED: messages that said "database.rules.json" now say the correct file name: database_rules.json.
 - Manifest colours now match the app; safe-area / tap polish for iPhone.
 Upload ALL files to your host (replace the old ones). Then close the app fully and open it twice so the new version loads.
+
+v94 changes (phone <-> laptop sync fix):
+- NEW: Settings -> Cloud sync -> "Sync check". Shows the signed-in email + account ID, Firebase connection, admin/subscription status,
+  entries on this device vs in cloud, and tells you in plain words what is wrong (different account, rules not published,
+  expired subscription, offline, wrong clock).
+- NEW: buttons "Send this device's data to cloud" (use on the phone) and "Get cloud data onto this device" (use on the laptop).
+  Get... downloads a backup file first.
+- FIXED: sync timestamps now use Firebase server time, so a wrong phone/laptop clock can no longer make one device ignore the other.
+- FIXED: "Checking..." no longer hangs forever; after 10 seconds it says it cannot verify and points to the Sync check.
+Upload ALL files (replace old ones). Close the app fully and open it twice.
