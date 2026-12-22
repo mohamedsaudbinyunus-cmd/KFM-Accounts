@@ -2,7 +2,7 @@
   "name": "KFM Accounts",
   "short_name": "KFM Accounts",
   "description": "Simple bookkeeping, cash flow, inventory and reports.",
-  "id": "./index.html",
+  "id": "./index.html?app=kfm3",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -11,7 +11,7 @@
     "minimal-ui"
   ],
   "background_color": "#f5f5f7",
-  "theme_color": "#f5f5f7",
+  "theme_color": "#14233c",
   "orientation": "any",
   "icons": [
     {
