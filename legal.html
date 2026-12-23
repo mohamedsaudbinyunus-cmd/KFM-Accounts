@@ -55,8 +55,8 @@ body{margin:0;background:var(--b);color:var(--t);font:16px/1.65 system-ui,sans-s
 <tr><th>Phone</th><td><span class="fill" data-k="phone"></span></td></tr><tr><th>Trade licence / registration</th><td><span class="fill" data-k="licence"></span></td></tr></table></section></main>
 <script>
 /* FILL IN YOUR DETAILS HERE (between the quotes) */
-var INFO={name:"Mohamed Saud Bin Yunus",address:"4 Bruthen Ct, Brookfield, Vic",email:"saudbinyunus046@gmail.com",phone:"01882475941",licence:"Not registered",law:"Australia",refundDays:"7-10",refundTime:"168 hours",delete:"90"};
-var L={name:"Kangaroo Fresh Mart",address:"4 Bruthen Ct, Brookfield, Vic",email:"saudbinyunus046@gmail.com",phone:"01882475941",licence:"trade licence number",refundDays:"number of days",refundTime:"processing time",delete:"number of days",law:"Australia"};
+var INFO={name:"",address:"",email:"",phone:"",licence:"",law:"Bangladesh",refundDays:"",refundTime:"",delete:""};
+var L={name:"business name",address:"business address",email:"contact email",phone:"phone number",licence:"trade licence number",refundDays:"number of days",refundTime:"processing time",delete:"number of days",law:"country"};
 document.querySelectorAll('.fill').forEach(function(e){var v=INFO[e.dataset.k];e.textContent=v||'[add '+L[e.dataset.k]+']';if(!v)e.classList.add('empty')});
 function show(){var v=null;try{v=localStorage.getItem('kfmConsent')}catch(e){}document.getElementById('now').textContent=v==='yes'?'Current choice: accepted':v==='no'?'Current choice: declined':''}
 ['yes','no'].forEach(function(k){document.getElementById(k).onclick=function(){try{localStorage.setItem('kfmConsent',k)}catch(e){}

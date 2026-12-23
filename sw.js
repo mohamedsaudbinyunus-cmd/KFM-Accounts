@@ -2,8 +2,8 @@
    - App shell is cached so the app opens offline.
    - HTML is network-first (you always get the newest version when online).
    - Firebase / other sites are never touched. */
-const VERSION = 'kfm2-v9';
-const SHELL = ['./', './index.html', './legal.html', './manifest.webmanifest?v=6', './icon-v3-192.png', './icon-v3-512.png', './kfm-user-logo.png?v=6'];
+const VERSION = 'kfm2-v11';
+const SHELL = ['./', './index.html', './legal.html', './manifest.webmanifest?v=7', './icon-v3-192.png', './icon-v3-512.png', './kfm-user-logo.png?v=7'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
